@@ -1,6 +1,7 @@
 """Configuration is provided at runtime; keys and documents are never bundled."""
 from dataclasses import dataclass, field
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -16,7 +17,19 @@ class Settings:
     data_dir: Path
     keys: dict[str, str] = field(repr=False)
 
+    embedding_backend: str = "none"
+    embedding_model_path: Path | None = None
+    min_similarity: float = 0.35
+
     def __post_init__(self):
+        if self.embedding_backend not in {"none", "hashing", "sentence-transformers"}:
+            raise ValueError("Invalid embedding backend")
+        if (self.embedding_backend == "sentence-transformers") != (self.embedding_model_path is not None):
+            raise ValueError("A local model directory is required only for sentence-transformers")
+        if not math.isfinite(self.min_similarity) or not 0 < self.min_similarity <= 1:
+            raise ValueError("Similarity threshold must be within (0, 1]")
+        if self.embedding_model_path is not None:
+            object.__setattr__(self, "embedding_model_path", Path(self.embedding_model_path))
         if not self.keys:
             raise ValueError("Configure at least one API principal")
         if any(not re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", owner) for owner in self.keys):
@@ -38,7 +51,10 @@ class Settings:
             raise ValueError("Set DOCINT_API_KEYS to a JSON object of principal names and tokens") from exc
         if not isinstance(keys, dict):
             raise ValueError("DOCINT_API_KEYS must be a JSON object")
-        return cls(Path(os.environ.get("DOCINT_DATA_DIR", ".docint-data")), keys)
+        return cls(Path(os.environ.get("DOCINT_DATA_DIR", ".docint-data")), keys,
+                   os.environ.get("DOCINT_EMBEDDING_BACKEND", "none"),
+                   Path(os.environ["DOCINT_EMBEDDING_MODEL_PATH"]) if os.environ.get("DOCINT_EMBEDDING_MODEL_PATH") else None,
+                   float(os.environ.get("DOCINT_MIN_SIMILARITY", "0.35")))
 
     def principal_for_token(self, token: str) -> str | None:
         if not token.isascii() or len(token) > 256:

@@ -15,4 +15,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements-document-intelligence.txt
-      - run: python -m unittest discover -s tests -p 'test_document_intelligence.py' -v
+      - run: python -m unittest discover -s tests -p 'test_document*.py' -v
+      - run: python -m document_intelligence.benchmark --output retrieval-benchmark.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-retrieval-benchmark
+          path: retrieval-benchmark.json
+          retention-days: 14

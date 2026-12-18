@@ -1,0 +1,37 @@
+{
+  "version": "synthetic-retrieval-v1",
+  "documents": [
+    {"id": "D01", "text": "The greenhouse irrigation controller waters seedlings every Tuesday and Friday at dawn. Disable the controller before replacing a valve."},
+    {"id": "D02", "text": "The museum gallery accepts reservations for guided tours. Groups of more than twelve visitors must reserve two weeks in advance."},
+    {"id": "D03", "text": "The community bicycle workshop lends torque wrenches and tire levers. Return borrowed tools by closing time on the same day."},
+    {"id": "D04", "text": "The observatory telescope uses a red-filter flashlight to preserve dark adaptation. White lamps are prohibited on the observation deck."},
+    {"id": "D05", "text": "The ceramics studio kiln operates at cone six. Allow a full twenty-four hours of cooling before unloading fired pottery."},
+    {"id": "D06", "text": "The fictional library renews books twice unless another patron has placed a hold. Overdue returns cannot be renewed."},
+    {"id": "D07", "text": "The weather station rain gauge must be calibrated monthly. Record the calibration date and technician initials in the maintenance ledger."},
+    {"id": "D08", "text": "The aquarium quarantine tank requires a separate net and bucket. Never share these items with the display tanks."},
+    {"id": "D09", "text": "The bicycle workshop checks tire pressure each morning. Record inspection results in the maintenance ledger."},
+    {"id": "D10", "text": "The greenhouse storage shed keeps replacement valves and red-filter flashlights. Inventory the spare equipment every quarter."},
+    {"id": "D11", "text": "The ceramics studio accepts reservations for beginner classes. Participants must wear closed-toe shoes."},
+    {"id": "D12", "text": "The observatory lends star charts to registered members. Return borrowed charts at the next monthly meeting."}
+  ],
+  "questions": [
+    {"id": "Q01", "query": "greenhouse irrigation watering schedule", "relevant": ["D01"]},
+    {"id": "Q02", "query": "museum group reservation lead time", "relevant": ["D02"]},
+    {"id": "Q03", "query": "bicycle borrowed tool return", "relevant": ["D03"]},
+    {"id": "Q04", "query": "telescope white lamp restriction", "relevant": ["D04"]},
+    {"id": "Q05", "query": "kiln cooling before unloading", "relevant": ["D05"]},
+    {"id": "Q06", "query": "renew overdue library books", "relevant": ["D06"]},
+    {"id": "Q07", "query": "rain gauge calibration interval", "relevant": ["D07"]},
+    {"id": "Q08", "query": "aquarium quarantine separate equipment", "relevant": ["D08"]},
+    {"id": "Q09", "query": "maintenance ledger records", "relevant": ["D07", "D09"]},
+    {"id": "Q10", "query": "borrowed items return deadlines", "relevant": ["D03", "D12"]},
+    {"id": "Q11", "query": "How often are precipitation measuring instruments adjusted?", "relevant": ["D07"]},
+    {"id": "Q12", "query": "When can finished clay pieces be removed from the oven?", "relevant": ["D05"]},
+    {"id": "Q13", "query": "What footwear is required during introductory pottery lessons?", "relevant": ["D11"]},
+    {"id": "Q14", "query": "How frequently should spare supplies be counted?", "relevant": ["D10"]},
+    {"id": "Q15", "query": "spaceship antimatter propulsion", "relevant": []},
+    {"id": "Q16", "query": "What is the greenhouse electricity tariff?", "relevant": []},
+    {"id": "Q17", "query": "What is the museum ticket refund policy?", "relevant": []},
+    {"id": "Q18", "query": "submarine navigation sonar", "relevant": []}
+  ]
+}

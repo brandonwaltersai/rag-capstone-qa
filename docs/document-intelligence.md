@@ -2,8 +2,9 @@
 
 **Scope:** a personal development/reference application for synthetic, public,
 or explicitly authorized local documents. It is separate from the original
-capstone and does not reuse or alter its historical evaluation claims. No model
-API, embedding provider, or network service is needed to retrieve documents.
+capstone and does not reuse or alter its historical evaluation claims. By default no model API, embedding provider, or network service is needed to
+retrieve documents. Optional local vector and hybrid modes are described in
+[the retrieval guide](document-intelligence-retrieval.md).
 
 ## Architecture
 
@@ -70,7 +71,7 @@ curl -s -H "Authorization: Bearer $TOKEN" -F 'file=@synthetic-manual.txt' \
 | POST | /v1/documents | Ingest JSON text |
 | POST | /v1/documents/upload | Ingest UTF-8 TXT/MD, text PDF, DOCX body paragraphs |
 | GET | /v1/documents | List own documents with pagination |
-| POST | /v1/query | Return own exact excerpts and citation identifiers |
+| POST | /v1/query | Return own exact excerpts and citation identifiers; lexical by default |
 | DELETE | /v1/documents/{doc_id} | Remove own indexed document |
 
 Limits: 2 MiB file upload, 200,000 extracted characters, 100 PDF pages, up to
@@ -106,15 +107,15 @@ Container execution requires Docker and is not implied by passing API tests.
   documents; PDF processing can consume significant CPU/memory. Request
   Content-Length limits are not a substitute for production proxy limits.
 - No rate limiting, TLS, external identity provider, encrypted database,
-  audit trail, retention policy, semantic retrieval, or generation in this
-  milestone. Do not expose the service publicly or process sensitive data.
+  audit trail, retention policy, or generation in this milestone. Learned
+  embeddings are optional and not validated with a real model in this environment. Do not expose the service publicly or process sensitive data.
 - No user-supplied text is sent to an LLM. Source text is treated as data
   and may contain misleading or adversarial statements.
 
 ## Validation
 
 ```bash
-python -m unittest discover -s tests -p 'test_document_intelligence.py' -v
+python -m unittest discover -s tests -p 'test_document*.py' -v
 python -m unittest discover -s tests -p 'test_scoring.py' -v
 ```
 
@@ -125,9 +126,13 @@ production security or measure document-answer correctness.
 
 ## Next milestone
 
-1. Add a benchmark corpus with independent question-to-evidence labels and
-   retrieval precision/recall; compare lexical and vector search fairly.
-2. Add provider abstraction and a local model adapter behind citation and
-   evidence gates; measure citation validity separately from entailment.
+Optional vector/hybrid retrieval and a synthetic relevance benchmark are
+described in [the retrieval guide](document-intelligence-retrieval.md).
+The remaining milestones are:
+
+1. Run learned embeddings against the benchmark and an independently reviewed
+   held-out corpus; calibrate evidence thresholds without using the test set.
+2. Add a local generation provider behind citation/evidence gates; measure
+   claim support separately from citation validity.
 3. Add a web application, observability and a broader security architecture
    with threat modeling, resource-isolated parsing and deployment controls.
