@@ -19,8 +19,6 @@ services:
     pids_limit: 128
     stop_grace_period: 30s
     restart: unless-stopped
-    ports:
-      - "127.0.0.1:${DOCINT_HOST_PORT:-8000}:8000"
     environment:
       DOCINT_DATA_DIR: /data
       DOCINT_API_KEYS_FILE: /run/secrets/docint_keys
@@ -42,7 +40,46 @@ services:
       options:
         max-size: "5m"
         max-file: "3"
+  edge:
+    image: ${DOCINT_EDGE_IMAGE:-nginxinc/nginx-unprivileged:stable-alpine}
+    user: "101:101"
+    entrypoint: ["nginx"]
+    command: ["-c", "/etc/nginx/docint.conf", "-g", "daemon off;"]
+    init: true
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
+    mem_limit: 96m
+    cpus: 0.5
+    pids_limit: 32
+    restart: unless-stopped
+    depends_on:
+      docint:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${DOCINT_HOST_PORT:-8000}:8080"
+    volumes:
+      - ./deploy/docint-nginx.conf:/etc/nginx/docint.conf:ro
+    networks:
+      - local_only
+      - ingress
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 10s
+      timeout: 4s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
 networks:
+  ingress: {}
   local_only:
     internal: true
 volumes:

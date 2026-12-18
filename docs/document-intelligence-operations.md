@@ -127,11 +127,23 @@ deletion using synthetic documents only. Health is process liveness, not
 database or learned-model readiness. Docker restart policy does not
 automatically repair every unhealthy container.
 
-The Compose profile configures a non-root UID, read-only root filesystem,
-limited /tmp tmpfs, dropped Linux capabilities, no-new-privileges,
-memory/CPU/process limits, bounded JSON-file logging, persistent named data
-volume, loopback port publication, and an internal network. Network
-configuration is defense in depth, not a demonstrated egress policy.
+The Compose profile connects the backend only to an internal network,
+with no direct host port publication. An unprivileged NGINX ingress service
+joins that network and a dedicated bridge, forwards only to the fixed backend
+service, and publishes its port on host loopback. The earlier internal-only
+direct-publication approach failed host reachability on the CI Docker engine;
+the separate local ingress preserves the backend's private-network topology.
+Both services configure non-root UIDs, read-only root filesystems, bounded
+tmpfs, dropped capabilities, no-new-privileges, memory/CPU/process limits and
+bounded JSON-file logging. The edge receives HTTP credentials and document
+requests in transit but has no data-volume or key-file mount. Access logs
+are disabled and proxy body/header timeouts and size limits are configured.
+Proxy-generated errors may not have an application request ID; proxy
+diagnostics are outside the application's telemetry guarantee.
+Network configuration is defense in depth, not a demonstrated egress policy:
+the ingress bridge has external connectivity, and the edge must be trusted.
+The configurable unprivileged NGINX image tag must be reviewed and pinned by
+digest for a formal release; CI records both image IDs.
 No learned embedding model or Ollama service is included in this profile.
 Use the documented host-based optional provider configuration for model
 experiments, with separately verified offline inference and egress control.
@@ -222,3 +234,4 @@ as a semantic entailment measurement.
 - [Docker port publication and loopback caveat](https://docs.docker.com/engine/network/port-publishing/)
 - [Compose networks](https://docs.docker.com/reference/compose-file/networks/)
 - [Compose file-backed secrets](https://docs.docker.com/compose/how-tos/use-secrets/)
+- [NGINX unprivileged container image](https://github.com/nginx/docker-nginx-unprivileged)
