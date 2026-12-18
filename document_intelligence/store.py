@@ -7,6 +7,7 @@ import re
 import sqlite3
 from uuid import uuid4
 from .ingest import Section, chunk_sections
+from .retrieval import MAX_VECTOR_PASSAGES, RetrievalUnavailable, vector_rank, reciprocal_rank_fusion
 
 class DocumentStore:
     def __init__(self, directory: Path, principal: str):
@@ -56,16 +57,36 @@ class DocumentStore:
             conn.execute("DELETE FROM passages WHERE doc_id=?", (doc_id,))
             return bool(removed)
 
-    def search(self, query: str, top_k: int):
-        # Build a quoted, bounded FTS expression from alphanumeric tokens only.
-        # Never interpret user input as raw FTS syntax.
+    @staticmethod
+    def _lexical(conn, query, limit):
+        # Quote bounded alphanumeric tokens; never allow raw FTS syntax.
         tokens = list(dict.fromkeys(re.findall(r"[^\W_]+", query.casefold())))[:20]
         if not tokens:
             return []
         expression = " OR ".join('"' + token + '"' for token in tokens)
+        rows = conn.execute("""SELECT p.doc_id, d.title, p.citation_id, p.location, p.text
+            FROM passages AS p JOIN docs AS d ON d.id=p.doc_id
+            WHERE passages MATCH ? ORDER BY bm25(passages), d.title, p.citation_id LIMIT ?""",
+            (expression, limit))
+        return [dict(row) for row in rows]
+
+    def search(self, query: str, top_k: int, mode="lexical", provider=None, min_similarity=0.35):
+        if mode not in {"lexical", "vector", "hybrid"}:
+            raise ValueError("Unknown retrieval mode")
+        if mode != "lexical" and provider is None:
+            raise RetrievalUnavailable("Vector retrieval is not configured")
         with self.connection() as conn:
-            rows = conn.execute("""SELECT p.doc_id, d.title, p.citation_id, p.location, p.text
+            if mode == "lexical":
+                return self._lexical(conn, query, top_k)
+            # Both candidate lists use one read snapshot of this principal's own store.
+            conn.execute("BEGIN")
+            passages = [dict(row) for row in conn.execute("""
+                SELECT p.doc_id, d.title, p.citation_id, p.location, p.text
                 FROM passages AS p JOIN docs AS d ON d.id=p.doc_id
-                WHERE passages MATCH ? ORDER BY bm25(passages), p.citation_id LIMIT ?""",
-                (expression, top_k))
-            return [dict(row) for row in rows]
+                ORDER BY d.title, p.citation_id LIMIT ?
+                """, (MAX_VECTOR_PASSAGES + 1,))]
+            if len(passages) > MAX_VECTOR_PASSAGES:
+                raise RetrievalUnavailable("Vector passage limit exceeded")
+            lexical = self._lexical(conn, query, MAX_VECTOR_PASSAGES) if mode == "hybrid" else []
+        vector = vector_rank(query, passages, provider, min_similarity)
+        return vector[:top_k] if mode == "vector" else reciprocal_rank_fusion(lexical, vector, top_k)

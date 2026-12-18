@@ -1,6 +1,6 @@
 """Local API factory: authenticated document ingestion and cited extractive retrieval."""
 from pathlib import PurePath
-from typing import Annotated
+from typing import Annotated, Literal
 from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field, field_validator
 from .settings import Settings, MAX_REQUEST_BYTES, MAX_TEXT_CHARS, MAX_UPLOAD_BYTES
 from .ingest import extract_text, extract_file, InvalidDocument
 from .store import DocumentStore
+from .retrieval import EmbeddingProvider, RetrievalUnavailable, make_provider
 
 class TextDocument(BaseModel):
     title: str = Field(min_length=1, max_length=200)
@@ -25,6 +26,7 @@ class TextDocument(BaseModel):
 class SearchRequest(BaseModel):
     question: str = Field(min_length=1, max_length=1_000)
     top_k: int = Field(default=5, ge=1, le=10)
+    retrieval_mode: Literal["lexical", "vector", "hybrid"] = "lexical"
 
     @field_validator("question")
     @classmethod
@@ -33,9 +35,11 @@ class SearchRequest(BaseModel):
             raise ValueError("Question must not be blank")
         return value.strip()
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, *, provider: EmbeddingProvider | None = None) -> FastAPI:
     config = settings or Settings.from_env()
-    app = FastAPI(title="Document Intelligence — Local Reference", version="0.1.0",
+    if provider is None:
+        provider = make_provider(config.embedding_backend, config.embedding_model_path)
+    app = FastAPI(title="Document Intelligence — Local Reference", version="0.2.0",
                   docs_url="/docs", redoc_url=None)
     bearer = HTTPBearer(auto_error=False)
 
@@ -114,10 +118,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/v1/query")
     def query(request: SearchRequest, store: DocumentStore = Depends(get_store)):
-        evidence = store.search(request.question, request.top_k)
+        try:
+            evidence = store.search(request.question, request.top_k, request.retrieval_mode,
+                                    provider, config.min_similarity)
+        except RetrievalUnavailable:
+            raise HTTPException(503, "Requested retrieval mode unavailable") from None
         # Only quote indexed text. No remote inference; no semantic entailment claim.
         return {"status": "evidence_found" if evidence else "insufficient_evidence",
-                "mode": "extractive", "evidence": evidence,
+                "mode": "extractive", "retrieval_mode": request.retrieval_mode, "evidence": evidence,
                 "answer": None, "generated": False}
 
     return app

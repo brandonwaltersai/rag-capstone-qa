@@ -95,14 +95,17 @@ Python · OpenAI · FAISS · pandas · pytest
 Brandon Walters — [LinkedIn](https://www.linkedin.com/in/bw172b29208/)
 
 
-## Project extension: Secure Document Intelligence Platform (local MVP)
+## Project extension: Secure Document Intelligence Platform (local reference)
 
 The original capstone and its historical results remain unchanged. A separate
 `document_intelligence` package adds an authenticated, local-first document
 ingestion and extractive retrieval API using SQLite FTS5 and exact source
-citations. It does not call an LLM, perform vector retrieval, or claim
-production security.
+citations. Optional local vector and hybrid retrieval use either a character-
+trigram baseline or an operator-supplied Sentence Transformers model. No LLM
+generation or production security is claimed.
 
 See [the local MVP guide](docs/document-intelligence.md) for setup, supported
 formats, API examples, isolation boundaries, tests, and the next engineering
 milestone.
+See [the retrieval benchmark](docs/document-intelligence-retrieval.md) for measured
+synthetic results, a reproducible evaluator, and optional model setup.
