@@ -1,0 +1,133 @@
+# Secure Document Intelligence Platform: local retrieval MVP
+
+**Scope:** a personal development/reference application for synthetic, public,
+or explicitly authorized local documents. It is separate from the original
+capstone and does not reuse or alter its historical evaluation claims. No model
+API, embedding provider, or network service is needed to retrieve documents.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  A[Authenticated local client] --> B[FastAPI input validation]
+  B --> C[TXT / MD / DOCX / PDF extraction]
+  C --> D[Source-preserving chunking]
+  D --> E[Per-principal SQLite FTS5 database]
+  B --> F[Bounded lexical query]
+  F --> E
+  E --> G[Exact source excerpts and citation IDs]
+  G --> H[Evidence found or insufficient evidence]
+```
+
+Each configured principal has a distinct database and lexical index. An
+authenticated principal cannot list, search, or delete another principal's
+documents through the API. The API returns exact extracted text and source
+location, not a model-written answer. Retrieval presence is not a guarantee
+of relevance, claim entailment, or factual correctness.
+
+## Local launch
+
+Requires Python 3.12 and SQLite with FTS5. Install dependencies in an isolated
+environment, generate a local development token, and start the application on
+loopback only.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-document-intelligence.txt
+export DOCINT_API_KEYS="$(python -c 'import json,secrets; print(json.dumps({"local-user": secrets.token_urlsafe(32)}))')"
+export DOCINT_DATA_DIR=.docint-data
+uvicorn document_intelligence.api:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+Open `http://127.0.0.1:8000/docs` and use the Authorize button with the token
+from the JSON object. Do not commit tokens or document data. In another
+terminal, securely supply the same development token (shown below as
+`$TOKEN`).
+
+```bash
+curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  --data '{"title":"Synthetic manual","text":"The solar array uses a 48 volt inverter."}' \
+  http://127.0.0.1:8000/v1/documents
+
+curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  --data '{"question":"inverter","top_k":3}' \
+  http://127.0.0.1:8000/v1/query
+```
+
+To upload a locally held file, use the interactive API docs or:
+```bash
+curl -s -H "Authorization: Bearer $TOKEN" -F 'file=@synthetic-manual.txt' \
+  http://127.0.0.1:8000/v1/documents/upload
+```
+
+## Endpoints
+
+| Method | Endpoint | Behavior |
+|---|---|---|
+| GET | /health | Process liveness, no document information |
+| GET | /ready | Authenticated database readiness |
+| POST | /v1/documents | Ingest JSON text |
+| POST | /v1/documents/upload | Ingest UTF-8 TXT/MD, text PDF, DOCX body paragraphs |
+| GET | /v1/documents | List own documents with pagination |
+| POST | /v1/query | Return own exact excerpts and citation identifiers |
+| DELETE | /v1/documents/{doc_id} | Remove own indexed document |
+
+Limits: 2 MiB file upload, 200,000 extracted characters, 100 PDF pages, up to
+10 retrieved excerpts. PDF OCR, DOCX tables and images are not implemented.
+Document IDs and source locations refer to extracted text, not original file
+bytes. The original upload bytes are not intentionally persisted.
+
+## Container build (local-only)
+
+```bash
+docker build -f Dockerfile.document-intelligence -t document-intelligence .
+docker volume create docint-local
+docker run --rm -p 127.0.0.1:8000:8000 \
+  -e DOCINT_API_KEYS -v docint-local:/data document-intelligence
+```
+
+The environment variable must be set in the invoking shell. The image uses
+a non-root user; mounted host directories must permit that user to write.
+Container execution requires Docker and is not implied by passing API tests.
+
+## Security boundary and known limitations
+
+- Static bearer tokens are development credentials, not enterprise identity.
+  Keep them out of source, logs, and screenshots; use a secure secret manager
+  and rotate them for a deployed service.
+- Principal-specific files and authenticated operations provide application
+  isolation, not an OS-level sandbox. A compromised server process or host
+  account may read every local database.
+- Database files store text in plaintext. Deletion removes indexed records
+  but does not guarantee secure erasure from storage or backups.
+- Content type, size and archive preflight checks provide basic bounds but are
+  not malware detection or a resource-isolated parser. Only use trusted local
+  documents; PDF processing can consume significant CPU/memory. Request
+  Content-Length limits are not a substitute for production proxy limits.
+- No rate limiting, TLS, external identity provider, encrypted database,
+  audit trail, retention policy, semantic retrieval, or generation in this
+  milestone. Do not expose the service publicly or process sensitive data.
+- No user-supplied text is sent to an LLM. Source text is treated as data
+  and may contain misleading or adversarial statements.
+
+## Validation
+
+```bash
+python -m unittest discover -s tests -p 'test_document_intelligence.py' -v
+python -m unittest discover -s tests -p 'test_scoring.py' -v
+```
+
+Tests use synthetic content, including tiny generated PDF and DOCX files, and
+check identity isolation, citation provenance, persistence, deletion, missing
+evidence, format limits and authentication. These tests do not establish
+production security or measure document-answer correctness.
+
+## Next milestone
+
+1. Add a benchmark corpus with independent question-to-evidence labels and
+   retrieval precision/recall; compare lexical and vector search fairly.
+2. Add provider abstraction and a local model adapter behind citation and
+   evidence gates; measure citation validity separately from entailment.
+3. Add a web application, observability and a broader security architecture
+   with threat modeling, resource-isolated parsing and deployment controls.

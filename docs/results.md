@@ -36,7 +36,7 @@ protocol. No version 2 live benchmark is claimed here.
 Run the network-free scoring tests:
 
 ```bash
-python -m unittest discover -s tests -v
+python -m unittest discover -s tests -p 'test_scoring.py' -v
 ```
 
 For live integration testing, install requirements and configure an API key.

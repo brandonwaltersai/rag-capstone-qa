@@ -1,0 +1,11 @@
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements-document-intelligence.txt .
+RUN pip install --no-cache-dir -r requirements-document-intelligence.txt \
+    && groupadd -r docint && useradd -r -g docint docint \
+    && mkdir /data && chown docint:docint /data
+COPY document_intelligence/ document_intelligence/
+ENV DOCINT_DATA_DIR=/data PYTHONDONTWRITEBYTECODE=1
+USER docint
+EXPOSE 8000
+CMD ["uvicorn", "document_intelligence.api:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
