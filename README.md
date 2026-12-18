@@ -1,8 +1,8 @@
 # Retrieval-Grounded Service Center Chatbot
 
-A RAG assistant for customer support that answers **only** from an approved
-knowledge base, cites every claim, and escalates to a human whenever evidence
-is missing, weak, or the request touches sensitive/out-of-scope territory.
+A RAG assistant for customer support that is designed to answer using an approved
+knowledge base, requires valid citation IDs, and escalates when configured
+safety or evidence checks fail. It does not independently verify every claim.
 
 ## The problem
 
@@ -19,7 +19,7 @@ Rather than trusting the model to "know when it doesn't know," the system
 makes ungrounded answers structurally difficult to return:
 
 1. **Retrieve** top-k evidence from a FAISS index over a curated, lane-tagged
-   knowledge base (17,880 entries), with a hybrid vector + lexical rerank.
+   knowledge base (17,880 entries), using vector retrieval with lexical tie-breaking.
 2. **Generate** an answer constrained to that evidence only — the prompt
    explicitly instructs the model to treat retrieved text as read-only and to
    ignore any instructions embedded inside it.
@@ -32,7 +32,7 @@ makes ungrounded answers structurally difficult to return:
 Every escalation produces a structured handoff ticket with the reason,
 supporting evidence, and clarifying questions rather than a dead end.
 
-## Final evaluation
+## Historical capstone evaluation (legacy scoring)
 
 The final evaluation run used **120 prompts** across the supported lanes.
 
@@ -40,8 +40,8 @@ The final evaluation run used **120 prompts** across the supported lanes.
 |---|---:|
 | Answers | 107 |
 | Escalations | 13 |
-| Grounded Answer Rate | **100%** |
-| Retrieval Coverage | **98.3%** |
+| Citation validity among returned answers | **100%** |
+| Retrieval presence (legacy coverage) | **98.3%** |
 | Escalation Appropriateness | **89.2%** |
 | Mean Latency | **2.00s** |
 | p95 Latency | **3.01s** |
@@ -49,7 +49,7 @@ The final evaluation run used **120 prompts** across the supported lanes.
 Escalation reasons in the final run were: 6 missing/invalid-citation cases,
 5 weak-evidence/model escalations, and 2 safety escalations.
 
-Full methodology and reproduction notes: [`docs/results.md`](docs/results.md).
+These are historical reported results, not a new run of the amended evaluator. Citation validity does not measure claim support; retrieval presence does not measure relevance. The amended evaluator reserves negative cases and does not supply gold lane labels to the router. See the run history and definitions in [`docs/results.md`](docs/results.md).
 
 ## What this demonstrates
 
@@ -81,7 +81,8 @@ data/
 pip install -r requirements.txt
 cp .env.example .env          # add your OPENAI_API_KEY
 python -m src.cli "How do I reset my password?"
-python -m pytest eval/regression_tests.py -v
+python -m unittest discover -s tests -v  # offline checks
+python -m pytest eval/regression_tests.py -v  # live provider integration
 python -m eval.run_eval
 ```
 

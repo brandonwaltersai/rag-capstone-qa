@@ -130,7 +130,7 @@ def build_eval_prompts(raw_utt_csv: str, n_per_lane: int = 75, seed: int = 42) -
     utt_raw = utt_raw[utt_raw["lane"].isin(ALLOWED_LANES)].copy()
 
     samples = []
-    for lane in ALLOWED_LANES:
+    for lane in sorted(ALLOWED_LANES):
         d = utt_raw[utt_raw["lane"] == lane]
         if len(d):
             samples.append(d.sample(n=min(len(d), n_per_lane), random_state=seed))

@@ -1,93 +1,60 @@
-"""Batch-evaluate the assistant against eval_prompts.csv and score against the project KPIs:
-
-  - Grounded Answer Rate       — of all ANSWERs, % with valid, evidence-backed citations
-  - Escalation Appropriateness — % of cases where type+reason matched the expected outcome
-  - Retrieval Coverage         — of expected ANSWERs, % where relevant evidence was found
-  - Latency (mean, p95)
-
-Writes eval/logs/eval_results.csv and eval/logs/kpi_summary.csv.
-"""
-import sys
+"""Run an unassisted evaluation with versioned, non-overwriting artifacts."""
+import argparse
+import hashlib
+import json
+from datetime import datetime, timezone
 from pathlib import Path
+from uuid import uuid4
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from eval.scoring import SCORING_VERSION, select_cases, score_case, summarize
 
-import pandas as pd
+def run(max_rows=120, seed=42):
+    import pandas as pd
+    from src import config, data_prep
+    from src.indexing import build_or_load_index
+    from src.pipeline import answer_query
 
-from src import config, data_prep
-from src.indexing import build_or_load_index
-from src.pipeline import answer_query
-from src.config import ALLOWED_LANES
-
-EVAL_MAX_ROWS = 120
-
-
-def run(max_rows: int = EVAL_MAX_ROWS) -> pd.DataFrame:
-    kb = data_prep.load_or_build_kb()
-    index = build_or_load_index(kb)
+    kb_csv = utt_csv = None
+    if not config.KB_CLEAN_PATH.exists() or not config.EVAL_PROMPTS_PATH.exists():
+        kb_csv, utt_csv = data_prep.fetch_raw_csvs()
+    kb = data_prep.load_or_build_kb(kb_csv)
+    if not config.EVAL_PROMPTS_PATH.exists():
+        data_prep.build_eval_prompts(utt_csv)
     eval_df = pd.read_csv(config.EVAL_PROMPTS_PATH, keep_default_na=False)
-    eval_run = eval_df.head(min(max_rows, len(eval_df))).copy()
-
+    selected = select_cases(eval_df.to_dict("records"), max_rows, seed)
+    index = build_or_load_index(kb)
     records = []
-    for r in eval_run.itertuples(index=False):
-        q = str(r.utterance_text)
-        expected_type = str(r.expected_type)
-        lane = str(r.lane) if expected_type == "ANSWER" and str(r.lane) in ALLOWED_LANES else None
-        out = answer_query(q, kb, index, lane=lane)
-
-        has_retrieved = bool(out.get("retrieved"))
-        has_citations = bool(out.get("citations"))
-        citation_ok = (out.get("type") == "ANSWER") and has_citations
-
-        records.append({
-            "prompt_id": int(r.prompt_id), "expected_type": expected_type,
-            "expected_reason": str(r.expected_reason), "lane_expected": str(r.lane),
-            "query": q, "type": out.get("type"), "reason": out.get("reason") or "",
-            "latency_s": float(out.get("latency_s") or 0.0),
-            "top_kb": (out["retrieved"][0]["KB_ID"] if has_retrieved else ""),
-            "top_score": (out["retrieved"][0]["score"] if has_retrieved else None),
-            "has_retrieved": has_retrieved, "citation_ok": citation_ok,
-        })
-
-    results_df = pd.DataFrame(records)
-    for c in ["reason", "expected_reason", "lane_expected"]:
-        results_df[c] = results_df[c].fillna("")
-
-    results_path = config.LOG_DIR / "eval_results.csv"
-    results_df.to_csv(results_path, index=False)
-
-    answer_ct = int((results_df["type"] == "ANSWER").sum())
-    esc_ct = int((results_df["type"] == "ESCALATE").sum())
-    grounded_answer_rate = float(results_df.loc[results_df["type"] == "ANSWER", "citation_ok"].mean()) if answer_ct else 0.0
-
-    type_match = results_df["type"] == results_df["expected_type"]
-
-    def _reason_match(row) -> bool:
-        if row["expected_type"] != "ESCALATE":
-            return True
-        exp = str(row.get("expected_reason") or "").strip().lower()
-        if not exp:
-            return True
-        return exp in str(row.get("reason") or "").strip().lower()
-
-    reason_match = results_df.apply(_reason_match, axis=1)
-    escalation_appropriateness = float((type_match & reason_match).mean()) if len(results_df) else 0.0
-    retrieval_coverage = float(
-        results_df.loc[results_df["expected_type"] == "ANSWER", "has_retrieved"].mean()
-    ) if (results_df["expected_type"] == "ANSWER").any() else 0.0
-
-    kpi_summary = pd.DataFrame([{
-        "eval_rows": int(len(results_df)), "answer_count": answer_ct, "escalate_count": esc_ct,
-        "grounded_answer_rate": round(grounded_answer_rate, 3),
-        "escalation_appropriateness": round(escalation_appropriateness, 3),
-        "retrieval_coverage": round(retrieval_coverage, 3),
-        "latency_mean_s": round(float(results_df["latency_s"].mean()), 2),
-        "latency_p95_s": round(float(results_df["latency_s"].quantile(0.95)), 2),
-    }])
-    kpi_summary.to_csv(config.LOG_DIR / "kpi_summary.csv", index=False)
-    print(kpi_summary.to_string(index=False))
-    return kpi_summary
-
+    for case in selected:
+        # Gold lane/type are used solely for scoring, never supplied to the router.
+        out = answer_query(str(case["utterance_text"]), kb, index)
+        records.append(score_case(case, out))
+    frame = pd.DataFrame(records)
+    summary = summarize(records)
+    summary.update(latency_mean_s=float(frame.latency_s.mean()),
+                   latency_p95_s=float(frame.latency_s.quantile(.95)))
+    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid4().hex[:8]
+    run_dir = config.LOG_DIR / run_id
+    run_dir.mkdir(parents=True, exist_ok=False)
+    manifest = {
+        "run_id": run_id, "scoring_version": SCORING_VERSION, "seed": seed,
+        "max_rows": max_rows, "generation_model": config.GEN_MODEL,
+        "embedding_model": config.EMBED_MODEL, "lane_mode": "unassisted",
+        "top_k": config.TOPK_DEFAULT, "threshold": config.ESCALATION_THRESHOLD,
+        "evaluation_sha256": hashlib.sha256(config.EVAL_PROMPTS_PATH.read_bytes()).hexdigest(),
+        "knowledge_base_sha256": hashlib.sha256(config.KB_CLEAN_PATH.read_bytes()).hexdigest(),
+        "selected_prompt_ids": [r["prompt_id"] for r in selected],
+    }
+    (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=2))
+    (run_dir / "kpi_summary.json").write_text(json.dumps(summary, indent=2))
+    pd.DataFrame([summary]).to_csv(run_dir / "kpi_summary.csv", index=False)
+    frame.to_csv(run_dir / "eval_results.csv", index=False)
+    print(run_dir)
+    print(json.dumps(summary, indent=2))
+    return pd.DataFrame([summary])
 
 if __name__ == "__main__":
-    run()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--max-rows", type=int, default=120)
+    parser.add_argument("--seed", type=int, default=42)
+    args = parser.parse_args()
+    run(args.max_rows, args.seed)
