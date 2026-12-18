@@ -85,6 +85,15 @@ jobs:
         run: |
           docker compose -p docint-ci -f compose.document-intelligence.yml up -d --force-recreate --wait --wait-timeout 120
           python scripts/docint_container_smoke.py --keys-file "$DOCINT_KEYS_FILE" --port "$DOCINT_HOST_PORT" --phase verify
+      - name: Diagnose synthetic container failures
+        if: failure()
+        run: |
+          docker compose -p docint-ci -f compose.document-intelligence.yml ps -a || true
+          docker compose -p docint-ci -f compose.document-intelligence.yml logs --tail 40 edge || true
+          cid=$(docker compose -p docint-ci -f compose.document-intelligence.yml ps -aq edge)
+          if [ -n "$cid" ]; then
+            docker inspect --format '{{json .State}}' "$cid"
+          fi
       - name: Stop ephemeral CI application
         if: always()
         run: |
