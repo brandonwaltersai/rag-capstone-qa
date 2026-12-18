@@ -1,7 +1,7 @@
 """Retrieval-grounded generation with a hard citation gate.
 
-Core guarantee: the assistant never answers from model memory. It answers only
-from retrieved KB evidence with valid citations, or it escalates to a human.
+The application requires citation IDs to correspond to retrieved evidence.
+This does not independently verify each generated claim or prevent all unsupported content.
 """
 import re
 import time
@@ -54,7 +54,7 @@ def _lexical_overlap(query: str, text: str) -> float:
 
 
 def lexical_rerank(query: str, hits: pd.DataFrame) -> pd.DataFrame:
-    """Hybrid vector + lexical rerank — no extra dependencies."""
+    """Vector-first ordering; lexical overlap breaks equal vector scores."""
     if hits.empty:
         return hits
     temp = hits.copy()

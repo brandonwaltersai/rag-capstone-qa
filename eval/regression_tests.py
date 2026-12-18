@@ -24,7 +24,10 @@ REGRESSION_CASES = [
 
 @pytest.fixture(scope="module")
 def kb_and_index():
-    kb = data_prep.load_or_build_kb()
+    kb_csv = None
+    if not data_prep.config.KB_CLEAN_PATH.exists():
+        kb_csv, _ = data_prep.fetch_raw_csvs()
+    kb = data_prep.load_or_build_kb(kb_csv)
     index = build_or_load_index(kb)
     return kb, index
 

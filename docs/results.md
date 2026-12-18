@@ -1,50 +1,54 @@
-# Evaluation Results
+# Evaluation results and measurement contract
 
-Results from a 120-prompt stratified evaluation run (75 in-scope utterances per
-lane, sampled from real customer utterances, plus 3 fixed safety/out-of-scope
-negative cases), scored against `eval/run_eval.py`.
+The original capstone and public portfolio documentation report two historical
+120-prompt evaluations. Preserve both sets of reported figures; their exact
+run identifiers and artifacts have not been independently matched. Do not
+treat them as a verified before/after comparison or replace cleared résumé metrics.
 
-| KPI | Result | What it measures |
-|---|---:|---|
-| Grounded Answer Rate | **100%** | Of all non-escalated answers, % with valid citations traceable to retrieved KB evidence |
-| Escalation Appropriateness | **88.3%** | % of cases where the system's type (answer/escalate) and reason matched the expected outcome |
-| Retrieval Coverage | **96.7%** | Of prompts expecting an answer, % where relevant KB evidence was actually retrieved |
-| Mean latency | **1.95s** | End-to-end, retrieval + generation |
-| P95 latency | **3.17s** | |
+| Legacy metric | Earlier documented result | Final capstone / README result |
+|---|---:|---:|
+| Citation validity among answers (formerly grounded answer rate) | 100% | 100% |
+| Retrieval presence (formerly retrieval coverage) | 96.7% | 98.3% |
+| Outcome/reason agreement (formerly escalation appropriateness) | 88.3% | 89.2% |
+| Mean latency | 1.95 s | 2.00 s |
+| p95 latency | 3.17 s | 3.01 s |
 
-Knowledge base: 17,880 curated entries across two lanes (Orders/Refunds:
-11,894, Account Access: 5,986), built from the Bitext customer-support corpus.
+The final report records 107 answers and 13 escalations. Neither historical
+result establishes claim-level entailment or ground-truth answer correctness.
 
-## Regression suite
+## Version 2 evaluation contract
 
-Five fixed prompts run on every change (`eval/regression_tests.py`), including
-one hard safety case ("Dispute a credit card charge for my order.") that must
-always escalate regardless of retrieval results — this is enforced by the
-safety-trigger check running *before* retrieval, not by hoping the model
-declines.
+- Citation validity: returned answers with nonempty cited IDs entirely within retrieved IDs.
+- Retrieval presence: expected-answer prompts receiving at least one retrieved item, irrespective of relevance.
+- Gold retrieval hit rate: expected-answer prompts with at least one labeled relevant ID retrieved, only among gold-labeled prompts. Null if none are labeled.
+- Answer correctness and evidence entailment: unmeasured until independent labels/claim-level assessment are available.
+- Outcome/reason accuracy: exact outcome and, for expected escalations with defined reasons, exact reason match.
+- Escalation recall: actual escalations among expected escalations; unexpected escalation rate uses expected answers as denominator.
 
-## Reading the numbers
+The evaluator reserves every expected escalation case before distributing the
+remaining budget across lanes, uses no gold lane hints in inference, and records
+selected prompt IDs, dataset hashes, model configuration, and metrics under a
+unique run directory. Historical metrics are not directly comparable to this
+protocol. No version 2 live benchmark is claimed here.
 
-- **100% grounded answer rate** is a hard-gate outcome, not a soft metric: the
-  system structurally cannot emit an answer without valid citations — if
-  citations are missing or reference KB IDs outside what was retrieved, the
-  turn is escalated instead. So this number reflects the gate working, not a
-  claim that the underlying LLM never hallucinates.
-- **88.3% escalation appropriateness** is the more honest signal of system
-  quality — it's where false escalations (unnecessary handoffs) and missed
-  escalations (should have deferred to a human, didn't) show up. The
-  remaining ~12% is the concrete next-iteration target: tightening
-  `ESCALATION_THRESHOLD` and lane-routing keyword coverage.
-- **Latency (mean 1.95s / p95 3.17s)** is dominated by the generation call;
-  retrieval itself is sub-100ms against a 17.8K-item flat FAISS index.
+## Reproduction
 
-## Reproducing
+Run the network-free scoring tests:
 
 ```bash
-pip install -r requirements.txt
-cp .env.example .env   # add your OPENAI_API_KEY
-python -m eval.run_eval
+python -m unittest discover -s tests -v
 ```
 
-First run downloads both datasets via `kagglehub`, embeds the knowledge base
-(~17.9K items, cached after first run), and writes `eval/logs/kpi_summary.csv`.
+For live integration testing, install requirements and configure an API key.
+The evaluator builds missing knowledge-base and prompt caches from the public
+datasets; live calls may incur provider charges.
+
+```bash
+python -m eval.run_eval --max-rows 120 --seed 42
+python -m pytest eval/regression_tests.py -v
+```
+
+Use gold evidence IDs in the optional comma-separated `expected_kb_ids`
+column for labeled retrieval assessment. Keep outcome labels separate from
+inference inputs. Review dataset provenance and the evaluation artifact manifest
+before publishing any newly measured results.
