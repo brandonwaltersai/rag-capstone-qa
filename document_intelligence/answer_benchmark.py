@@ -54,9 +54,12 @@ def score_answer(result: dict, gold: list[dict], evidence: list[dict]) -> dict:
 
 
 def run(fixture_path: Path, label_path: Path, generator, *, mode="lexical",
-        encoder=None, k=3, threshold=0.35, model_id=None, embedding_model_id=None):
+        encoder=None, k=3, threshold=0.35, model_id=None, embedding_model_id=None,
+        citation_style="runtime"):
     if mode not in {"lexical", "vector", "hybrid"} or not 1 <= k <= 10 or not 0 < threshold <= 1:
         raise ValueError("Invalid retrieval configuration")
+    if citation_style not in {"runtime", "stable-short"}:
+        raise ValueError("Invalid benchmark citation style")
     if mode != "lexical" and encoder is None:
         raise ValueError("Vector/hybrid evaluation requires an encoder")
     raw = fixture_path.read_bytes()
@@ -89,6 +92,10 @@ def run(fixture_path: Path, label_path: Path, generator, *, mode="lexical",
             started = perf_counter()
             try:
                 evidence = store.search(question["query"], k, mode, encoder, threshold)
+                if citation_style == "stable-short":
+                    # Benchmark-only deterministic aliases, not source labels.
+                    # The gate verifies the same request-scoped evidence snapshot.
+                    evidence = [dict(p, citation_id=f"E{i}") for i, p in enumerate(evidence, 1)]
                 result = answer_question(question["query"], evidence, generator)
             except (GenerationUnavailable, RetrievalUnavailable) as exc:
                 result = {"status": "provider_error", "reason": type(exc).__name__, "claims": []}
@@ -106,6 +113,7 @@ def run(fixture_path: Path, label_path: Path, generator, *, mode="lexical",
         "answer_label_version": labels["version"], "answer_label_sha256": sha256(label_raw).hexdigest(),
         "python": platform.python_version(), "generator": generator.name,
         "operator_supplied_generator_id": model_id, "retrieval_mode": mode,
+        "citation_style": citation_style,
         "encoder": encoder.name if encoder else None,
         "operator_supplied_embedding_model_id": embedding_model_id,
         "k": k, "min_similarity": threshold, "positive_count": len(positives),

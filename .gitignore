@@ -28,3 +28,6 @@ browser-screenshots/
 # Local runtime and secret files
 .docint-secrets/
 .docint-backups/
+
+# Local model-experiment outputs; only curated synthetic reports under eval/ are tracked.
+.docint-model-experiment/
