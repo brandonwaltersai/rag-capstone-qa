@@ -150,5 +150,5 @@ not download weights or upload model-backed answer results.
    separately reviewed held-out corpus. Do not tune on the test set.
 2. Add calibrated relevance/entailment gates; retain source-exact mode as a
    conservative reference baseline.
-3. Add the browser interface, deployment threat model, request/resource
-   isolation, authentication integration, observability and retention policy.
+3. Validate and harden the [browser interface](document-intelligence-workspace.md), deployment
+   threat model, request/resource isolation, authentication integration, observability and retention policy.

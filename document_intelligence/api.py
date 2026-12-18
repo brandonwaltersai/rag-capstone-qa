@@ -11,6 +11,7 @@ from .ingest import extract_text, extract_file, InvalidDocument
 from .store import DocumentStore
 from .retrieval import EmbeddingProvider, RetrievalUnavailable, make_provider
 from .generation import GenerationProvider, GenerationUnavailable, make_generation_provider, answer_question
+from .web import workspace_page, workspace_asset, benchmark_summary
 
 class TextDocument(BaseModel):
     title: str = Field(min_length=1, max_length=200)
@@ -44,7 +45,7 @@ def create_app(settings: Settings | None = None, *, provider: EmbeddingProvider 
     if generator is None:
         generator = make_generation_provider(config.generation_backend, config.generation_model,
                                              config.generation_port, config.generation_timeout)
-    app = FastAPI(title="Document Intelligence — Local Reference", version="0.3.0",
+    app = FastAPI(title="Document Intelligence — Local Reference", version="0.4.0",
                   docs_url="/docs", redoc_url=None)
     bearer = HTTPBearer(auto_error=False)
 
@@ -78,6 +79,25 @@ def create_app(settings: Settings | None = None, *, provider: EmbeddingProvider 
 
     def get_store(principal: str = Depends(authenticated)):
         return DocumentStore(config.data_dir, principal)
+
+    @app.get("/", include_in_schema=False)
+    def workspace():
+        return workspace_page()
+
+    @app.get("/workspace-assets/{name}", include_in_schema=False)
+    def asset(name: str):
+        return workspace_asset(name)
+
+    @app.get("/v1/capabilities")
+    def capabilities(principal: str = Depends(authenticated)):
+        return {"retrieval_modes": ["lexical", "vector", "hybrid"] if provider is not None else ["lexical"],
+                "model_answer_configured": generator is not None,
+                "limits": {"upload_bytes": MAX_UPLOAD_BYTES, "top_k": 10, "text_chars": MAX_TEXT_CHARS}}
+
+    @app.get("/v1/evaluation")
+    def evaluation(principal: str = Depends(authenticated)):
+        # Frozen synthetic report only; never runs evaluation over the user's corpus.
+        return benchmark_summary()
 
     @app.get("/health")
     def health():

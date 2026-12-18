@@ -1,0 +1,39 @@
+{
+  "fixture_version": "synthetic-retrieval-v1",
+  "fixture_sha256": "cdb49a19e420a0c77f409ad479f14a6eb2151d3739e9ee52954fb0acddd863ca",
+  "k": 3,
+  "min_similarity": 0.35,
+  "document_count": 12,
+  "positive_count": 14,
+  "negative_count": 4,
+  "encoder": "hashing-char3-2048-v1",
+  "kind": "synthetic-development-benchmark",
+  "results": {
+    "lexical": {
+      "precision_at_k": 0.30952380952380953,
+      "recall_at_k": 0.7857142857142857,
+      "mrr_at_k": 0.7857142857142857,
+      "hit_rate_at_k": 0.7857142857142857,
+      "negative_retrieval_rate": 0.5
+    },
+    "vector": {
+      "precision_at_k": 0.23809523809523808,
+      "recall_at_k": 0.6428571428571429,
+      "mrr_at_k": 0.6428571428571429,
+      "hit_rate_at_k": 0.6428571428571429,
+      "negative_retrieval_rate": 0
+    },
+    "hybrid": {
+      "precision_at_k": 0.30952380952380953,
+      "recall_at_k": 0.7857142857142857,
+      "mrr_at_k": 0.7857142857142857,
+      "hit_rate_at_k": 0.7857142857142857,
+      "negative_retrieval_rate": 0.5
+    }
+  },
+  "answer_evaluation": {
+    "status": "not_run_on_learned_model",
+    "positive_count": 14,
+    "negative_count": 4
+  }
+}
