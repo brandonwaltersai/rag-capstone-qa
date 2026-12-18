@@ -34,6 +34,9 @@ function errorText(error) {
     const messages = {
       401: "Authentication failed or expired. Reconnect with your development token.",
       404: "The document was not found.",
+      408: "The request body timed out. Try again.",
+      409: "Your document or passage budget is full. Delete an indexed document and retry.",
+      429: "The local service is busy. Retry shortly.",
       411: "The request did not include a required content length.",
       413: "The document is too large. The upload limit is 2 MiB.",
       422: "The request could not be validated. Check the file format or input.",

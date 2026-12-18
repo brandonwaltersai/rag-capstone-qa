@@ -119,3 +119,7 @@ benchmark.
 See [the local web workspace guide](docs/document-intelligence-workspace.md)
 for the browser interface, API token connection, document management,
 source inspection, evaluation dashboard, and end-to-end test instructions.
+
+See [the local operations and recovery guide](docs/document-intelligence-operations.md)
+for bounded request handling, telemetry, container configuration, credential
+files, consistent backup and isolated recovery validation.
