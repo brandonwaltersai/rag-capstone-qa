@@ -71,6 +71,7 @@ curl -s -H "Authorization: Bearer $TOKEN" -F 'file=@synthetic-manual.txt' \
 | GET | / | Browser workspace shell, no document data |
 | GET | /v1/capabilities | Configured retrieval and answer modes |
 | GET | /v1/evaluation | Frozen synthetic benchmark summary |
+| GET | /v1/operations | Current-principal, process-lifetime operational metrics |
 | GET | /health | Process liveness, no document information |
 | GET | /ready | Authenticated database readiness |
 | POST | /v1/documents | Ingest JSON text |
@@ -86,6 +87,8 @@ Document IDs and source locations refer to extracted text, not original file
 bytes. The original upload bytes are not intentionally persisted.
 
 ## Container build (local-only)
+
+Prefer the hardened [Compose and recovery guide](document-intelligence-operations.md) for the current local profile. The direct development command below is a minimal legacy configuration, not the hardened profile.
 
 ```bash
 docker build -f Dockerfile.document-intelligence -t document-intelligence .
@@ -110,8 +113,9 @@ Container execution requires Docker and is not implied by passing API tests.
   but does not guarantee secure erasure from storage or backups.
 - Content type, size and archive preflight checks provide basic bounds but are
   not malware detection or a resource-isolated parser. Only use trusted local
-  documents; PDF processing can consume significant CPU/memory. Request
-  Content-Length limits are not a substitute for production proxy limits.
+  documents; PDF processing can consume significant CPU/memory. The
+  [request-budget controls](document-intelligence-operations.md) validate actual
+  ASGI body size/deadline before parsing, but do not replace proxy limits.
 - No rate limiting, TLS, external identity provider, encrypted database,
   audit trail or retention policy in this milestone. Learned embeddings and
   model-assisted answering are optional and not validated with real models
@@ -144,5 +148,6 @@ The remaining milestones are:
 2. Validate the [local model-assisted answer endpoint](document-intelligence-generation.md)
    and its labeled benchmark with real model weights; add a calibrated
    semantic relevance/entailment gate.
-3. Validate and harden the [web application](document-intelligence-workspace.md),
-   with observability, threat modeling, resource-isolated parsing and deployment controls.
+3. Use the [local operations profile](document-intelligence-operations.md) for
+   bounded requests, telemetry, container checks and backups. Production identity,
+   resource-isolated parsing, deployment controls and independent review remain.

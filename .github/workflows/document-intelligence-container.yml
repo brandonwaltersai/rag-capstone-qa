@@ -1,0 +1,102 @@
+name: Document intelligence container validation
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  local-compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      DOCINT_HOST_PORT: "18000"
+      DOCINT_EMBEDDING_BACKEND: hashing
+      DOCINT_IMAGE: docint-ci:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate ephemeral synthetic test credentials
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, os, secrets
+          from pathlib import Path
+          p=Path(os.environ["RUNNER_TEMP"])/"docint-smoke-keys.json"
+          fd=os.open(p,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+          with os.fdopen(fd,"w") as f:
+              json.dump({k:secrets.token_urlsafe(32) for k in ("smoke-alice","smoke-bob")},f)
+          with open(os.environ["GITHUB_ENV"],"a") as f:
+              f.write(f"DOCINT_KEYS_FILE={p}\n")
+          PY
+          sudo chgrp 10001 "$RUNNER_TEMP/docint-smoke-keys.json"
+          chmod 0640 "$RUNNER_TEMP/docint-smoke-keys.json"
+      - name: Validate configuration and build/start local release
+        run: |
+          docker version
+          docker compose version
+          docker compose -p docint-ci -f compose.document-intelligence.yml config --quiet
+          docker compose -p docint-ci -f compose.document-intelligence.yml up -d --build --wait --wait-timeout 120
+      - name: Verify container security configuration
+        run: |
+          python - <<'PY'
+          import json, subprocess, os
+          prefix=["docker","compose","-p","docint-ci","-f","compose.document-intelligence.yml"]
+          cid=subprocess.check_output(prefix+["ps","-q","docint"],text=True).strip()
+          info=json.loads(subprocess.check_output(["docker","inspect",cid]))[0]
+          host=info["HostConfig"]
+          assert info["Config"]["User"]=="10001:10001"
+          assert host["ReadonlyRootfs"] and "ALL" in host["CapDrop"]
+          assert any("no-new-privileges" in x for x in host["SecurityOpt"])
+          assert host["Memory"]>0 and host["NanoCpus"]>0 and host["PidsLimit"]>0
+          assert not host.get("PortBindings"), "Backend must not publish a port"
+          assert not any(x.startswith("DOCINT_API_KEYS=") for x in info["Config"]["Env"])
+          assert any(x=="DOCINT_API_KEYS_FILE=/run/secrets/docint_keys" for x in info["Config"]["Env"])
+          assert info["State"]["Health"]["Status"]=="healthy"
+          for network in info["NetworkSettings"]["Networks"].values():
+              n=json.loads(subprocess.check_output(["docker","network","inspect",network["NetworkID"]]))[0]
+              assert n["Internal"]
+          edge_cid=subprocess.check_output(prefix+["ps","-q","edge"],text=True).strip()
+          edge=json.loads(subprocess.check_output(["docker","inspect",edge_cid]))[0]
+          eh=edge["HostConfig"]
+          assert edge["Config"]["User"]=="101:101"
+          assert eh["ReadonlyRootfs"] and "ALL" in eh["CapDrop"]
+          assert any("no-new-privileges" in x for x in eh["SecurityOpt"])
+          assert eh["Memory"]>0 and eh["NanoCpus"]>0 and eh["PidsLimit"]>0
+          assert eh["PortBindings"]["8080/tcp"]==[{"HostIp":"127.0.0.1","HostPort":os.environ["DOCINT_HOST_PORT"]}]
+          assert edge["State"]["Health"]["Status"]=="healthy"
+          assert all(x.get("Destination") not in ("/data","/run/secrets/docint_keys") for x in edge["Mounts"])
+          assert set(info["NetworkSettings"]["Networks"]) < set(edge["NetworkSettings"]["Networks"])
+          print("Backend UID, read-only root, capabilities, resource limits, secret mount and internal network verified.")
+          print("Unprivileged ingress, loopback publication and no backend data/secret mounts verified.")
+          print("Built application image ID:",info["Image"])
+          print("Ingress image ID:",edge["Image"])
+          PY
+          docker compose -p docint-ci -f compose.document-intelligence.yml exec -T docint python -c 'import os; assert os.getuid()==10001; assert os.access("/run/secrets/docint_keys", os.R_OK); assert os.access("/data",os.W_OK); print("Runtime UID and intended file permissions verified.")'
+      - name: Exercise authenticated application and synthetic backup
+        run: |
+          python scripts/docint_container_smoke.py --keys-file "$DOCINT_KEYS_FILE" --port "$DOCINT_HOST_PORT" --phase initial
+          docker compose -p docint-ci -f compose.document-intelligence.yml exec -T docint python -m document_intelligence.backup --data-dir /data --principal smoke-alice --output-dir /tmp/isolated-backup
+          docker compose -p docint-ci -f compose.document-intelligence.yml exec -T docint python -c 'from pathlib import Path; from document_intelligence.store import DocumentStore; assert DocumentStore(Path("/tmp/isolated-backup"),"smoke-alice").search("rotor",1)[0]["text"]=="The rotor service interval is six months."; print("Isolated snapshot recovery query verified.")'
+      - name: Recreate container and verify data persistence
+        run: |
+          docker compose -p docint-ci -f compose.document-intelligence.yml up -d --force-recreate --wait --wait-timeout 120
+          python scripts/docint_container_smoke.py --keys-file "$DOCINT_KEYS_FILE" --port "$DOCINT_HOST_PORT" --phase verify
+      - name: Diagnose synthetic container failures
+        if: failure()
+        run: |
+          docker compose -p docint-ci -f compose.document-intelligence.yml ps -a || true
+          docker compose -p docint-ci -f compose.document-intelligence.yml logs --tail 40 edge || true
+          cid=$(docker compose -p docint-ci -f compose.document-intelligence.yml ps -aq edge)
+          if [ -n "$cid" ]; then
+            docker inspect --format '{{json .State}}' "$cid"
+          fi
+      - name: Stop ephemeral CI application
+        if: always()
+        run: |
+          if [ -n "${DOCINT_KEYS_FILE:-}" ] && [ -f "$DOCINT_KEYS_FILE" ]; then
+            docker compose -p docint-ci -f compose.document-intelligence.yml down
+          fi

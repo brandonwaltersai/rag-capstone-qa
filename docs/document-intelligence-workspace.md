@@ -75,8 +75,10 @@ The existing API restrictions and limitations still apply: trusted
 public/synthetic or authorized documents only, plaintext local database,
 static bearer tokens, no production identity, TLS, malware sandbox,
 rate limiting, or enterprise retention. Do not expose the server publicly.
-The default container runs the same app and includes static assets, but
-container runtime and model integration still require validation.
+The container runs the same app and includes static assets. The
+[local operations profile](document-intelligence-operations.md) adds a hardened
+Compose configuration and container smoke workflow; learned-model integration
+remains an independent validation checkpoint.
 
 ## Validation
 

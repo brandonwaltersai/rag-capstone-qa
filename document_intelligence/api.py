@@ -6,12 +6,13 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field, field_validator
-from .settings import Settings, MAX_REQUEST_BYTES, MAX_TEXT_CHARS, MAX_UPLOAD_BYTES
+from .settings import Settings, MAX_TEXT_CHARS, MAX_UPLOAD_BYTES
 from .ingest import extract_text, extract_file, InvalidDocument
-from .store import DocumentStore
+from .store import DocumentStore, QuotaExceeded
 from .retrieval import EmbeddingProvider, RetrievalUnavailable, make_provider
 from .generation import GenerationProvider, GenerationUnavailable, make_generation_provider, answer_question
 from .web import workspace_page, workspace_asset, benchmark_summary
+from .operations import OperationalMiddleware, OperationalState
 
 class TextDocument(BaseModel):
     title: str = Field(min_length=1, max_length=200)
@@ -45,40 +46,25 @@ def create_app(settings: Settings | None = None, *, provider: EmbeddingProvider 
     if generator is None:
         generator = make_generation_provider(config.generation_backend, config.generation_model,
                                              config.generation_port, config.generation_timeout)
-    app = FastAPI(title="Document Intelligence — Local Reference", version="0.4.0",
+    app = FastAPI(title="Document Intelligence — Local Reference", version="0.5.0",
                   docs_url="/docs", redoc_url=None)
     bearer = HTTPBearer(auto_error=False)
+    operational = OperationalState(config)
+    app.add_middleware(OperationalMiddleware, settings=config, state=operational)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request, exc):
         # Default validation output may echo document text; return a generic error.
         return JSONResponse(status_code=422, content={"detail": "Invalid request fields"})
 
-    @app.middleware("http")
-    async def bound_content(request: Request, call_next):
-        # Local deployment contract: request bodies must declare their size.
-        if request.method in {"POST", "PUT", "PATCH"}:
-            raw_length = request.headers.get("content-length")
-            try:
-                if raw_length is None:
-                    return JSONResponse(status_code=411, content={"detail": "Content-Length required"})
-                length = int(raw_length)
-                if not 0 <= length <= MAX_REQUEST_BYTES:
-                    return JSONResponse(status_code=413, content={"detail": "Request too large"})
-            except ValueError:
-                return JSONResponse(status_code=400, content={"detail": "Invalid Content-Length"})
-        response = await call_next(request)
-        response.headers["Cache-Control"] = "no-store"
-        return response
-
-    def authenticated(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)):
-        principal = config.principal_for_token(credentials.credentials) if credentials else None
+    def authenticated(request: Request, credentials: HTTPAuthorizationCredentials | None = Depends(bearer)):
+        principal = getattr(request.state, "docint_principal", None) if credentials else None
         if principal is None:
             raise HTTPException(401, "Authentication required", headers={"WWW-Authenticate": "Bearer"})
         return principal
 
     def get_store(principal: str = Depends(authenticated)):
-        return DocumentStore(config.data_dir, principal)
+        return DocumentStore(config.data_dir, principal, config.max_documents, config.max_passages)
 
     @app.get("/", include_in_schema=False)
     def workspace():
@@ -92,12 +78,17 @@ def create_app(settings: Settings | None = None, *, provider: EmbeddingProvider 
     def capabilities(principal: str = Depends(authenticated)):
         return {"retrieval_modes": ["lexical", "vector", "hybrid"] if provider is not None else ["lexical"],
                 "model_answer_configured": generator is not None,
-                "limits": {"upload_bytes": MAX_UPLOAD_BYTES, "top_k": 10, "text_chars": MAX_TEXT_CHARS}}
+                "limits": {"upload_bytes": MAX_UPLOAD_BYTES, "top_k": 10, "text_chars": MAX_TEXT_CHARS,
+                           "documents": config.max_documents, "indexed_passages": config.max_passages}}
 
     @app.get("/v1/evaluation")
     def evaluation(principal: str = Depends(authenticated)):
         # Frozen synthetic report only; never runs evaluation over the user's corpus.
         return benchmark_summary()
+
+    @app.get("/v1/operations")
+    def operations(principal: str = Depends(authenticated)):
+        return operational.snapshot(principal)
 
     @app.get("/health")
     def health():
@@ -113,6 +104,8 @@ def create_app(settings: Settings | None = None, *, provider: EmbeddingProvider 
     def add_text(doc: TextDocument, store: DocumentStore = Depends(get_store)):
         try:
             return store.add(doc.title, "text", extract_text(doc.text))
+        except QuotaExceeded:
+            raise HTTPException(409, "Document or indexed-passage budget exceeded") from None
         except InvalidDocument as exc:
             raise HTTPException(422, str(exc)) from exc
 
@@ -128,6 +121,8 @@ def create_app(settings: Settings | None = None, *, provider: EmbeddingProvider 
             sections = extract_file(title, data)
             safe_title = "".join(c for c in title if c.isprintable())[:200] or "document"
             return store.add(safe_title, PurePath(title).suffix.lower().lstrip("."), sections)
+        except QuotaExceeded:
+            raise HTTPException(409, "Document or indexed-passage budget exceeded") from None
         except InvalidDocument as exc:
             raise HTTPException(422, str(exc)) from exc
 

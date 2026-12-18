@@ -9,8 +9,14 @@ from uuid import uuid4
 from .ingest import Section, chunk_sections
 from .retrieval import MAX_VECTOR_PASSAGES, RetrievalUnavailable, vector_rank, reciprocal_rank_fusion
 
+class QuotaExceeded(ValueError):
+    """The principal has exhausted a document or indexed-passage budget."""
+
+
 class DocumentStore:
-    def __init__(self, directory: Path, principal: str):
+    def __init__(self, directory: Path, principal: str, max_documents=100, max_passages=2048):
+        self.max_documents = max_documents
+        self.max_passages = max_passages
         directory.mkdir(mode=0o700, parents=True, exist_ok=True)
         # The principal never becomes a literal path component.
         self.path = directory / (hashlib.sha256(principal.encode()).hexdigest() + ".sqlite3")
@@ -41,6 +47,12 @@ class DocumentStore:
         doc = {"id": doc_id, "title": title, "source": source,
                "created_at": datetime.now(timezone.utc).isoformat(), "chunk_count": len(chunks)}
         with self.connection() as conn:
+            # BEGIN IMMEDIATE serializes the check and insert across concurrent
+            # writers; quota decisions cannot race with a second insert.
+            conn.execute("BEGIN IMMEDIATE")
+            count, passages = conn.execute("SELECT count(*),COALESCE(sum(chunk_count),0) FROM docs").fetchone()
+            if count + 1 > self.max_documents or passages + len(chunks) > self.max_passages:
+                raise QuotaExceeded("Document or indexed-passage budget exceeded")
             conn.execute("INSERT INTO docs VALUES (:id,:title,:source,:created_at,:chunk_count)", doc)
             conn.executemany("INSERT INTO passages VALUES (?,?,?,?)",
                 ((doc_id, f"{doc_id}:{i}", chunk.location, chunk.text) for i, chunk in enumerate(chunks, 1)))

@@ -24,3 +24,7 @@ learned-retrieval-benchmark.json
 answer-benchmark.json
 
 browser-screenshots/
+
+# Local runtime and secret files
+.docint-secrets/
+.docint-backups/
