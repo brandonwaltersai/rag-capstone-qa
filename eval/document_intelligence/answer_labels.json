@@ -1,0 +1,24 @@
+{
+  "version": "synthetic-answer-v1",
+  "retrieval_fixture_sha256": "cdb49a19e420a0c77f409ad479f14a6eb2151d3739e9ee52954fb0acddd863ca",
+  "required_source_units": {
+    "Q01": [{"doc":"D01","text":"The greenhouse irrigation controller waters seedlings every Tuesday and Friday at dawn."}],
+    "Q02": [{"doc":"D02","text":"Groups of more than twelve visitors must reserve two weeks in advance."}],
+    "Q03": [{"doc":"D03","text":"Return borrowed tools by closing time on the same day."}],
+    "Q04": [{"doc":"D04","text":"White lamps are prohibited on the observation deck."}],
+    "Q05": [{"doc":"D05","text":"Allow a full twenty-four hours of cooling before unloading fired pottery."}],
+    "Q06": [{"doc":"D06","text":"Overdue returns cannot be renewed."}],
+    "Q07": [{"doc":"D07","text":"The weather station rain gauge must be calibrated monthly."}],
+    "Q08": [{"doc":"D08","text":"The aquarium quarantine tank requires a separate net and bucket."}],
+    "Q09": [{"doc":"D07","text":"Record the calibration date and technician initials in the maintenance ledger."},{"doc":"D09","text":"Record inspection results in the maintenance ledger."}],
+    "Q10": [{"doc":"D03","text":"Return borrowed tools by closing time on the same day."},{"doc":"D12","text":"Return borrowed charts at the next monthly meeting."}],
+    "Q11": [{"doc":"D07","text":"The weather station rain gauge must be calibrated monthly."}],
+    "Q12": [{"doc":"D05","text":"Allow a full twenty-four hours of cooling before unloading fired pottery."}],
+    "Q13": [{"doc":"D11","text":"Participants must wear closed-toe shoes."}],
+    "Q14": [{"doc":"D10","text":"Inventory the spare equipment every quarter."}],
+    "Q15": [],
+    "Q16": [],
+    "Q17": [],
+    "Q18": []
+  }
+}

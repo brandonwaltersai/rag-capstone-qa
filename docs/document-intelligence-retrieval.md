@@ -131,5 +131,6 @@ deletion, authentication, disabled-provider behavior, malformed vectors,
 bounded corpus handling, fusion deduplication, the hashing baseline and metric
 calculation. These checks do not establish production security. Model
 truncation, concurrency, resource isolation, persistent vector indexing,
-calibration with a held-out set, and any generation/claim-verification path
-remain follow-on work. Keep the service on a trusted local development host.
+and calibration with a held-out set remain follow-on work. The optional
+[model-assisted answer endpoint](document-intelligence-generation.md) verifies
+exact source selection, not semantic entailment. Keep the service on a trusted local development host.

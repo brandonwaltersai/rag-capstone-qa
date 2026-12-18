@@ -20,3 +20,5 @@ eval/logs/
 retrieval-benchmark.json
 learned-retrieval-benchmark.json
 .docint-models/
+
+answer-benchmark.json
