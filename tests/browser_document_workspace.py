@@ -102,12 +102,25 @@ class BrowserTests(unittest.TestCase):
         expect(p.locator("#notice")).to_contain_text("Authentication failed")
         self.connect()
         self.select_view("documents")
-        title = "<img src=x onerror=alert(1)> Bicycle manual"
+        malicious_title = "<img src=x onerror=alert(1)> Test document"
+        p.locator("#doc-title").fill(malicious_title)
+        p.locator("#doc-text").fill("Sentinel content for text-safe rendering.")
+        p.locator("#text-button").click()
+        expect(p.locator("#document-rows")).to_contain_text(malicious_title)
+        expect(p.locator("#document-rows img")).to_have_count(0)
+        self.select_view("query")
+        self.ask("sentinel")
+        expect(p.locator("#evidence-list")).to_contain_text(malicious_title)
+        expect(p.locator("#evidence-list img")).to_have_count(0)
+        self.select_view("documents")
+        p.on("dialog", lambda dialog: dialog.accept())
+        p.get_by_role("button", name="Delete "+malicious_title, exact=True).click()
+        expect(p.locator("#document-rows")).not_to_contain_text(malicious_title)
+        title = "Bicycle workshop manual"
         p.locator("#doc-title").fill(title)
         p.locator("#doc-text").fill("The bicycle workshop closes at six. Please return borrowed tools.")
         p.locator("#text-button").click()
         expect(p.locator("#document-rows")).to_contain_text(title)
-        expect(p.locator("#document-rows img")).to_have_count(0)
         p.locator("#file-input").set_input_files({"name":"sample.md","mimeType":"text/markdown","buffer":b"The observatory telescope closes at ten."})
         p.locator("#upload-button").click()
         expect(p.locator("#document-rows")).to_contain_text("sample.md")
@@ -133,7 +146,6 @@ class BrowserTests(unittest.TestCase):
         expect(p.locator("#answer-eval-status")).to_contain_text("No measured answer accuracy")
         self.screenshot("desktop-evaluation")
         self.select_view("documents")
-        p.on("dialog", lambda dialog: dialog.accept())
         p.get_by_role("button", name="Delete "+title, exact=True).click()
         expect(p.locator("#document-rows")).not_to_contain_text(title)
         self.select_view("query")
@@ -153,17 +165,30 @@ class BrowserTests(unittest.TestCase):
         expect(p.locator("#connect-panel")).to_be_visible()
         expect(p.locator("#api-token")).to_have_value("")
 
+    def assert_mobile_width(self):
+        widths = self.page.evaluate("""() => ({
+          width: document.documentElement.scrollWidth,
+          overflow: [...document.querySelectorAll("body *")].filter(el => {
+            const r = el.getBoundingClientRect();
+            return r.width > 0 && r.right > innerWidth + 1;
+          }).map(el => [el.tagName, el.id, String(el.className), Math.round(el.getBoundingClientRect().right)]).slice(0,30)
+        })""")
+        self.assertLessEqual(widths["width"], 390, widths)
+
     def test_responsive_layout(self):
         self.page.set_viewport_size({"width":390,"height":844})
         self.connect(BOB)
         expect(self.page.locator("#query-form")).to_be_visible()
-        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390)
         self.screenshot("mobile-research")
+        self.assert_mobile_width()
         self.select_view("documents")
-        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390)
+        expect(self.page.locator("#document-empty")).to_be_visible()
+        self.screenshot("mobile-documents")
+        self.assert_mobile_width()
         self.select_view("evaluation")
         expect(self.page.locator("#eval-content")).to_contain_text("78.57%")
-        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390)
+        self.screenshot("mobile-evaluation")
+        self.assert_mobile_width()
 
     def test_disconnect_during_delayed_request_does_not_render_stale_data(self):
         self.connect(ALICE)

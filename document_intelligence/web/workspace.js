@@ -153,7 +153,7 @@ function configureCapabilities(caps) {
   if (!caps.model_answer_configured) {
     $("answer-mode").querySelector('option[value="answer"]').textContent = "Model-assisted (not configured)";
   } else {
-    $("answer-mode").querySelector('option[value="answer"]').textContent = "Model-assisted answer";
+    $("answer-mode").querySelector('option[value="answer"]').textContent = "Model-assisted";
   }
 }
 
