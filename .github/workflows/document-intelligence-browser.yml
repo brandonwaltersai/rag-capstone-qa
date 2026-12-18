@@ -1,0 +1,29 @@
+name: Document intelligence browser tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      DOCINT_BROWSER_SCREENSHOTS: browser-screenshots
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-document-intelligence-browser.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m unittest discover -s tests -p 'browser_document_workspace.py' -v
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-workspace-screenshots
+          path: browser-screenshots/
+          if-no-files-found: warn
+          retention-days: 14

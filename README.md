@@ -115,3 +115,7 @@ synthetic results, a reproducible evaluator, and optional model setup.
 See [the model-assisted answering guide](docs/document-intelligence-generation.md)
 for the citation/quote gate, local provider configuration, and labeled answer
 benchmark.
+
+See [the local web workspace guide](docs/document-intelligence-workspace.md)
+for the browser interface, API token connection, document management,
+source inspection, evaluation dashboard, and end-to-end test instructions.

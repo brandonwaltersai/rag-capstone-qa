@@ -42,7 +42,8 @@ export DOCINT_DATA_DIR=.docint-data
 uvicorn document_intelligence.api:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
-Open `http://127.0.0.1:8000/docs` and use the Authorize button with the token
+Open `http://127.0.0.1:8000/` for the [web workspace](document-intelligence-workspace.md),
+or open `http://127.0.0.1:8000/docs` and use the Authorize button with the token
 from the JSON object. Do not commit tokens or document data. In another
 terminal, securely supply the same development token (shown below as
 `$TOKEN`).
@@ -67,6 +68,9 @@ curl -s -H "Authorization: Bearer $TOKEN" -F 'file=@synthetic-manual.txt' \
 
 | Method | Endpoint | Behavior |
 |---|---|---|
+| GET | / | Browser workspace shell, no document data |
+| GET | /v1/capabilities | Configured retrieval and answer modes |
+| GET | /v1/evaluation | Frozen synthetic benchmark summary |
 | GET | /health | Process liveness, no document information |
 | GET | /ready | Authenticated database readiness |
 | POST | /v1/documents | Ingest JSON text |
@@ -140,5 +144,5 @@ The remaining milestones are:
 2. Validate the [local model-assisted answer endpoint](document-intelligence-generation.md)
    and its labeled benchmark with real model weights; add a calibrated
    semantic relevance/entailment gate.
-3. Add a web application, observability and a broader security architecture
-   with threat modeling, resource-isolated parsing and deployment controls.
+3. Validate and harden the [web application](document-intelligence-workspace.md),
+   with observability, threat modeling, resource-isolated parsing and deployment controls.
