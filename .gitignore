@@ -8,3 +8,10 @@ data/kb_clean.csv
 data/eval_prompts.csv
 eval/logs/
 .DS_Store
+
+# Local document-intelligence data and virtual environments
+.docint-data/
+.venv/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm

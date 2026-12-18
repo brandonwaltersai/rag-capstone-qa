@@ -1,0 +1,123 @@
+"""Local API factory: authenticated document ingestion and cited extractive retrieval."""
+from pathlib import PurePath
+from typing import Annotated
+from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from pydantic import BaseModel, Field, field_validator
+from .settings import Settings, MAX_REQUEST_BYTES, MAX_TEXT_CHARS, MAX_UPLOAD_BYTES
+from .ingest import extract_text, extract_file, InvalidDocument
+from .store import DocumentStore
+
+class TextDocument(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    text: str = Field(min_length=1, max_length=MAX_TEXT_CHARS)
+
+    @field_validator("title")
+    @classmethod
+    def clean_title(cls, value):
+        value = value.strip()
+        if not value or any(ord(c) < 32 for c in value):
+            raise ValueError("Title must be printable and nonempty")
+        return value
+
+class SearchRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=1_000)
+    top_k: int = Field(default=5, ge=1, le=10)
+
+    @field_validator("question")
+    @classmethod
+    def clean_question(cls, value):
+        if not value.strip():
+            raise ValueError("Question must not be blank")
+        return value.strip()
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    config = settings or Settings.from_env()
+    app = FastAPI(title="Document Intelligence — Local Reference", version="0.1.0",
+                  docs_url="/docs", redoc_url=None)
+    bearer = HTTPBearer(auto_error=False)
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(request, exc):
+        # Default validation output may echo document text; return a generic error.
+        return JSONResponse(status_code=422, content={"detail": "Invalid request fields"})
+
+    @app.middleware("http")
+    async def bound_content(request: Request, call_next):
+        # Local deployment contract: request bodies must declare their size.
+        if request.method in {"POST", "PUT", "PATCH"}:
+            raw_length = request.headers.get("content-length")
+            try:
+                if raw_length is None:
+                    return JSONResponse(status_code=411, content={"detail": "Content-Length required"})
+                length = int(raw_length)
+                if not 0 <= length <= MAX_REQUEST_BYTES:
+                    return JSONResponse(status_code=413, content={"detail": "Request too large"})
+            except ValueError:
+                return JSONResponse(status_code=400, content={"detail": "Invalid Content-Length"})
+        response = await call_next(request)
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
+    def authenticated(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)):
+        principal = config.principal_for_token(credentials.credentials) if credentials else None
+        if principal is None:
+            raise HTTPException(401, "Authentication required", headers={"WWW-Authenticate": "Bearer"})
+        return principal
+
+    def get_store(principal: str = Depends(authenticated)):
+        return DocumentStore(config.data_dir, principal)
+
+    @app.get("/health")
+    def health():
+        return {"status": "ok", "mode": "local-extractive"}
+
+    @app.get("/ready")
+    def ready(store: DocumentStore = Depends(get_store)):
+        with store.connection() as conn:
+            conn.execute("SELECT count(*) FROM docs").fetchone()
+        return {"status": "ready"}
+
+    @app.post("/v1/documents", status_code=201)
+    def add_text(doc: TextDocument, store: DocumentStore = Depends(get_store)):
+        try:
+            return store.add(doc.title, "text", extract_text(doc.text))
+        except InvalidDocument as exc:
+            raise HTTPException(422, str(exc)) from exc
+
+    @app.post("/v1/documents/upload", status_code=201)
+    def upload(file: Annotated[UploadFile, File()], store: DocumentStore = Depends(get_store)):
+        try:
+            data = file.file.read(MAX_UPLOAD_BYTES + 1)
+        finally:
+            file.file.close()
+        # The supplied filename is display metadata only, not a filesystem path.
+        title = PurePath((file.filename or "document").replace("\\", "/")).name
+        try:
+            sections = extract_file(title, data)
+            safe_title = "".join(c for c in title if c.isprintable())[:200] or "document"
+            return store.add(safe_title, PurePath(title).suffix.lower().lstrip("."), sections)
+        except InvalidDocument as exc:
+            raise HTTPException(422, str(exc)) from exc
+
+    @app.get("/v1/documents")
+    def list_docs(limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0),
+                  store: DocumentStore = Depends(get_store)):
+        return {"documents": store.list(limit, offset)}
+
+    @app.delete("/v1/documents/{doc_id}", status_code=204)
+    def delete(doc_id: str, store: DocumentStore = Depends(get_store)):
+        if not store.delete(doc_id):
+            raise HTTPException(404, "Document not found")
+
+    @app.post("/v1/query")
+    def query(request: SearchRequest, store: DocumentStore = Depends(get_store)):
+        evidence = store.search(request.question, request.top_k)
+        # Only quote indexed text. No remote inference; no semantic entailment claim.
+        return {"status": "evidence_found" if evidence else "insufficient_evidence",
+                "mode": "extractive", "evidence": evidence,
+                "answer": None, "generated": False}
+
+    return app

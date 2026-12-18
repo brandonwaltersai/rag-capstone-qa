@@ -81,7 +81,7 @@ data/
 pip install -r requirements.txt
 cp .env.example .env          # add your OPENAI_API_KEY
 python -m src.cli "How do I reset my password?"
-python -m unittest discover -s tests -v  # offline checks
+python -m unittest discover -s tests -p 'test_scoring.py' -v  # offline checks
 python -m pytest eval/regression_tests.py -v  # live provider integration
 python -m eval.run_eval
 ```
@@ -93,3 +93,16 @@ Python · OpenAI · FAISS · pandas · pytest
 ## Author
 
 Brandon Walters — [LinkedIn](https://www.linkedin.com/in/bw172b29208/)
+
+
+## Project extension: Secure Document Intelligence Platform (local MVP)
+
+The original capstone and its historical results remain unchanged. A separate
+`document_intelligence` package adds an authenticated, local-first document
+ingestion and extractive retrieval API using SQLite FTS5 and exact source
+citations. It does not call an LLM, perform vector retrieval, or claim
+production security.
+
+See [the local MVP guide](docs/document-intelligence.md) for setup, supported
+formats, API examples, isolation boundaries, tests, and the next engineering
+milestone.
