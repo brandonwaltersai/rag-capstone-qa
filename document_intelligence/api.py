@@ -10,6 +10,7 @@ from .settings import Settings, MAX_REQUEST_BYTES, MAX_TEXT_CHARS, MAX_UPLOAD_BY
 from .ingest import extract_text, extract_file, InvalidDocument
 from .store import DocumentStore
 from .retrieval import EmbeddingProvider, RetrievalUnavailable, make_provider
+from .generation import GenerationProvider, GenerationUnavailable, make_generation_provider, answer_question
 
 class TextDocument(BaseModel):
     title: str = Field(min_length=1, max_length=200)
@@ -35,11 +36,15 @@ class SearchRequest(BaseModel):
             raise ValueError("Question must not be blank")
         return value.strip()
 
-def create_app(settings: Settings | None = None, *, provider: EmbeddingProvider | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, *, provider: EmbeddingProvider | None = None,
+               generator: GenerationProvider | None = None) -> FastAPI:
     config = settings or Settings.from_env()
     if provider is None:
         provider = make_provider(config.embedding_backend, config.embedding_model_path)
-    app = FastAPI(title="Document Intelligence — Local Reference", version="0.2.0",
+    if generator is None:
+        generator = make_generation_provider(config.generation_backend, config.generation_model,
+                                             config.generation_port, config.generation_timeout)
+    app = FastAPI(title="Document Intelligence — Local Reference", version="0.3.0",
                   docs_url="/docs", redoc_url=None)
     bearer = HTTPBearer(auto_error=False)
 
@@ -127,5 +132,20 @@ def create_app(settings: Settings | None = None, *, provider: EmbeddingProvider 
         return {"status": "evidence_found" if evidence else "insufficient_evidence",
                 "mode": "extractive", "retrieval_mode": request.retrieval_mode, "evidence": evidence,
                 "answer": None, "generated": False}
+
+    @app.post("/v1/answer")
+    def answer(request: SearchRequest, store: DocumentStore = Depends(get_store)):
+        if generator is None:
+            raise HTTPException(503, "Local generation unavailable")
+        try:
+            evidence = store.search(request.question, request.top_k, request.retrieval_mode,
+                                    provider, config.min_similarity)
+        except RetrievalUnavailable:
+            raise HTTPException(503, "Requested retrieval mode unavailable") from None
+        try:
+            result = answer_question(request.question, evidence, generator)
+        except GenerationUnavailable:
+            raise HTTPException(503, "Local generation unavailable") from None
+        return {**result, "retrieval_mode": request.retrieval_mode}
 
     return app

@@ -101,11 +101,17 @@ The original capstone and its historical results remain unchanged. A separate
 `document_intelligence` package adds an authenticated, local-first document
 ingestion and extractive retrieval API using SQLite FTS5 and exact source
 citations. Optional local vector and hybrid retrieval use either a character-
-trigram baseline or an operator-supplied Sentence Transformers model. No LLM
-generation or production security is claimed.
+trigram baseline or an operator-supplied Sentence Transformers model. An
+optional local Ollama adapter proposes exact source units, which a deterministic
+gate verifies before returning a model-assisted extractive answer. No
+abstractive answer accuracy or production security is claimed.
 
 See [the local MVP guide](docs/document-intelligence.md) for setup, supported
 formats, API examples, isolation boundaries, tests, and the next engineering
 milestone.
 See [the retrieval benchmark](docs/document-intelligence-retrieval.md) for measured
 synthetic results, a reproducible evaluator, and optional model setup.
+
+See [the model-assisted answering guide](docs/document-intelligence-generation.md)
+for the citation/quote gate, local provider configuration, and labeled answer
+benchmark.

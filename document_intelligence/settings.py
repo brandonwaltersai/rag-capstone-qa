@@ -20,8 +20,20 @@ class Settings:
     embedding_backend: str = "none"
     embedding_model_path: Path | None = None
     min_similarity: float = 0.35
+    generation_backend: str = "none"
+    generation_model: str | None = None
+    generation_port: int = 11434
+    generation_timeout: float = 60
 
     def __post_init__(self):
+        if self.generation_backend not in {"none", "ollama"}:
+            raise ValueError("Invalid generation backend")
+        if (self.generation_backend == "ollama") != (self.generation_model is not None):
+            raise ValueError("A local generator model is required only for Ollama")
+        if self.generation_model is not None and (not isinstance(self.generation_model, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:/-]{0,199}", self.generation_model)):
+            raise ValueError("Invalid generator model identifier")
+        if not 1 <= self.generation_port <= 65535 or not 1 <= self.generation_timeout <= 120:
+            raise ValueError("Invalid local generation settings")
         if self.embedding_backend not in {"none", "hashing", "sentence-transformers"}:
             raise ValueError("Invalid embedding backend")
         if (self.embedding_backend == "sentence-transformers") != (self.embedding_model_path is not None):
@@ -54,7 +66,11 @@ class Settings:
         return cls(Path(os.environ.get("DOCINT_DATA_DIR", ".docint-data")), keys,
                    os.environ.get("DOCINT_EMBEDDING_BACKEND", "none"),
                    Path(os.environ["DOCINT_EMBEDDING_MODEL_PATH"]) if os.environ.get("DOCINT_EMBEDDING_MODEL_PATH") else None,
-                   float(os.environ.get("DOCINT_MIN_SIMILARITY", "0.35")))
+                   float(os.environ.get("DOCINT_MIN_SIMILARITY", "0.35")),
+                   os.environ.get("DOCINT_GENERATION_BACKEND", "none"),
+                   os.environ.get("DOCINT_GENERATION_MODEL") or None,
+                   int(os.environ.get("DOCINT_GENERATION_PORT", "11434")),
+                   float(os.environ.get("DOCINT_GENERATION_TIMEOUT", "60")))
 
     def principal_for_token(self, token: str) -> str | None:
         if not token.isascii() or len(token) > 256:
