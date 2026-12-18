@@ -381,12 +381,13 @@ async function loadEvaluation(session) {
       rows.append(row);
     }
     table.append(rows);
-    const scroll = node("div", null, "table-scroll"); scroll.append(table);
+    const scroll = node("div", null, "table-scroll");
+    scroll.tabIndex = 0; scroll.setAttribute("role", "region"); scroll.setAttribute("aria-label", "Retrieval metrics table"); scroll.append(table);
     const details = node("div", null, "evaluation-notes");
     details.append(node("strong", report.document_count + " documents · " + (report.positive_count + report.negative_count) + " questions · k=" + report.k),
       node("p", "Hashing vectors are a deterministic, non-learned baseline. Hybrid recall did not exceed lexical recall on this fixture. This tiny development benchmark is not production or independently adjudicated evidence."),
       node("div", "Fixture SHA-256: " + report.fixture_sha256, "fixture-hash"));
-    body.append(cards, scroll, details);
+    body.append(cards, node("p", "Scroll horizontally to see all columns.", "table-hint"), scroll, details);
     $("eval-content").replaceChildren(body);
     $("answer-eval-status").textContent = "Learned-model benchmark has not been run (" + report.answer_evaluation.positive_count + " positive and " + report.answer_evaluation.negative_count + " negative labeled questions). No measured answer accuracy or semantic entailment score is available.";
   } catch (error) {
