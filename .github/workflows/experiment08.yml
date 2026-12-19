@@ -4,6 +4,7 @@ on:
     paths:
       - 'eval/experiment08_*.py'
       - 'eval/experiment09_*.py'
+      - 'eval/experiment10_*.py'
       - 'eval/experiment08_manifest.schema.json'
       - 'tests/test_experiment08_*.py'
       - 'tests/test_experiment09_*.py'
@@ -66,5 +67,10 @@ jobs:
           result=assess('How long are logs retained?','Logs are retained for 30 days.',[{'citation_id':'synthetic-1','text':'Logs are retained for 30 days.'}],ranker,nli,relevance_min=.5,sufficiency_min=.8,contradiction_min=.5,rank_threshold=0)
           print(json.dumps({'status':'synthetic_smoke_only','result':result,'latency_ms':(time.perf_counter()-start)*1000}))
           if result['state']=='SYSTEM_ERROR':
+              raise SystemExit(1)
+          from eval.experiment10_benchmark import benchmark
+          report=benchmark(ranker,nli)
+          print(json.dumps(report))
+          if report['errors']:
               raise SystemExit(1)
           PY
