@@ -73,4 +73,17 @@ jobs:
           print(json.dumps(report))
           if report['errors']:
               raise SystemExit(1)
+          from eval.experiment10_calibration_run import run
+          calibration=run(nli)
+          print(json.dumps(calibration))
+          from pathlib import Path
+          Path(os.environ["RUNNER_TEMP"],"semantic-benchmark.json").write_text(json.dumps(report,indent=2))
+          Path(os.environ["RUNNER_TEMP"],"semantic-calibration.json").write_text(json.dumps(calibration,indent=2))
           PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: experiment10-semantic-reports
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/semantic-benchmark.json
+            ${{ runner.temp }}/semantic-calibration.json
