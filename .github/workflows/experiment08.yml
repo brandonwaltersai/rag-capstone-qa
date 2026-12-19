@@ -43,6 +43,10 @@ jobs:
           print(json.dumps({k:v for k,v in report.items() if k!="responses"}))
           Path(os.environ["RUNNER_TEMP"],"v2-deterministic.json").write_text(json.dumps(report,indent=2))
           if report["metrics"]["system_error"]: raise SystemExit(1)
+          corrected=run(data=generate(),top_k=10,proposer=propose,conflict_classification=True)
+          print(json.dumps({k:v for k,v in corrected.items() if k!="responses"}))
+          Path(os.environ["RUNNER_TEMP"],"v2-deterministic-conflict.json").write_text(json.dumps(corrected,indent=2))
+          if corrected["metrics"]["system_error"]: raise SystemExit(1)
           PY
       - run: cat "${RUNNER_TEMP}/expanded-depth10.json"
       - run: cat "${RUNNER_TEMP}/lexical.json" "${RUNNER_TEMP}/hybrid.json" "${RUNNER_TEMP}/expanded-lexical.json" "${RUNNER_TEMP}/expanded-hybrid.json"
@@ -57,6 +61,7 @@ jobs:
             ${{ runner.temp }}/expanded-hybrid.json
             ${{ runner.temp }}/expanded-depth10.json
             ${{ runner.temp }}/v2-deterministic.json
+            ${{ runner.temp }}/v2-deterministic-conflict.json
 
   learned_model_smoke:
     runs-on: ubuntu-latest
