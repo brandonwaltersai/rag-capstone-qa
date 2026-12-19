@@ -5,6 +5,7 @@ on:
       - 'eval/experiment08_*.py'
       - 'eval/experiment09_*.py'
       - 'eval/experiment10_*.py'
+      - 'eval/experiment11_*.py'
       - 'eval/experiment08_manifest.schema.json'
       - 'tests/test_experiment08_*.py'
       - 'tests/test_experiment09_*.py'
@@ -27,7 +28,9 @@ jobs:
       - run: python -m eval.experiment08_pipeline "${RUNNER_TEMP}/experiment08.json" > "${RUNNER_TEMP}/experiment08-audit.json"
       - run: python -m eval.experiment08_live --mode lexical > "${RUNNER_TEMP}/lexical.json"
       - run: python -m eval.experiment08_live --mode hybrid --backend hashing > "${RUNNER_TEMP}/hybrid.json"
-      - run: cat "${RUNNER_TEMP}/lexical.json" "${RUNNER_TEMP}/hybrid.json"
+      - run: python -m eval.experiment08_live --expanded --mode lexical > "${RUNNER_TEMP}/expanded-lexical.json"
+      - run: python -m eval.experiment08_live --expanded --mode hybrid --backend hashing > "${RUNNER_TEMP}/expanded-hybrid.json"
+      - run: cat "${RUNNER_TEMP}/lexical.json" "${RUNNER_TEMP}/hybrid.json" "${RUNNER_TEMP}/expanded-lexical.json" "${RUNNER_TEMP}/expanded-hybrid.json"
       - uses: actions/upload-artifact@v4
         with:
           name: experiment08-baselines
@@ -35,6 +38,8 @@ jobs:
           path: |
             ${{ runner.temp }}/lexical.json
             ${{ runner.temp }}/hybrid.json
+            ${{ runner.temp }}/expanded-lexical.json
+            ${{ runner.temp }}/expanded-hybrid.json
 
   learned_model_smoke:
     runs-on: ubuntu-latest
