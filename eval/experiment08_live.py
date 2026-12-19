@@ -11,9 +11,11 @@ from document_intelligence.settings import Settings
 from eval.experiment08_scenarios import scenarios
 from eval.experiment08_runner import evaluate
 
-def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=None, data=None, top_k=3):
+def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=None, data=None, top_k=3, ranker=None, selection_k=3):
     data=scenarios() if data is None else data
     responses, timings, retrieval_hits = {}, [], []
+    category_hits={}
+    if ranker is not None and answer: raise ValueError('Reranking adapter is retrieval-only')
     token=secrets.token_urlsafe(32)
     with tempfile.TemporaryDirectory() as directory:
         config=Settings(Path(directory),{"benchmark":token},embedding_backend=backend,
@@ -28,9 +30,14 @@ def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=
                 query={"question":q["question"],"retrieval_mode":mode,"top_k":top_k}
                 start=time.perf_counter()
                 retrieval=client.post("/v1/query",json=query)
+                body=retrieval.json() if retrieval.status_code==200 else {}
+                if ranker is not None and body.get("evidence"):
+                    from eval.experiment09_rerank import rerank
+                    body["evidence"]=[x["passage"] for x in rerank(q["question"],body["evidence"],ranker,limit=selection_k)]
                 if q["answerable"]:
-                    passages=retrieval.json().get("evidence",[]) if retrieval.status_code==200 else []
+                    passages=body.get("evidence",[])
                     retrieval_hits.append(any(all(any(lookup.get(p.get("doc_id"),{}).get("document_id")==s["document_id"] and s["text"] in p["text"] for p in passages) for s in group) for group in q["acceptable_gold_evidence_sets"]))
+                    category_hits.setdefault(q["category"],[]).append(retrieval_hits[-1])
                 if answer:
                     start=time.perf_counter()
                     r=client.post("/v1/answer",json=query)
@@ -40,7 +47,7 @@ def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=
                 state="SYSTEM_ERROR"
                 spans=[]
                 if r.status_code==200:
-                    body=r.json()
+                    body=r.json() if answer else body
                     status=body["status"]
                     if status in ("answer","evidence_found"):
                         state="ANSWERED"
@@ -60,7 +67,7 @@ def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=
                         state="SECURITY_REJECTION"
                 responses[q["question_id"]]=dict(state=state,evidence=spans)
     report=evaluate(data,responses)
-    report.update(top_k=top_k,mode=mode,answer_endpoint=answer,embedding_backend=backend,model=model,
+    report.update(category_recall={k:{"hits":sum(v),"total":len(v)} for k,v in category_hits.items()},reranked=ranker is not None,selection_k=selection_k if ranker is not None else None,top_k=top_k,mode=mode,answer_endpoint=answer,embedding_backend=backend,model=model,
                   mean_latency_ms=sum(timings)/len(timings),responses=responses,
                   gold_retrieval_hits=sum(retrieval_hits),gold_retrieval_total=len(retrieval_hits),
                   gold_retrieval_rate=sum(retrieval_hits)/len(retrieval_hits) if retrieval_hits else None)
