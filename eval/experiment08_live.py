@@ -15,6 +15,7 @@ def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=
     data=scenarios() if data is None else data
     responses, timings, retrieval_hits = {}, [], []
     category_hits={}
+    rejection_reasons={}
     if proposer is not None and answer: raise ValueError('Choose one answer adapter')
     if ranker is not None and answer: raise ValueError('Reranking adapter is retrieval-only')
     token=secrets.token_urlsafe(32)
@@ -52,6 +53,9 @@ def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=
                 if proposer is not None and retrieval.status_code==200:
                     from eval.experiment11_selection import select
                     chosen=select(q["question"],body.get("evidence",[]),proposer)
+                    if chosen.get("reason"):
+                        reason=chosen["reason"]
+                        rejection_reasons[reason]=rejection_reasons.get(reason,0)+1
                     if semantic_nli is not None:
                         from eval.experiment11_verify import verify_answer
                         chosen=verify_answer(q["question"],full_passages,chosen,semantic_nli)
@@ -82,7 +86,7 @@ def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=
                         state="SECURITY_REJECTION"
                 responses[q["question_id"]]=dict(state=state,evidence=spans)
     report=evaluate(data,responses)
-    report.update(semantic_veto=semantic_nli is not None,adaptive_budget=adaptive_budget,negative_deliberate_nonanswers=sum(not q["answerable"] and responses[q["question_id"]]["state"] in ("INSUFFICIENT_EVIDENCE","CONTRADICTORY_EVIDENCE") for q in data["questions"]),evidence_id_selection=proposer is not None,category_recall={k:{"hits":sum(v),"total":len(v)} for k,v in category_hits.items()},reranked=ranker is not None,selection_k=selection_k if ranker is not None else None,top_k=top_k,mode=mode,answer_endpoint=answer,embedding_backend=backend,model=model,
+    report.update(rejection_reasons=rejection_reasons,semantic_veto=semantic_nli is not None,adaptive_budget=adaptive_budget,negative_deliberate_nonanswers=sum(not q["answerable"] and responses[q["question_id"]]["state"] in ("INSUFFICIENT_EVIDENCE","CONTRADICTORY_EVIDENCE") for q in data["questions"]),evidence_id_selection=proposer is not None,category_recall={k:{"hits":sum(v),"total":len(v)} for k,v in category_hits.items()},reranked=ranker is not None,selection_k=selection_k if ranker is not None else None,top_k=top_k,mode=mode,answer_endpoint=answer,embedding_backend=backend,model=model,
                   mean_latency_ms=sum(timings)/len(timings),responses=responses,
                   gold_retrieval_hits=sum(retrieval_hits),gold_retrieval_total=len(retrieval_hits),
                   gold_retrieval_rate=sum(retrieval_hits)/len(retrieval_hits) if retrieval_hits else None)
