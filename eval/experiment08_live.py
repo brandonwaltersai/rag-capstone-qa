@@ -11,10 +11,11 @@ from document_intelligence.settings import Settings
 from eval.experiment08_scenarios import scenarios
 from eval.experiment08_runner import evaluate
 
-def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=None, data=None, top_k=3, ranker=None, selection_k=3):
+def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=None, data=None, top_k=3, ranker=None, selection_k=3, proposer=None):
     data=scenarios() if data is None else data
     responses, timings, retrieval_hits = {}, [], []
     category_hits={}
+    if proposer is not None and answer: raise ValueError('Choose one answer adapter')
     if ranker is not None and answer: raise ValueError('Reranking adapter is retrieval-only')
     token=secrets.token_urlsafe(32)
     with tempfile.TemporaryDirectory() as directory:
@@ -43,6 +44,10 @@ def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=
                     r=client.post("/v1/answer",json=query)
                 else:
                     r=retrieval
+                if proposer is not None and retrieval.status_code==200:
+                    from eval.experiment11_selection import select
+                    chosen=select(q["question"],body.get("evidence",[]),proposer)
+                    body={"status":{"ANSWERED":"answer","INSUFFICIENT_EVIDENCE":"insufficient_evidence","SECURITY_REJECTION":"verification_failed","SYSTEM_ERROR":"system_error"}[chosen["state"]],"claims":chosen["claims"]}
                 timings.append((time.perf_counter()-start)*1000)
                 state="SYSTEM_ERROR"
                 spans=[]
@@ -52,7 +57,7 @@ def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=
                     if status in ("answer","evidence_found"):
                         state="ANSWERED"
                         try:
-                            for item in body["claims" if answer else "evidence"]:
+                            for item in body["claims" if answer or proposer is not None else "evidence"]:
                                 doc=lookup[item["doc_id"]]
                                 text=item["text"]
                                 a=doc["text"].index(text)
@@ -67,7 +72,7 @@ def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=
                         state="SECURITY_REJECTION"
                 responses[q["question_id"]]=dict(state=state,evidence=spans)
     report=evaluate(data,responses)
-    report.update(category_recall={k:{"hits":sum(v),"total":len(v)} for k,v in category_hits.items()},reranked=ranker is not None,selection_k=selection_k if ranker is not None else None,top_k=top_k,mode=mode,answer_endpoint=answer,embedding_backend=backend,model=model,
+    report.update(evidence_id_selection=proposer is not None,category_recall={k:{"hits":sum(v),"total":len(v)} for k,v in category_hits.items()},reranked=ranker is not None,selection_k=selection_k if ranker is not None else None,top_k=top_k,mode=mode,answer_endpoint=answer,embedding_backend=backend,model=model,
                   mean_latency_ms=sum(timings)/len(timings),responses=responses,
                   gold_retrieval_hits=sum(retrieval_hits),gold_retrieval_total=len(retrieval_hits),
                   gold_retrieval_rate=sum(retrieval_hits)/len(retrieval_hits) if retrieval_hits else None)
