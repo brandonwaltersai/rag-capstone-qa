@@ -7,6 +7,7 @@ PAT=r"(at least|at most|exactly) (\d+|zero|one|two|three|four|five|six|seven|eig
 def constraint(text):
     matches=list(re.finditer(PAT,text.casefold()))
     if len(matches)!=1: return None
+    if re.search(r"\d[.,]\d",text) or re.search(r"\b(?:and|or|unless|except|not)\b",text,re.I): return None
     m=matches[0]
     op,n,unit=m.groups()
     n=int(n) if n.isdigit() else WORDS[n]
@@ -15,7 +16,10 @@ def constraint(text):
 
 def numeric_guard(premise,hypothesis):
     p,h=constraint(premise),constraint(hypothesis)
-    if h is None: return "NOT_APPLICABLE"
+    if h is None:
+        if re.search(r"\b(?:at least|at most|exactly|between|no more than|no fewer than|minimum|maximum|more than|less than)\b",hypothesis,re.I):
+            return "UNKNOWN"
+        return "NOT_APPLICABLE"
     if p is None or (p[0],p[2],p[3])!=(h[0],h[2],h[3]): return "UNKNOWN"
     a,b=p[1]; c,d=h[1]
     return "SUPPORTED" if c<=a and b<=d else "UNSUPPORTED"
