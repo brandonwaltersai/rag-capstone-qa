@@ -18,3 +18,12 @@ class PipelineTests(unittest.TestCase):
                 r=assess("question","hypothesis",p,Rank(),NLI(values),relevance_min=.5,sufficiency_min=.8,contradiction_min=.5,rank_threshold=0)
                 self.assertEqual(r["state"],state)
                 self.assertEqual(r["evidence"],p if state=="ELIGIBLE_FOR_SELECTION" else [])
+
+    def test_filtered_conflict(self):
+        class FilterRank:
+            def score(self,pairs): return [1.0,-1.0]
+        support=dict(entailment=.9,neutral=.05,contradiction=.05)
+        conflict=dict(entailment=.05,neutral=.05,contradiction=.9)
+        p=[dict(citation_id="a",text="support"),dict(citation_id="b",text="conflict")]
+        r=assess("question","hypothesis",p,FilterRank(),NLI([support,support,conflict]),relevance_min=.5,sufficiency_min=.8,contradiction_min=.5,rank_threshold=0)
+        self.assertEqual(r,{"state":"CONTRADICTORY_EVIDENCE","evidence":[]})
