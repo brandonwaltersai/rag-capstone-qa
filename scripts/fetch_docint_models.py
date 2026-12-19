@@ -48,10 +48,11 @@ def fetch(kind, root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model-dir", type=Path, required=True)
-    parser.add_argument("--kind", choices=("embedding", "generation", "both"), default="both")
+    parser.add_argument("--kind", choices=(*MODELS, "both", "unit-experiment"), default="both")
     args = parser.parse_args()
     args.model_dir.mkdir(parents=True, exist_ok=True)
-    kinds = list(MODELS) if args.kind == "both" else [args.kind]
+    kinds = (list(MODELS) if args.kind == "unit-experiment" else
+             ["embedding", "generation"] if args.kind == "both" else [args.kind])
     with ThreadPoolExecutor(max_workers=2) as pool:
         results = list(pool.map(lambda k: fetch(k, args.model_dir), kinds))
     print(json.dumps(dict(zip(kinds, results)), indent=2))

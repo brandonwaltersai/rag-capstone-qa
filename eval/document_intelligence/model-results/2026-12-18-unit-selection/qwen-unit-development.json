@@ -1,0 +1,353 @@
+{
+  "experiment_version": "source-unit-selection-v1",
+  "arm": "qwen-unit",
+  "split": "development",
+  "model": {
+    "repo": "Qwen/Qwen2.5-0.5B-Instruct",
+    "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "license": "Apache-2.0",
+    "files_sha256": {
+      "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+      "generation_config.json": "e558847a8b4402616f1273797b015104dc266fe4b520056fca88823ba8f8ebe6",
+      "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+      "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    },
+    "weight_bytes": 988097824
+  },
+  "embedding": {
+    "repo": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "license": "Apache-2.0",
+    "files_sha256": {
+      "1_Pooling/config.json": "4be450dde3b0273bb9787637cfbd28fe04a7ba6ab9d36ac48e92b11e350ffc23",
+      "config.json": "953f9c0d463486b10a6871cc2fd59f223b2c70184f49815e7efbcab5d8908b41",
+      "config_sentence_transformers.json": "061ca9d39661d6c6d6de5ba27f79a1cd5770ea247f8d46412a68a498dc5ac9f3",
+      "model.safetensors": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db",
+      "modules.json": "84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf",
+      "sentence_bert_config.json": "fc1993fde0a95c24ec6c022539d41cf6e2f7c9721e5415d6fb6897472a9cd4b7",
+      "special_tokens_map.json": "303df45a03609e4ead04bc3dc1536d0ab19b5358db685b6f3da123d05ec200e3",
+      "tokenizer.json": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037",
+      "tokenizer_config.json": "acb92769e8195aabd29b7b2137a9e6d6e25c476a4f15aa4355c233426c61576b",
+      "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    },
+    "weight_bytes": 90868376
+  },
+  "runtime": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "threads": 4,
+    "embedding_load_ms": 4148.858,
+    "package_versions": {
+      "torch": "2.6.0+cpu",
+      "transformers": "4.53.3",
+      "sentence-transformers": "5.0.0",
+      "huggingface-hub": "0.36.2",
+      "safetensors": "0.8.0",
+      "numpy": "2.5.5"
+    },
+    "generator_load_ms": 1901.042
+  },
+  "contract": "id",
+  "prompt_sha256": "5671a7c24a0bfb1b959d5b423870a654375ebc5448d7e347686e9e7c3c9b1d69",
+  "decoding": "greedy-float32",
+  "max_input_tokens": 2048,
+  "max_new_tokens": 96,
+  "statistics": {
+    "invalid_selection_contracts": 0,
+    "valid_answer_proposals": 8,
+    "valid_abstention_proposals": 0,
+    "calls": 8,
+    "incomplete_proposals": 0,
+    "generated_tokens": 116
+  },
+  "peak_rss_kib": 3346260,
+  "acceptance": null,
+  "evaluation": {
+    "fixture_version": "unit-selection-development-v1",
+    "fixture_sha256": "7c12d7bca5b42058a042aa3159d9a778fa52c4178aa8bc59d2cf1ba74b266451",
+    "answer_label_version": "unit-selection-development-labels-v1",
+    "answer_label_sha256": "c78336e5914d4d38b1ad19c970f2e0bb1c92ef0cb5bc6689a1d199ba09e7fa5b",
+    "python": "3.12.16",
+    "generator": "source-unit-id-selection-v1",
+    "operator_supplied_generator_id": "Qwen/Qwen2.5-0.5B-Instruct@7ae557604adf67be50417f59c2c2f167def9a775",
+    "retrieval_mode": "hybrid",
+    "citation_style": "stable-short",
+    "encoder": "local-sentence-transformers",
+    "operator_supplied_embedding_model_id": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "k": 3,
+    "min_similarity": 0.35,
+    "positive_count": 6,
+    "negative_count": 2,
+    "metrics": {
+      "positive_answer_rate": 1,
+      "exact_answer_match_rate": 0.3333333333333333,
+      "gold_evidence_retrieval_rate": 1,
+      "gold_unit_recall": 0.75,
+      "gold_unit_precision": 0.6666666666666666,
+      "negative_answer_rate": 1,
+      "negative_correct_abstention_rate": 0,
+      "verification_rejection_count": 0,
+      "provider_error_count": 0,
+      "returned_claim_count": 11,
+      "citation_id_validity": 1.0,
+      "exact_source_unit_rate": 1.0,
+      "mean_latency_ms": 2467.526
+    },
+    "cases": [
+      {
+        "id": "DEV01",
+        "gold": [
+          {
+            "doc": "D01",
+            "text": "The fictional farmers market accepts stall applications until the first Friday of April."
+          }
+        ],
+        "retrieved": [
+          "D01",
+          "D04",
+          "D02"
+        ],
+        "returned": [
+          {
+            "doc": "D01",
+            "text": "The fictional farmers market accepts stall applications until the first Friday of April."
+          },
+          {
+            "doc": "D02",
+            "text": "Inspect supply hoses every Thursday."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 3385.596,
+        "returned_claims": 2,
+        "valid_citations": 2,
+        "verified_source_units": 2,
+        "answered": true,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": false,
+        "gold_unit_recall": 1.0,
+        "gold_unit_precision": 0.5
+      },
+      {
+        "id": "DEV02",
+        "gold": [
+          {
+            "doc": "D01",
+            "text": "Vendors must attach a signed site agreement."
+          }
+        ],
+        "retrieved": [
+          "D01",
+          "D04",
+          "D02"
+        ],
+        "returned": [
+          {
+            "doc": "D01",
+            "text": "Vendors must attach a signed site agreement."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 2634.912,
+        "returned_claims": 1,
+        "valid_citations": 1,
+        "verified_source_units": 1,
+        "answered": true,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": true,
+        "gold_unit_recall": 1.0,
+        "gold_unit_precision": 1.0
+      },
+      {
+        "id": "DEV03",
+        "gold": [
+          {
+            "doc": "D03",
+            "text": "Unclaimed property is donated after thirty days."
+          }
+        ],
+        "retrieved": [
+          "D03",
+          "D07",
+          "D06"
+        ],
+        "returned": [
+          {
+            "doc": "D03",
+            "text": "The neighborhood cinema returns forgotten items to the ticket desk."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 2536.812,
+        "returned_claims": 1,
+        "valid_citations": 1,
+        "verified_source_units": 1,
+        "answered": true,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": false,
+        "gold_unit_recall": 0.0,
+        "gold_unit_precision": 0.0
+      },
+      {
+        "id": "DEV04",
+        "gold": [
+          {
+            "doc": "D04",
+            "text": "The glass studio requires heat-resistant gloves for unloading annealed pieces."
+          },
+          {
+            "doc": "D04",
+            "text": "Students must wait for an instructor before opening the kiln."
+          }
+        ],
+        "retrieved": [
+          "D04",
+          "D05",
+          "D01"
+        ],
+        "returned": [
+          {
+            "doc": "D04",
+            "text": "Students must wait for an instructor before opening the kiln."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 2282.662,
+        "returned_claims": 1,
+        "valid_citations": 1,
+        "verified_source_units": 1,
+        "answered": true,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": false,
+        "gold_unit_recall": 0.5,
+        "gold_unit_precision": 1.0
+      },
+      {
+        "id": "DEV05",
+        "gold": [
+          {
+            "doc": "D05",
+            "text": "The makerspace tool cabinet is inspected on Monday mornings."
+          },
+          {
+            "doc": "D02",
+            "text": "Inspect supply hoses every Thursday."
+          }
+        ],
+        "retrieved": [
+          "D05",
+          "D02"
+        ],
+        "returned": [
+          {
+            "doc": "D05",
+            "text": "The makerspace tool cabinet is inspected on Monday mornings."
+          },
+          {
+            "doc": "D02",
+            "text": "Inspect supply hoses every Thursday."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 1865.729,
+        "returned_claims": 2,
+        "valid_citations": 2,
+        "verified_source_units": 2,
+        "answered": true,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": true,
+        "gold_unit_recall": 1.0,
+        "gold_unit_precision": 1.0
+      },
+      {
+        "id": "DEV06",
+        "gold": [
+          {
+            "doc": "D06",
+            "text": "The fictional rowing club requires visitors to wear flotation vests."
+          }
+        ],
+        "retrieved": [
+          "D06",
+          "D05",
+          "D01"
+        ],
+        "returned": [
+          {
+            "doc": "D06",
+            "text": "The fictional rowing club requires visitors to wear flotation vests."
+          },
+          {
+            "doc": "D01",
+            "text": "Vendors must attach a signed site agreement."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 2412.234,
+        "returned_claims": 2,
+        "valid_citations": 2,
+        "verified_source_units": 2,
+        "answered": true,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": false,
+        "gold_unit_recall": 1.0,
+        "gold_unit_precision": 0.5
+      },
+      {
+        "id": "DEV07",
+        "gold": [],
+        "retrieved": [
+          "D03"
+        ],
+        "returned": [
+          {
+            "doc": "D03",
+            "text": "Unclaimed property is donated after thirty days."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 2190.986,
+        "returned_claims": 1,
+        "valid_citations": 1,
+        "verified_source_units": 1,
+        "answered": true,
+        "negative_answer": true,
+        "correct_abstention": false
+      },
+      {
+        "id": "DEV08",
+        "gold": [],
+        "retrieved": [
+          "D07",
+          "D02",
+          "D01"
+        ],
+        "returned": [
+          {
+            "doc": "D07",
+            "text": "The next membership vote occurs in September."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 2431.281,
+        "returned_claims": 1,
+        "valid_citations": 1,
+        "verified_source_units": 1,
+        "answered": true,
+        "negative_answer": true,
+        "correct_abstention": false
+      }
+    ]
+  }
+}

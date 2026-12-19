@@ -127,3 +127,8 @@ files, consistent backup and isolated recovery validation.
 See [the pinned CPU model experiment](docs/document-intelligence-model-experiment.md)
 for real MiniLM retrieval results, immutable public model provenance and the
 measured synthetic SmolLM2 source-selection results (including rejection failures).
+
+See [evidence-unit selection results](docs/document-intelligence-unit-selection-results.md)
+for the preregistered distinct-corpus comparison of a lexical control,
+SmolLM2 quote and ID contracts, and Qwen ID selection, including verified
+provenance, semantic relevance and abstention failure analysis.

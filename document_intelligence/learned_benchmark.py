@@ -32,7 +32,10 @@ class LocalTransformersProposal:
     """Ask a verified local causal model using the same strict quote prompt."""
     name = "transformers-cpu-greedy-experiment"
 
-    def __init__(self, model_path):
+    def __init__(self, model_path, *, system_prompt=SYSTEM_PROMPT, max_new_tokens=MAX_NEW_TOKENS):
+        if not 1 <= max_new_tokens <= MAX_NEW_TOKENS:
+            raise ValueError("Invalid generation token budget")
+        self.system_prompt = system_prompt
         import torch
         from transformers import AutoTokenizer, AutoModelForCausalLM, GenerationConfig
         self.torch = torch
@@ -48,7 +51,7 @@ class LocalTransformersProposal:
         if not self.eos_ids:
             raise ValueError("Missing model EOS token")
         self.config = GenerationConfig(
-            do_sample=False, max_new_tokens=MAX_NEW_TOKENS,
+            do_sample=False, max_new_tokens=max_new_tokens,
             pad_token_id=self.tokenizer.pad_token_id if self.tokenizer.pad_token_id is not None else min(self.eos_ids),
             eos_token_id=eos, use_cache=True
         )
@@ -60,7 +63,7 @@ class LocalTransformersProposal:
         context = json.dumps({"question": question, "sources": evidence}, ensure_ascii=False)
         if len(context) > MAX_MODEL_CONTEXT_CHARS:
             raise GenerationUnavailable("Context too large")
-        messages = [{"role": "system", "content": SYSTEM_PROMPT},
+        messages = [{"role": "system", "content": self.system_prompt},
                     {"role": "user", "content": context}]
         inputs = self.tokenizer.apply_chat_template(
             messages, tokenize=True, add_generation_prompt=True,
