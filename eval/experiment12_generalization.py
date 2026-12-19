@@ -4,7 +4,7 @@ from eval.experiment08_manifest import digest,validate
 def generate():
     cases=[
         ("paraphrase","direct",["The Vega depot is managed by the logistics lead."],"Who is responsible for managing the Vega depot?",[0]),
-        ("passive","direct",["The logistics lead oversees the Vega depot."],"Who manages the Vega depot?",[0]),
+        ("passive","direct",["The logistics lead oversees the Atlas depot."],"Who manages the Atlas depot?",[0]),
         ("numeric","direct",["The Vega depot retains audit records for 45 days."],"How long are audit records retained at the Vega depot?",[0]),
         ("composition","multi_evidence",["Before launch, the Nova station requires inspection.","A signed checklist is mandatory before launch at the Nova station."],"What must happen before launch at the Nova station?",[0,1]),
         ("dependency","cross_document",["The Iris hub adopts the coastal protocol.","The coastal protocol mandates quarterly review."],"How frequently should the Iris hub be reviewed?",[0,1]),
