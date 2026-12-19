@@ -32,6 +32,13 @@ class ManifestTests(unittest.TestCase):
     def test_negative_without_gold(self):
         self.questions[0].update(category="missing", answerable=False, expected_response_state="INSUFFICIENT_EVIDENCE", acceptable_gold_evidence_sets=[])
         self.assertEqual(validate(self.docs, self.questions), [])
+    def test_malformed_inputs(self):
+        for docs, questions in [(None, []), ([{}], []), (self.docs, [None]), (self.docs, [{}])]:
+            with self.subTest(docs=docs, questions=questions):
+                self.assertTrue(validate(docs, questions))
+    def test_malformed_span(self):
+        self.questions[0]["acceptable_gold_evidence_sets"] = [[{"start": True}]]
+        self.assertTrue(validate(self.docs, self.questions))
     def test_full_counts(self):
         self.assertTrue(validate(self.docs, self.questions, full=True))
 
