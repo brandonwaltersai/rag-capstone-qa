@@ -16,8 +16,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-      - run: python -m pip install jsonschema==4.23.0
+          python-version: '3.12'
+      - run: python -m pip install jsonschema==4.23.0 -r requirements-document-intelligence.txt
       - run: python -m unittest discover -s tests -p 'test_experiment08_*.py' -v
       - run: python -m eval.experiment08_generate --output "${RUNNER_TEMP}/experiment08.json"
       - run: python -m eval.experiment08_pipeline "${RUNNER_TEMP}/experiment08.json" > "${RUNNER_TEMP}/experiment08-audit.json"
+      - run: python -m eval.experiment08_live --mode lexical > "${RUNNER_TEMP}/lexical.json"
+      - run: python -m eval.experiment08_live --mode hybrid --backend hashing > "${RUNNER_TEMP}/hybrid.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: experiment08-baselines
+          path: |
+            ${RUNNER_TEMP}/lexical.json
+            ${RUNNER_TEMP}/hybrid.json
