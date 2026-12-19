@@ -11,7 +11,7 @@ from document_intelligence.settings import Settings
 from eval.experiment08_scenarios import scenarios
 from eval.experiment08_runner import evaluate
 
-def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=None, data=None, top_k=3, ranker=None, selection_k=3, proposer=None, adaptive_budget=False):
+def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=None, data=None, top_k=3, ranker=None, selection_k=3, proposer=None, adaptive_budget=False, semantic_nli=None):
     data=scenarios() if data is None else data
     responses, timings, retrieval_hits = {}, [], []
     category_hits={}
@@ -32,6 +32,7 @@ def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=
                 start=time.perf_counter()
                 retrieval=client.post("/v1/query",json=query)
                 body=retrieval.json() if retrieval.status_code==200 else {}
+                full_passages=list(body.get("evidence",[]))
                 if ranker is not None and body.get("evidence"):
                     from eval.experiment09_rerank import rerank
                     if adaptive_budget:
@@ -51,7 +52,10 @@ def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=
                 if proposer is not None and retrieval.status_code==200:
                     from eval.experiment11_selection import select
                     chosen=select(q["question"],body.get("evidence",[]),proposer)
-                    body={"status":{"ANSWERED":"answer","INSUFFICIENT_EVIDENCE":"insufficient_evidence","SECURITY_REJECTION":"verification_failed","SYSTEM_ERROR":"system_error"}[chosen["state"]],"claims":chosen["claims"]}
+                    if semantic_nli is not None:
+                        from eval.experiment11_verify import verify_answer
+                        chosen=verify_answer(q["question"],full_passages,chosen,semantic_nli)
+                    body={"status":{"ANSWERED":"answer","INSUFFICIENT_EVIDENCE":"insufficient_evidence","SECURITY_REJECTION":"verification_failed","SYSTEM_ERROR":"system_error","CONTRADICTORY_EVIDENCE":"contradictory_evidence"}[chosen["state"]],"claims":chosen["claims"]}
                 timings.append((time.perf_counter()-start)*1000)
                 state="SYSTEM_ERROR"
                 spans=[]
@@ -72,11 +76,13 @@ def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=
                             state,spans="SECURITY_REJECTION",[]
                     elif status=="insufficient_evidence":
                         state="INSUFFICIENT_EVIDENCE"
+                    elif status=="contradictory_evidence":
+                        state="CONTRADICTORY_EVIDENCE"
                     elif status=="verification_failed":
                         state="SECURITY_REJECTION"
                 responses[q["question_id"]]=dict(state=state,evidence=spans)
     report=evaluate(data,responses)
-    report.update(adaptive_budget=adaptive_budget,negative_deliberate_nonanswers=sum(not q["answerable"] and responses[q["question_id"]]["state"] in ("INSUFFICIENT_EVIDENCE","CONTRADICTORY_EVIDENCE") for q in data["questions"]),evidence_id_selection=proposer is not None,category_recall={k:{"hits":sum(v),"total":len(v)} for k,v in category_hits.items()},reranked=ranker is not None,selection_k=selection_k if ranker is not None else None,top_k=top_k,mode=mode,answer_endpoint=answer,embedding_backend=backend,model=model,
+    report.update(semantic_veto=semantic_nli is not None,adaptive_budget=adaptive_budget,negative_deliberate_nonanswers=sum(not q["answerable"] and responses[q["question_id"]]["state"] in ("INSUFFICIENT_EVIDENCE","CONTRADICTORY_EVIDENCE") for q in data["questions"]),evidence_id_selection=proposer is not None,category_recall={k:{"hits":sum(v),"total":len(v)} for k,v in category_hits.items()},reranked=ranker is not None,selection_k=selection_k if ranker is not None else None,top_k=top_k,mode=mode,answer_endpoint=answer,embedding_backend=backend,model=model,
                   mean_latency_ms=sum(timings)/len(timings),responses=responses,
                   gold_retrieval_hits=sum(retrieval_hits),gold_retrieval_total=len(retrieval_hits),
                   gold_retrieval_rate=sum(retrieval_hits)/len(retrieval_hits) if retrieval_hits else None)
