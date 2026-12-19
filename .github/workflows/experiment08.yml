@@ -6,6 +6,7 @@ on:
       - 'eval/experiment09_*.py'
       - 'eval/experiment10_*.py'
       - 'eval/experiment11_*.py'
+      - 'eval/experiment12_*.py'
       - 'eval/experiment08_manifest.schema.json'
       - 'tests/test_experiment08_*.py'
       - 'tests/test_experiment09_*.py'
@@ -110,11 +111,12 @@ jobs:
           qwen_revision="7ae557604adf67be50417f59c2c2f167def9a775"
           qwen_path=snapshot_download(qwen_repo,revision=qwen_revision,allow_patterns=["*.json","*.safetensors","*.txt","*.jinja"])
           proposer=LocalQwen(qwen_path)
-          for label,kwargs in [("full",{}),("reranked",{"ranker":ranker,"selection_k":3}),("adaptive",{"ranker":ranker,"adaptive_budget":True}),("semantic",{"semantic_nli":nli})]:
-              selected=live_run(mode="lexical",data=generate(),top_k=10,proposer=proposer,**kwargs)
+          from eval.experiment12_corpus import generate as generate_v2
+          for label,kwargs in [("full",{}),("reranked",{"ranker":ranker,"selection_k":3}),("adaptive",{"ranker":ranker,"adaptive_budget":True}),("semantic",{"semantic_nli":nli}),("adaptive-semantic",{"ranker":ranker,"adaptive_budget":True,"semantic_nli":nli})]:
+              selected=live_run(mode="lexical",data=generate_v2(),top_k=10,proposer=proposer,**kwargs)
               selected.update(model_repo=qwen_repo,model_revision=qwen_revision)
               print(json.dumps({k:v for k,v in selected.items() if k!="responses"}))
-              Path(os.environ["RUNNER_TEMP"],f"expanded-qwen-{label}.json").write_text(json.dumps(selected,indent=2))
+              Path(os.environ["RUNNER_TEMP"],f"v2-qwen-{label}.json").write_text(json.dumps(selected,indent=2))
               if selected["metrics"]["system_error"]: raise SystemExit(1)
           PY
       - uses: actions/upload-artifact@v4
@@ -128,7 +130,8 @@ jobs:
             ${{ runner.temp }}/expanded-minilm-3.json
             ${{ runner.temp }}/expanded-minilm-10.json
             ${{ runner.temp }}/expanded-reranked.json
-            ${{ runner.temp }}/expanded-qwen-full.json
-            ${{ runner.temp }}/expanded-qwen-reranked.json
-            ${{ runner.temp }}/expanded-qwen-adaptive.json
-            ${{ runner.temp }}/expanded-qwen-semantic.json
+            ${{ runner.temp }}/v2-qwen-full.json
+            ${{ runner.temp }}/v2-qwen-reranked.json
+            ${{ runner.temp }}/v2-qwen-adaptive.json
+            ${{ runner.temp }}/v2-qwen-semantic.json
+            ${{ runner.temp }}/v2-qwen-adaptive-semantic.json
