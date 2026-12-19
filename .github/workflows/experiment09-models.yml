@@ -1,5 +1,10 @@
 name: Experiment 09 learned model smoke
 on:
+  push:
+    branches:
+      - research/experiment-08-evaluation-contract
+    paths:
+      - '.github/workflows/experiment09-models.yml'
   workflow_dispatch:
     inputs:
       reranker_revision:
@@ -28,13 +33,14 @@ jobs:
       - run: |
           python - <<'PY'
           import os,re,json,time
-          from huggingface_hub import snapshot_download
+          from huggingface_hub import snapshot_download, HfApi
           from eval.experiment09_rerank import LocalCrossEncoder
           from eval.experiment09_semantic import LocalNLI
           from eval.experiment09_pipeline import assess
           paths=[]
           for repo,key in [('cross-encoder/ms-marco-MiniLM-L6-v2','RERANKER_REVISION'),('cross-encoder/nli-deberta-v3-small','NLI_REVISION')]:
-              revision=os.environ[key]
+              revision=os.environ.get(key) or HfApi().model_info(repo).sha
+              print(json.dumps({'repo':repo,'revision':revision}))
               if not re.fullmatch('[0-9a-f]{40}',revision):
                   raise ValueError('Full revision SHA required')
               paths.append(snapshot_download(repo,revision=revision,allow_patterns=['*.json','*.safetensors','*.txt','*.model']))
