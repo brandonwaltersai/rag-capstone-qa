@@ -56,6 +56,10 @@ jobs:
           print(json.dumps(isolated))
           Path(os.environ["RUNNER_TEMP"],"v2-generalization-quarantine.json").write_text(json.dumps(isolated,indent=2))
           if isolated["metrics"]["system_error"]: raise SystemExit(1)
+          from eval.experiment12_e2e import evaluate as e2e
+          e2e_rows=e2e()
+          print("E2E_SECURITY",json.dumps(e2e_rows))
+          Path(os.environ["RUNNER_TEMP"],"v2-e2e-security.json").write_text(json.dumps(e2e_rows,indent=2))
           from eval.experiment12_completeness import run as completeness
           print("COMPLETENESS_DIAGNOSTIC",json.dumps(completeness()))
           Path(os.environ["RUNNER_TEMP"],"v2-completeness.json").write_text(json.dumps(completeness(),indent=2))
@@ -83,6 +87,7 @@ jobs:
             ${{ runner.temp }}/v2-generalization.json
             ${{ runner.temp }}/v2-generalization-quarantine.json
             ${{ runner.temp }}/v2-completeness.json
+            ${{ runner.temp }}/v2-e2e-security.json
             ${{ runner.temp }}/v2-interpret-original.json
             ${{ runner.temp }}/v2-interpret-challenge.json
 
