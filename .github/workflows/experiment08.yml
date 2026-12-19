@@ -23,9 +23,11 @@ jobs:
       - run: python -m eval.experiment08_pipeline "${RUNNER_TEMP}/experiment08.json" > "${RUNNER_TEMP}/experiment08-audit.json"
       - run: python -m eval.experiment08_live --mode lexical > "${RUNNER_TEMP}/lexical.json"
       - run: python -m eval.experiment08_live --mode hybrid --backend hashing > "${RUNNER_TEMP}/hybrid.json"
+      - run: cat "${RUNNER_TEMP}/lexical.json" "${RUNNER_TEMP}/hybrid.json"
       - uses: actions/upload-artifact@v4
         with:
           name: experiment08-baselines
+          if-no-files-found: error
           path: |
-            ${RUNNER_TEMP}/lexical.json
-            ${RUNNER_TEMP}/hybrid.json
+            ${{ runner.temp }}/lexical.json
+            ${{ runner.temp }}/hybrid.json
