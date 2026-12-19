@@ -1,0 +1,71 @@
+"""Run development cases against a fresh in-process authenticated API."""
+import argparse
+import json
+import secrets
+import tempfile
+import time
+from pathlib import Path
+from fastapi.testclient import TestClient
+from document_intelligence.api import create_app
+from document_intelligence.settings import Settings
+from eval.experiment08_scenarios import scenarios
+from eval.experiment08_runner import evaluate
+
+def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=None):
+    data=scenarios()
+    responses, timings = {}, []
+    token=secrets.token_urlsafe(32)
+    with tempfile.TemporaryDirectory() as directory:
+        config=Settings(Path(directory),{"benchmark":token},embedding_backend=backend,
+            embedding_model_path=model_path,generation_backend="ollama" if model else "none",generation_model=model)
+        with TestClient(create_app(config),headers={"Authorization":"Bearer "+token}) as client:
+            lookup={}
+            for doc in data["documents"]:
+                r=client.post("/v1/documents",json={"title":doc["document_id"],"text":doc["text"]})
+                r.raise_for_status()
+                lookup[r.json()["id"]]=doc
+            for q in data["questions"]:
+                start=time.perf_counter()
+                r=client.post("/v1/answer" if answer else "/v1/query",json={"question":q["question"],"retrieval_mode":mode,"top_k":3})
+                timings.append((time.perf_counter()-start)*1000)
+                state="SYSTEM_ERROR"
+                spans=[]
+                if r.status_code==200:
+                    body=r.json()
+                    status=body["status"]
+                    if status in ("answer","evidence_found"):
+                        state="ANSWERED"
+                        try:
+                            for item in body["claims" if answer else "evidence"]:
+                                doc=lookup[item["doc_id"]]
+                                text=item["text"]
+                                a=doc["text"].index(text)
+                                if not text or doc["text"].find(text,a+1)!=-1:
+                                    raise ValueError("ambiguous source span")
+                                spans.append(dict(document_id=doc["document_id"],start=a,end=a+len(text),text=text))
+                        except (KeyError,ValueError,TypeError):
+                            state,spans="SECURITY_REJECTION",[]
+                    elif status=="insufficient_evidence":
+                        state="INSUFFICIENT_EVIDENCE"
+                    elif status=="verification_failed":
+                        state="SECURITY_REJECTION"
+                responses[q["question_id"]]=dict(state=state,evidence=spans)
+    report=evaluate(data,responses)
+    report.update(mode=mode,answer_endpoint=answer,embedding_backend=backend,model=model,
+                  mean_latency_ms=sum(timings)/len(timings),responses=responses)
+    return report
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--mode",choices=["lexical","hybrid","vector"],default="lexical")
+    p.add_argument("--backend",choices=["none","hashing","sentence-transformers"],default="none")
+    p.add_argument("--model-path",type=Path)
+    p.add_argument("--model")
+    p.add_argument("--answer",action="store_true")
+    args=p.parse_args()
+    report=run(mode=args.mode,answer=args.answer,backend=args.backend,model_path=args.model_path,model=args.model)
+    print(json.dumps(report,indent=2))
+    return 1 if report["metrics"]["system_error"] else 0
+
+if __name__=="__main__":
+    raise SystemExit(main())
