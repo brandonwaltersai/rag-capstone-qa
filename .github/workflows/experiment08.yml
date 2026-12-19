@@ -30,6 +30,8 @@ jobs:
       - run: python -m eval.experiment08_live --mode hybrid --backend hashing > "${RUNNER_TEMP}/hybrid.json"
       - run: python -m eval.experiment08_live --expanded --mode lexical > "${RUNNER_TEMP}/expanded-lexical.json"
       - run: python -m eval.experiment08_live --expanded --mode hybrid --backend hashing > "${RUNNER_TEMP}/expanded-hybrid.json"
+      - run: python -m eval.experiment08_live --expanded --mode lexical --top-k 10 > "${RUNNER_TEMP}/expanded-depth10.json"
+      - run: cat "${RUNNER_TEMP}/expanded-depth10.json"
       - run: cat "${RUNNER_TEMP}/lexical.json" "${RUNNER_TEMP}/hybrid.json" "${RUNNER_TEMP}/expanded-lexical.json" "${RUNNER_TEMP}/expanded-hybrid.json"
       - uses: actions/upload-artifact@v4
         with:
@@ -40,6 +42,7 @@ jobs:
             ${{ runner.temp }}/hybrid.json
             ${{ runner.temp }}/expanded-lexical.json
             ${{ runner.temp }}/expanded-hybrid.json
+            ${{ runner.temp }}/expanded-depth10.json
 
   learned_model_smoke:
     runs-on: ubuntu-latest
@@ -52,6 +55,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install jsonschema==4.23.0 -r requirements-document-intelligence.txt
       - run: pip install sentence-transformers==4.1.0 transformers==4.51.3 huggingface-hub==0.30.2 sentencepiece==0.2.0
       - run: |
           python - <<'PY'
@@ -88,6 +92,13 @@ jobs:
           security=security_benchmark(ranker,nli)
           print(json.dumps(security))
           Path(os.environ["RUNNER_TEMP"],"semantic-security.json").write_text(json.dumps(security,indent=2))
+          from eval.experiment08_live import run as live_run
+          from eval.experiment11_corpus import generate
+          embedding=snapshot_download("sentence-transformers/all-MiniLM-L6-v2",revision="c9745ed1d9f207416be6d2e6f8de32d1f16199bf",allow_patterns=["*.json","*.safetensors","*.txt"])
+          for depth in (3,10):
+              learned=live_run(mode="hybrid",backend="sentence-transformers",model_path=Path(embedding),data=generate(),top_k=depth)
+              print(json.dumps({k:v for k,v in learned.items() if k!="responses"}))
+              Path(os.environ["RUNNER_TEMP"],f"expanded-minilm-{depth}.json").write_text(json.dumps(learned,indent=2))
           PY
       - uses: actions/upload-artifact@v4
         with:
@@ -97,3 +108,5 @@ jobs:
             ${{ runner.temp }}/semantic-benchmark.json
             ${{ runner.temp }}/semantic-calibration.json
             ${{ runner.temp }}/semantic-security.json
+            ${{ runner.temp }}/expanded-minilm-3.json
+            ${{ runner.temp }}/expanded-minilm-10.json
