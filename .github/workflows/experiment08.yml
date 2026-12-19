@@ -110,6 +110,10 @@ jobs:
           qwen_repo="Qwen/Qwen2.5-0.5B-Instruct"
           qwen_revision="7ae557604adf67be50417f59c2c2f167def9a775"
           qwen_path=snapshot_download(qwen_repo,revision=qwen_revision,allow_patterns=["*.json","*.safetensors","*.txt","*.jinja"])
+          from eval.experiment12_composition_benchmark import run as composition_run
+          composed=composition_run(nli)
+          print(json.dumps(composed))
+          Path(os.environ["RUNNER_TEMP"],"v2-composition.json").write_text(json.dumps(composed,indent=2))
           proposer=LocalQwen(qwen_path)
           from eval.experiment12_corpus import generate as generate_v2
           for label,kwargs in [("full",{}),("reranked",{"ranker":ranker,"selection_k":3}),("adaptive",{"ranker":ranker,"adaptive_budget":True}),("semantic",{"semantic_nli":nli}),("adaptive-semantic",{"ranker":ranker,"adaptive_budget":True,"semantic_nli":nli})]:
@@ -130,6 +134,7 @@ jobs:
             ${{ runner.temp }}/expanded-minilm-3.json
             ${{ runner.temp }}/expanded-minilm-10.json
             ${{ runner.temp }}/expanded-reranked.json
+            ${{ runner.temp }}/v2-composition.json
             ${{ runner.temp }}/v2-qwen-full.json
             ${{ runner.temp }}/v2-qwen-reranked.json
             ${{ runner.temp }}/v2-qwen-adaptive.json
