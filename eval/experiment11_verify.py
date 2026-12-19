@@ -7,6 +7,9 @@ def verify_answer(question,passages,chosen,nli):
     if chosen["state"]!="ANSWERED": return chosen
     def reject(state): return {"state":state,"claims":[]}
     try:
+        from eval.experiment11_composition import composition
+        state=composition(question,passages,chosen["claims"],nli)
+        if state is not None: return chosen if state=="ANSWERED" else reject(state)
         match=re.fullmatch(r"Who manages the ([A-Za-z ]+)\?",question)
         if not match or len(chosen["claims"])!=1:
             return reject("INSUFFICIENT_EVIDENCE")
