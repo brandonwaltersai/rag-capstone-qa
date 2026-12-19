@@ -14,7 +14,7 @@ def digest(text):
 def normalize(text):
     return " ".join(re.findall(r"\w+", text.casefold()))
 
-def validate(documents, questions, *, full=False):
+def _validate(documents, questions, *, full=False):
     """Return errors; full=True enforces counts, not independent review or custody."""
     errors = []
     docs = {}
@@ -74,3 +74,26 @@ def validate(documents, questions, *, full=False):
     if full and (counts != SPLITS or categories != TEST_CATEGORIES):
         errors.append("benchmark counts do not match contract")
     return errors
+
+def validate(documents, questions, *, full=False):
+    """Fail closed on malformed input rather than raising common schema errors."""
+    if not isinstance(documents, list) or not isinstance(questions, list):
+        return ["documents and questions must be lists"]
+    try:
+        for d in documents:
+            if not isinstance(d, dict) or any(not isinstance(d.get(k), str) or not d[k].strip() for k in ("document_id","family_id","split","text","sha256")):
+                return ["malformed document record"]
+        for q in questions:
+            if not isinstance(q, dict) or any(not isinstance(q.get(k), str) or not q[k].strip() for k in ("question_id","split","category","template_family_id","question","expected_response_state")):
+                return ["malformed question record"]
+            if type(q.get("answerable")) is not bool or not isinstance(q.get("acceptable_gold_evidence_sets"), list):
+                return ["malformed answerability or evidence sets"]
+            for group in q["acceptable_gold_evidence_sets"]:
+                if not isinstance(group, list):
+                    return ["malformed evidence group"]
+                for span in group:
+                    if not isinstance(span, dict) or any(not isinstance(span.get(k), str) for k in ("document_id","text")) or any(type(span.get(k)) is not int for k in ("start","end")):
+                        return ["malformed evidence span"]
+        return _validate(documents, questions, full=full)
+    except (KeyError, TypeError, ValueError, AttributeError) as exc:
+        return ["malformed manifest: " + type(exc).__name__]
