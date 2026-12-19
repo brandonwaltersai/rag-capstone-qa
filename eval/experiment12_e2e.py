@@ -4,7 +4,7 @@ from eval.experiment08_live import run
 from eval.experiment12_interpret import propose
 from eval.experiment12_completeness import cases
 
-def evaluate():
+def evaluate(*, sentence_isolation=False):
     rows=[]
     for name,q,texts,_ in cases():
         documents=[]
@@ -21,6 +21,6 @@ def evaluate():
         question=dict(question_id=name,split="development",category="multi_evidence" if name=="hidden_necessary" else "direct" if positive else "contradiction",template_family_id=name,question=q,answerable=positive,expected_response_state="ANSWERED" if positive else "CONTRADICTORY_EVIDENCE",acceptable_gold_evidence_sets=[spans] if positive else [],reviewer_status="synthetic_unreviewed")
         data=dict(status="synthetic_security_diagnostic",documents=documents,questions=[question])
         for guarded in (False,True):
-            result=run(data=data,top_k=10,proposer=propose,quarantine=True,completeness_guard=guarded,conflict_classification=True)
-            rows.append(dict(case=name,guarded=guarded,state=result["responses"][name]["state"],evidence=result["responses"][name]["evidence"],blocked=result["quarantined_passages"],metrics=result["metrics"],latency_ms=result["mean_latency_ms"]))
+            result=run(data=data,top_k=10,proposer=propose,quarantine=True,completeness_guard=guarded,sentence_isolation=sentence_isolation,conflict_classification=True)
+            rows.append(dict(case=name,guarded=guarded,sentence_isolation=sentence_isolation,state=result["responses"][name]["state"],evidence=result["responses"][name]["evidence"],blocked=result["quarantined_passages"],metrics=result["metrics"],latency_ms=result["mean_latency_ms"]))
     return rows
