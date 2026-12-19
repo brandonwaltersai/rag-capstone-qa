@@ -19,7 +19,10 @@ def select(question,passages,propose):
     def rejected(reason): return {"state":"SECURITY_REJECTION","claims":[],"reason":reason}
     try:
         if not isinstance(raw,str) or len(raw)>8192: return rejected("response_size_or_type")
-        parsed=json.loads(raw,object_pairs_hook=_unique_keys)
+        try:
+            parsed=json.loads(raw,object_pairs_hook=_unique_keys)
+        except (ValueError,TypeError,RecursionError,InvalidProposal):
+            return rejected("json_parse")
         if not isinstance(parsed,dict) or set(parsed)!={"status","ids"}: return rejected("response_schema")
         ids=parsed["ids"]
         if not isinstance(ids,list): return rejected("ids_type")
@@ -33,4 +36,4 @@ def select(question,passages,propose):
         claims=verify_proposal(json.dumps(dict(status="answer",claims=[units[i] for i in ids])),passages)
         return {"state":"ANSWERED","claims":claims}
     except (ValueError,KeyError,TypeError,RecursionError,InvalidProposal):
-        return {"state":"SECURITY_REJECTION","claims":[]}
+        return rejected("provenance_or_contract")
