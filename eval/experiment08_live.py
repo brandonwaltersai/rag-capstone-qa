@@ -11,7 +11,7 @@ from document_intelligence.settings import Settings
 from eval.experiment08_scenarios import scenarios
 from eval.experiment08_runner import evaluate
 
-def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=None, data=None):
+def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=None, data=None, top_k=3):
     data=scenarios() if data is None else data
     responses, timings, retrieval_hits = {}, [], []
     token=secrets.token_urlsafe(32)
@@ -25,7 +25,7 @@ def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=
                 r.raise_for_status()
                 lookup[r.json()["id"]]=doc
             for q in data["questions"]:
-                query={"question":q["question"],"retrieval_mode":mode,"top_k":3}
+                query={"question":q["question"],"retrieval_mode":mode,"top_k":top_k}
                 start=time.perf_counter()
                 retrieval=client.post("/v1/query",json=query)
                 if q["answerable"]:
@@ -60,7 +60,7 @@ def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=
                         state="SECURITY_REJECTION"
                 responses[q["question_id"]]=dict(state=state,evidence=spans)
     report=evaluate(data,responses)
-    report.update(mode=mode,answer_endpoint=answer,embedding_backend=backend,model=model,
+    report.update(top_k=top_k,mode=mode,answer_endpoint=answer,embedding_backend=backend,model=model,
                   mean_latency_ms=sum(timings)/len(timings),responses=responses,
                   gold_retrieval_hits=sum(retrieval_hits),gold_retrieval_total=len(retrieval_hits),
                   gold_retrieval_rate=sum(retrieval_hits)/len(retrieval_hits) if retrieval_hits else None)
@@ -74,9 +74,10 @@ def main():
     p.add_argument("--model")
     p.add_argument("--answer",action="store_true")
     p.add_argument("--expanded",action="store_true")
+    p.add_argument("--top-k",type=int,choices=range(1,11),default=3)
     args=p.parse_args()
     from eval.experiment11_corpus import generate
-    report=run(mode=args.mode,answer=args.answer,backend=args.backend,model_path=args.model_path,model=args.model,data=generate() if args.expanded else None)
+    report=run(mode=args.mode,answer=args.answer,backend=args.backend,model_path=args.model_path,model=args.model,data=generate() if args.expanded else None,top_k=args.top_k)
     print(json.dumps(report,indent=2))
     return 1 if report["metrics"]["system_error"] else 0
 
