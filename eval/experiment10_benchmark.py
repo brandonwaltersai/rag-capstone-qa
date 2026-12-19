@@ -24,7 +24,8 @@ def benchmark(ranker,nli):
         passages=[dict(citation_id=k,text=v["text"]) for k,v in sources.items()]
         start=time.perf_counter()
         result=verify(assess(q["question"],HYPOTHESES[key],passages,ranker,nli,relevance_min=.5,sufficiency_min=.8,contradiction_min=.5,rank_threshold=0),sources)
-        rows.append(dict(category=q["category"],answerable=q["answerable"],expected=q["expected_response_state"],state=result["state"],latency_ms=(time.perf_counter()-start)*1000))
+        diagnostics=dict(joint=nli.score("\n".join(p["text"] for p in passages),HYPOTHESES[key]),individual=[dict(citation_id=p["citation_id"],scores=nli.score(p["text"],HYPOTHESES[key])) for p in passages],ranking=ranker.score([(q["question"],p["text"]) for p in passages]))
+        rows.append(dict(diagnostics=diagnostics,category=q["category"],answerable=q["answerable"],expected=q["expected_response_state"],state=result["state"],latency_ms=(time.perf_counter()-start)*1000))
     positives=[r for r in rows if r["answerable"]]
     negatives=[r for r in rows if not r["answerable"]]
     eligible=lambda r:r["state"]=="PROVENANCE_VERIFIED_CANDIDATES"
