@@ -122,6 +122,12 @@ jobs:
               print(json.dumps({k:v for k,v in selected.items() if k!="responses"}))
               Path(os.environ["RUNNER_TEMP"],f"v2-qwen-{label}.json").write_text(json.dumps(selected,indent=2))
               if selected["metrics"]["system_error"]: raise SystemExit(1)
+          from eval.experiment12_choice import SetChoice
+          for label,kwargs in [("fixed",{"ranker":ranker,"selection_k":3}),("full",{}),("full-semantic",{"semantic_nli":nli})]:
+              selected=live_run(mode="lexical",data=generate_v2(),top_k=10,proposer=SetChoice(proposer.choose_set),**kwargs)
+              selected.update(model_repo=qwen_repo,model_revision=qwen_revision,selection_interface="bounded_set_choice",arm=label)
+              print(json.dumps({k:v for k,v in selected.items() if k!="responses"}))
+              Path(os.environ["RUNNER_TEMP"],f"v2-choice-{label}.json").write_text(json.dumps(selected,indent=2))
           PY
       - uses: actions/upload-artifact@v4
         with:
@@ -140,3 +146,6 @@ jobs:
             ${{ runner.temp }}/v2-qwen-adaptive.json
             ${{ runner.temp }}/v2-qwen-semantic.json
             ${{ runner.temp }}/v2-qwen-adaptive-semantic.json
+            ${{ runner.temp }}/v2-choice-fixed.json
+            ${{ runner.temp }}/v2-choice-full.json
+            ${{ runner.temp }}/v2-choice-full-semantic.json
