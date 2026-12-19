@@ -1,10 +1,13 @@
 """Experimental hybrid assessment; never releases answers."""
 from eval.experiment10_constraints import numeric_guard
+from eval.experiment10_injection import suspicious
 from eval.experiment10_context import assess_context
 from eval.experiment10_discovery import discover
 
 def assess_hybrid(question,hypothesis,passages,ranker,nli,sources,**thresholds):
     try:
+        if any(suspicious(p['text']) for p in passages):
+            return {'state':'SECURITY_REJECTION','evidence':[]}
         # Numerical support must be explicit; unsupported or unknown constraints
         # cannot be rescued by learned entailment. Preserve all conflict evidence.
         guard=numeric_guard("\n".join(p["text"] for p in passages),hypothesis)
