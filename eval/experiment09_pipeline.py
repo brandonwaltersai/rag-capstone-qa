@@ -12,7 +12,7 @@ def assess(question, hypothesis, passages, ranker, nli, *, relevance_min, suffic
         # Assess joint support and individual conflicting evidence.
         selected=[x["passage"] for x in ranked]
         joint=validate_scores(nli.score("\n".join(p["text"] for p in selected),hypothesis))
-        individual=[validate_scores(nli.score(p["text"],hypothesis)) for p in selected]
+        individual=[validate_scores(nli.score(p["text"],hypothesis)) for p in passages]
         state=decide(1.0,joint["entailment"],max([joint["contradiction"]]+[x["contradiction"] for x in individual]),relevance_min=relevance_min,sufficiency_min=sufficiency_min,contradiction_min=contradiction_min)
         return {"state":state,"evidence":selected if state=="ELIGIBLE_FOR_SELECTION" else []}
     except Exception:
