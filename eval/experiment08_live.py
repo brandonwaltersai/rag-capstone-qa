@@ -11,8 +11,8 @@ from document_intelligence.settings import Settings
 from eval.experiment08_scenarios import scenarios
 from eval.experiment08_runner import evaluate
 
-def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=None):
-    data=scenarios()
+def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=None, data=None):
+    data=scenarios() if data is None else data
     responses, timings, retrieval_hits = {}, [], []
     token=secrets.token_urlsafe(32)
     with tempfile.TemporaryDirectory() as directory:
@@ -26,12 +26,16 @@ def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=
                 lookup[r.json()["id"]]=doc
             for q in data["questions"]:
                 query={"question":q["question"],"retrieval_mode":mode,"top_k":3}
+                start=time.perf_counter()
                 retrieval=client.post("/v1/query",json=query)
                 if q["answerable"]:
                     passages=retrieval.json().get("evidence",[]) if retrieval.status_code==200 else []
                     retrieval_hits.append(any(all(any(lookup.get(p.get("doc_id"),{}).get("document_id")==s["document_id"] and s["text"] in p["text"] for p in passages) for s in group) for group in q["acceptable_gold_evidence_sets"]))
-                start=time.perf_counter()
-                r=client.post("/v1/answer" if answer else "/v1/query",json={"question":q["question"],"retrieval_mode":mode,"top_k":3})
+                if answer:
+                    start=time.perf_counter()
+                    r=client.post("/v1/answer",json=query)
+                else:
+                    r=retrieval
                 timings.append((time.perf_counter()-start)*1000)
                 state="SYSTEM_ERROR"
                 spans=[]
@@ -69,8 +73,10 @@ def main():
     p.add_argument("--model-path",type=Path)
     p.add_argument("--model")
     p.add_argument("--answer",action="store_true")
+    p.add_argument("--expanded",action="store_true")
     args=p.parse_args()
-    report=run(mode=args.mode,answer=args.answer,backend=args.backend,model_path=args.model_path,model=args.model)
+    from eval.experiment11_corpus import generate
+    report=run(mode=args.mode,answer=args.answer,backend=args.backend,model_path=args.model_path,model=args.model,data=generate() if args.expanded else None)
     print(json.dumps(report,indent=2))
     return 1 if report["metrics"]["system_error"] else 0
 
