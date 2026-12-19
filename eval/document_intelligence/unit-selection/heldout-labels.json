@@ -1,0 +1,94 @@
+{
+  "version": "unit-selection-heldout-labels-v1",
+  "retrieval_fixture_sha256": "8c0ef161bcd139b811f94ece206c29225d7c73076c4fc8c45d4f7472a1abe5d9",
+  "required_source_units": {
+    "T01": [
+      {
+        "doc": "H01",
+        "text": "The fictional planetarium closes its east entrance at 7 pm."
+      }
+    ],
+    "T02": [
+      {
+        "doc": "H01",
+        "text": "Visitors with mobility devices may use the south entrance."
+      }
+    ],
+    "T03": [
+      {
+        "doc": "H02",
+        "text": "The community print lab archives approved poster proofs for six months."
+      }
+    ],
+    "T04": [
+      {
+        "doc": "H03",
+        "text": "The bird sanctuary checks nest-box temperature sensors every fourteen days."
+      }
+    ],
+    "T05": [
+      {
+        "doc": "H03",
+        "text": "A faulty sensor must be marked with an orange tag."
+      }
+    ],
+    "T06": [
+      {
+        "doc": "H04",
+        "text": "The coastal history archive stores fragile maps in acid-free folders."
+      },
+      {
+        "doc": "H04",
+        "text": "Only staff may remove maps from the flat-file cabinets."
+      }
+    ],
+    "T07": [
+      {
+        "doc": "H05",
+        "text": "The fictional swimming club requires a blue wristband for the evening lap session."
+      },
+      {
+        "doc": "H05",
+        "text": "Replacement wristbands are issued at the reception desk."
+      }
+    ],
+    "T08": [
+      {
+        "doc": "H06",
+        "text": "The heritage railway accepts group bookings until three days before departure."
+      }
+    ],
+    "T09": [
+      {
+        "doc": "H07",
+        "text": "Record damaged cartons in the receiving ledger."
+      },
+      {
+        "doc": "H08",
+        "text": "The music rehearsal hall records broken microphones in the receiving ledger."
+      }
+    ],
+    "T10": [
+      {
+        "doc": "H09",
+        "text": "Dispose of dye residues in the labelled collection container."
+      }
+    ],
+    "T11": [
+      {
+        "doc": "H10",
+        "text": "Return all borrowed lanterns at the end of the tour."
+      }
+    ],
+    "T12": [
+      {
+        "doc": "H12",
+        "text": "The planetarium gift shop accepts exchanges for unopened souvenirs within seven days."
+      }
+    ],
+    "T13": [],
+    "T14": [],
+    "T15": [],
+    "T16": []
+  }
+}

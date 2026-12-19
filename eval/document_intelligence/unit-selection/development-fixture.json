@@ -1,0 +1,88 @@
+{
+  "version": "unit-selection-development-v1",
+  "documents": [
+    {
+      "id": "D01",
+      "text": "The fictional farmers market accepts stall applications until the first Friday of April. Vendors must attach a signed site agreement."
+    },
+    {
+      "id": "D02",
+      "text": "The rooftop garden irrigation timer runs for ten minutes at sunrise. Inspect supply hoses every Thursday."
+    },
+    {
+      "id": "D03",
+      "text": "The neighborhood cinema returns forgotten items to the ticket desk. Unclaimed property is donated after thirty days."
+    },
+    {
+      "id": "D04",
+      "text": "The glass studio requires heat-resistant gloves for unloading annealed pieces. Students must wait for an instructor before opening the kiln."
+    },
+    {
+      "id": "D05",
+      "text": "The makerspace tool cabinet is inspected on Monday mornings. Borrowed equipment must be returned before 6 pm."
+    },
+    {
+      "id": "D06",
+      "text": "The fictional rowing club requires visitors to wear flotation vests. Boat reservations close at noon on the preceding day."
+    },
+    {
+      "id": "D07",
+      "text": "The garden committee posts volunteer shifts on the notice board. The next membership vote occurs in September."
+    }
+  ],
+  "questions": [
+    {
+      "id": "DEV01",
+      "query": "When is the deadline for stall applications?",
+      "relevant": [
+        "D01"
+      ]
+    },
+    {
+      "id": "DEV02",
+      "query": "What attachment is required for a market vendor?",
+      "relevant": [
+        "D01"
+      ]
+    },
+    {
+      "id": "DEV03",
+      "query": "When do forgotten items stop being held by the cinema?",
+      "relevant": [
+        "D03"
+      ]
+    },
+    {
+      "id": "DEV04",
+      "query": "What gloves are required, and who must be present before opening the glass kiln?",
+      "relevant": [
+        "D04"
+      ]
+    },
+    {
+      "id": "DEV05",
+      "query": "When are tools inspected and hoses checked?",
+      "relevant": [
+        "D05",
+        "D02"
+      ]
+    },
+    {
+      "id": "DEV06",
+      "query": "What protective equipment must visiting rowers wear?",
+      "relevant": [
+        "D06"
+      ]
+    },
+    {
+      "id": "DEV07",
+      "query": "How much does cinema parking cost?",
+      "relevant": []
+    },
+    {
+      "id": "DEV08",
+      "query": "When does the garden membership vote close online?",
+      "relevant": []
+    }
+  ]
+}
