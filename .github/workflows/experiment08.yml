@@ -32,6 +32,18 @@ jobs:
       - run: python -m eval.experiment08_live --expanded --mode lexical > "${RUNNER_TEMP}/expanded-lexical.json"
       - run: python -m eval.experiment08_live --expanded --mode hybrid --backend hashing > "${RUNNER_TEMP}/expanded-hybrid.json"
       - run: python -m eval.experiment08_live --expanded --mode lexical --top-k 10 > "${RUNNER_TEMP}/expanded-depth10.json"
+      - run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          from eval.experiment08_live import run
+          from eval.experiment12_corpus import generate
+          from eval.experiment12_deterministic import propose
+          report=run(data=generate(),top_k=10,proposer=propose)
+          print(json.dumps({k:v for k,v in report.items() if k!="responses"}))
+          Path(os.environ["RUNNER_TEMP"],"v2-deterministic.json").write_text(json.dumps(report,indent=2))
+          if report["metrics"]["system_error"]: raise SystemExit(1)
+          PY
       - run: cat "${RUNNER_TEMP}/expanded-depth10.json"
       - run: cat "${RUNNER_TEMP}/lexical.json" "${RUNNER_TEMP}/hybrid.json" "${RUNNER_TEMP}/expanded-lexical.json" "${RUNNER_TEMP}/expanded-hybrid.json"
       - uses: actions/upload-artifact@v4
@@ -44,6 +56,7 @@ jobs:
             ${{ runner.temp }}/expanded-lexical.json
             ${{ runner.temp }}/expanded-hybrid.json
             ${{ runner.temp }}/expanded-depth10.json
+            ${{ runner.temp }}/v2-deterministic.json
 
   learned_model_smoke:
     runs-on: ubuntu-latest
@@ -114,8 +127,12 @@ jobs:
           composed=composition_run(nli)
           print(json.dumps(composed))
           Path(os.environ["RUNNER_TEMP"],"v2-composition.json").write_text(json.dumps(composed,indent=2))
-          proposer=LocalQwen(qwen_path)
           from eval.experiment12_corpus import generate as generate_v2
+          from eval.experiment12_deterministic import propose as deterministic
+          control=live_run(data=generate_v2(),top_k=10,proposer=deterministic,semantic_nli=nli)
+          print(json.dumps({k:v for k,v in control.items() if k!="responses"}))
+          Path(os.environ["RUNNER_TEMP"],"v2-deterministic-semantic.json").write_text(json.dumps(control,indent=2))
+          proposer=LocalQwen(qwen_path)
           for label,kwargs in [("full",{}),("reranked",{"ranker":ranker,"selection_k":3}),("adaptive",{"ranker":ranker,"adaptive_budget":True}),("semantic",{"semantic_nli":nli}),("adaptive-semantic",{"ranker":ranker,"adaptive_budget":True,"semantic_nli":nli})]:
               selected=live_run(mode="lexical",data=generate_v2(),top_k=10,proposer=proposer,**kwargs)
               selected.update(model_repo=qwen_repo,model_revision=qwen_revision)
@@ -141,6 +158,7 @@ jobs:
             ${{ runner.temp }}/expanded-minilm-10.json
             ${{ runner.temp }}/expanded-reranked.json
             ${{ runner.temp }}/v2-composition.json
+            ${{ runner.temp }}/v2-deterministic-semantic.json
             ${{ runner.temp }}/v2-qwen-full.json
             ${{ runner.temp }}/v2-qwen-reranked.json
             ${{ runner.temp }}/v2-qwen-adaptive.json
