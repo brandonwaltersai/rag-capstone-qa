@@ -7,7 +7,7 @@ def discover(question, passages):
     # Narrow grammar: explicit named service/profile relationship.
     links=[]
     for p in passages:
-        m=re.fullmatch(r"([A-Z][a-z]+) service uses profile ([A-Z][a-z]+)\.",p["text"])
+        m=re.fullmatch(r"([A-Z][a-z]+) service (?:uses|adopts|follows) (?:the )?profile ([A-Z][a-z]+)\.",p["text"])
         if m and re.search(r"\b"+re.escape(m[1])+r"\b",question):
             links.append((p,m[2]))
     if len(links)==1 and len(passages)==2:
