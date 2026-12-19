@@ -13,7 +13,7 @@ from eval.experiment08_runner import evaluate
 
 def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=None):
     data=scenarios()
-    responses, timings = {}, []
+    responses, timings, retrieval_hits = {}, [], []
     token=secrets.token_urlsafe(32)
     with tempfile.TemporaryDirectory() as directory:
         config=Settings(Path(directory),{"benchmark":token},embedding_backend=backend,
@@ -25,6 +25,11 @@ def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=
                 r.raise_for_status()
                 lookup[r.json()["id"]]=doc
             for q in data["questions"]:
+                query={"question":q["question"],"retrieval_mode":mode,"top_k":3}
+                retrieval=client.post("/v1/query",json=query)
+                if q["answerable"]:
+                    passages=retrieval.json().get("evidence",[]) if retrieval.status_code==200 else []
+                    retrieval_hits.append(any(all(any(lookup.get(p.get("doc_id"),{}).get("document_id")==s["document_id"] and s["text"] in p["text"] for p in passages) for s in group) for group in q["acceptable_gold_evidence_sets"]))
                 start=time.perf_counter()
                 r=client.post("/v1/answer" if answer else "/v1/query",json={"question":q["question"],"retrieval_mode":mode,"top_k":3})
                 timings.append((time.perf_counter()-start)*1000)
@@ -52,7 +57,9 @@ def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=
                 responses[q["question_id"]]=dict(state=state,evidence=spans)
     report=evaluate(data,responses)
     report.update(mode=mode,answer_endpoint=answer,embedding_backend=backend,model=model,
-                  mean_latency_ms=sum(timings)/len(timings),responses=responses)
+                  mean_latency_ms=sum(timings)/len(timings),responses=responses,
+                  gold_retrieval_hits=sum(retrieval_hits),gold_retrieval_total=len(retrieval_hits),
+                  gold_retrieval_rate=sum(retrieval_hits)/len(retrieval_hits) if retrieval_hits else None)
     return report
 
 def main():
