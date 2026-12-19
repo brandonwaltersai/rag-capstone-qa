@@ -3,8 +3,10 @@ on:
   pull_request:
     paths:
       - 'eval/experiment08_*.py'
+      - 'eval/experiment09_*.py'
       - 'eval/experiment08_manifest.schema.json'
       - 'tests/test_experiment08_*.py'
+      - 'tests/test_experiment09_*.py'
       - '.github/workflows/experiment08.yml'
   workflow_dispatch:
 permissions:
@@ -19,6 +21,7 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install jsonschema==4.23.0 -r requirements-document-intelligence.txt
       - run: python -m unittest discover -s tests -p 'test_experiment08_*.py' -v
+      - run: python -m unittest discover -s tests -p 'test_experiment09_*.py' -v
       - run: python -m eval.experiment08_generate --output "${RUNNER_TEMP}/experiment08.json"
       - run: python -m eval.experiment08_pipeline "${RUNNER_TEMP}/experiment08.json" > "${RUNNER_TEMP}/experiment08-audit.json"
       - run: python -m eval.experiment08_live --mode lexical > "${RUNNER_TEMP}/lexical.json"
