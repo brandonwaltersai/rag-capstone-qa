@@ -94,7 +94,7 @@ jobs:
           Path(os.environ["RUNNER_TEMP"],"semantic-security.json").write_text(json.dumps(security,indent=2))
           from eval.experiment08_live import run as live_run
           from eval.experiment11_corpus import generate
-          embedding=snapshot_download("sentence-transformers/all-MiniLM-L6-v2",revision="c9745ed1d9f207416be6d2e6f8de32d1f16199bf",allow_patterns=["*.json","*.safetensors","*.txt"])
+          embedding=snapshot_download("sentence-transformers/all-MiniLM-L6-v2",revision="1110a243fdf4706b3f48f1d95db1a4f5529b4d41",allow_patterns=["*.json","*.safetensors","*.txt"])
           for depth in (3,10):
               learned=live_run(mode="hybrid",backend="sentence-transformers",model_path=Path(embedding),data=generate(),top_k=depth)
               print(json.dumps({k:v for k,v in learned.items() if k!="responses"}))
