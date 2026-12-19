@@ -79,6 +79,10 @@ jobs:
           from pathlib import Path
           Path(os.environ["RUNNER_TEMP"],"semantic-benchmark.json").write_text(json.dumps(report,indent=2))
           Path(os.environ["RUNNER_TEMP"],"semantic-calibration.json").write_text(json.dumps(calibration,indent=2))
+          from eval.experiment10_security import security_benchmark
+          security=security_benchmark(ranker,nli)
+          print(json.dumps(security))
+          Path(os.environ["RUNNER_TEMP"],"semantic-security.json").write_text(json.dumps(security,indent=2))
           PY
       - uses: actions/upload-artifact@v4
         with:
@@ -87,3 +91,4 @@ jobs:
           path: |
             ${{ runner.temp }}/semantic-benchmark.json
             ${{ runner.temp }}/semantic-calibration.json
+            ${{ runner.temp }}/semantic-security.json
