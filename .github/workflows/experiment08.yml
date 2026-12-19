@@ -99,6 +99,10 @@ jobs:
               learned=live_run(mode="hybrid",backend="sentence-transformers",model_path=Path(embedding),data=generate(),top_k=depth)
               print(json.dumps({k:v for k,v in learned.items() if k!="responses"}))
               Path(os.environ["RUNNER_TEMP"],f"expanded-minilm-{depth}.json").write_text(json.dumps(learned,indent=2))
+          ranked=live_run(mode="lexical",data=generate(),top_k=10,ranker=ranker,selection_k=3)
+          print(json.dumps({k:v for k,v in ranked.items() if k!="responses"}))
+          Path(os.environ["RUNNER_TEMP"],"expanded-reranked.json").write_text(json.dumps(ranked,indent=2))
+          if ranked["metrics"]["system_error"]: raise SystemExit(1)
           PY
       - uses: actions/upload-artifact@v4
         with:
@@ -110,3 +114,4 @@ jobs:
             ${{ runner.temp }}/semantic-security.json
             ${{ runner.temp }}/expanded-minilm-3.json
             ${{ runner.temp }}/expanded-minilm-10.json
+            ${{ runner.temp }}/expanded-reranked.json
