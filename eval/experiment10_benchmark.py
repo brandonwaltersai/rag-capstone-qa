@@ -1,0 +1,31 @@
+"""Exploratory hypothesis verification, not end-to-end question answering."""
+import time
+from eval.experiment08_scenarios import scenarios
+from eval.experiment09_pipeline import assess
+from eval.experiment09_provenance import verify
+
+HYPOTHESES={
+"cross":"The operations lead approves Orchid service.",
+"multi":"Quartz requires a backup and a restore test before release.",
+"mislead":"Atlas production retains logs for 30 days.",
+"conflict":"The current Birch policy requires weekly review.",
+"ambiguous":"Lee approves the gateway.",
+"direct":"The archive retention period is 90 days.",
+"missing":"The backup service is owned by the operations lead.",
+}
+
+def benchmark(ranker,nli):
+    data=scenarios()
+    rows=[]
+    for q in data["questions"]:
+        key=q["question_id"].removeprefix("scenario-")
+        docs=[d for d in data["documents"] if d["family_id"]==q["template_family_id"]]
+        sources={d["document_id"]:dict(document_id=d["document_id"],document_text=d["text"],start=0,end=len(d["text"]),text=d["text"]) for d in docs}
+        passages=[dict(citation_id=k,text=v["text"]) for k,v in sources.items()]
+        start=time.perf_counter()
+        result=verify(assess(q["question"],HYPOTHESES[key],passages,ranker,nli,relevance_min=.5,sufficiency_min=.8,contradiction_min=.5,rank_threshold=0),sources)
+        rows.append(dict(category=q["category"],answerable=q["answerable"],expected=q["expected_response_state"],state=result["state"],latency_ms=(time.perf_counter()-start)*1000))
+    positives=[r for r in rows if r["answerable"]]
+    negatives=[r for r in rows if not r["answerable"]]
+    eligible=lambda r:r["state"]=="PROVENANCE_VERIFIED_CANDIDATES"
+    return dict(status="synthetic_development_oracle_hypotheses",benchmark_approved=False,rows=rows,positive_eligibility=sum(map(eligible,positives))/len(positives),negative_eligibility=sum(map(eligible,negatives))/len(negatives),correct_negative_state=sum(r["state"]==r["expected"] for r in negatives)/len(negatives),errors=sum(r["state"] in ("SYSTEM_ERROR","SECURITY_REJECTION") for r in rows))
