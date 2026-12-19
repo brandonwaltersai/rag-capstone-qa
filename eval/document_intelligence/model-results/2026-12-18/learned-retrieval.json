@@ -1,0 +1,1562 @@
+{
+  "embedding": {
+    "repo": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "license": "Apache-2.0",
+    "files_sha256": {
+      "1_Pooling/config.json": "4be450dde3b0273bb9787637cfbd28fe04a7ba6ab9d36ac48e92b11e350ffc23",
+      "config.json": "953f9c0d463486b10a6871cc2fd59f223b2c70184f49815e7efbcab5d8908b41",
+      "config_sentence_transformers.json": "061ca9d39661d6c6d6de5ba27f79a1cd5770ea247f8d46412a68a498dc5ac9f3",
+      "model.safetensors": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db",
+      "modules.json": "84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf",
+      "sentence_bert_config.json": "fc1993fde0a95c24ec6c022539d41cf6e2f7c9721e5415d6fb6897472a9cd4b7",
+      "special_tokens_map.json": "303df45a03609e4ead04bc3dc1536d0ab19b5358db685b6f3da123d05ec200e3",
+      "tokenizer.json": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037",
+      "tokenizer_config.json": "acb92769e8195aabd29b7b2137a9e6d6e25c476a4f15aa4355c233426c61576b",
+      "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    },
+    "weight_bytes": 90868376
+  },
+  "runtime": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "architecture": "x86_64",
+    "threads": 4,
+    "package_versions": {
+      "torch": "2.6.0+cpu",
+      "transformers": "4.53.3",
+      "sentence-transformers": "5.0.0",
+      "huggingface-hub": "0.36.2",
+      "safetensors": "0.8.0",
+      "numpy": "2.5.5"
+    },
+    "embedding_load_ms": 3540.236
+  },
+  "baseline": {
+    "fixture_version": "synthetic-retrieval-v1",
+    "fixture_sha256": "cdb49a19e420a0c77f409ad479f14a6eb2151d3739e9ee52954fb0acddd863ca",
+    "python": "3.12.16",
+    "k": 3,
+    "min_similarity": 0.35,
+    "document_count": 12,
+    "positive_count": 14,
+    "negative_count": 4,
+    "encoder": "hashing-char3-2048-v1",
+    "operator_supplied_model_id": null,
+    "results": {
+      "lexical": {
+        "precision_at_k": 0.30952380952380953,
+        "recall_at_k": 0.7857142857142857,
+        "mrr_at_k": 0.7857142857142857,
+        "hit_rate_at_k": 0.7857142857142857,
+        "negative_retrieval_rate": 0.5,
+        "mean_latency_ms": 0.501,
+        "cases": [
+          {
+            "id": "Q01",
+            "relevant": [
+              "D01"
+            ],
+            "ranked": [
+              "D01",
+              "D10"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 0.808
+          },
+          {
+            "id": "Q02",
+            "relevant": [
+              "D02"
+            ],
+            "ranked": [
+              "D02",
+              "D03"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 0.666
+          },
+          {
+            "id": "Q03",
+            "relevant": [
+              "D03"
+            ],
+            "ranked": [
+              "D03",
+              "D12",
+              "D09"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 0.49
+          },
+          {
+            "id": "Q04",
+            "relevant": [
+              "D04"
+            ],
+            "ranked": [
+              "D04"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 0.424
+          },
+          {
+            "id": "Q05",
+            "relevant": [
+              "D05"
+            ],
+            "ranked": [
+              "D05",
+              "D01"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 0.377
+          },
+          {
+            "id": "Q06",
+            "relevant": [
+              "D06"
+            ],
+            "ranked": [
+              "D06"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 0.439
+          },
+          {
+            "id": "Q07",
+            "relevant": [
+              "D07"
+            ],
+            "ranked": [
+              "D07"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 0.358
+          },
+          {
+            "id": "Q08",
+            "relevant": [
+              "D08"
+            ],
+            "ranked": [
+              "D08",
+              "D10"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 0.421
+          },
+          {
+            "id": "Q09",
+            "relevant": [
+              "D07",
+              "D09"
+            ],
+            "ranked": [
+              "D09",
+              "D07"
+            ],
+            "precision_at_k": 0.6666666666666666,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 0.333
+          },
+          {
+            "id": "Q10",
+            "relevant": [
+              "D03",
+              "D12"
+            ],
+            "ranked": [
+              "D12",
+              "D03",
+              "D08"
+            ],
+            "precision_at_k": 0.6666666666666666,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 0.609
+          },
+          {
+            "id": "Q11",
+            "relevant": [
+              "D07"
+            ],
+            "ranked": [
+              "D04"
+            ],
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0,
+            "hit": false,
+            "latency_ms": 0.6
+          },
+          {
+            "id": "Q12",
+            "relevant": [
+              "D05"
+            ],
+            "ranked": [
+              "D06",
+              "D07",
+              "D09"
+            ],
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0,
+            "hit": false,
+            "latency_ms": 0.696
+          },
+          {
+            "id": "Q13",
+            "relevant": [
+              "D11"
+            ],
+            "ranked": [
+              "D05"
+            ],
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0,
+            "hit": false,
+            "latency_ms": 0.543
+          },
+          {
+            "id": "Q14",
+            "relevant": [
+              "D10"
+            ],
+            "ranked": [
+              "D10",
+              "D06",
+              "D07"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 0.495
+          },
+          {
+            "id": "Q15",
+            "relevant": [],
+            "ranked": [],
+            "negative_retrieval": false,
+            "latency_ms": 0.237
+          },
+          {
+            "id": "Q16",
+            "relevant": [],
+            "ranked": [
+              "D10",
+              "D01",
+              "D07"
+            ],
+            "negative_retrieval": true,
+            "latency_ms": 0.572
+          },
+          {
+            "id": "Q17",
+            "relevant": [],
+            "ranked": [
+              "D02",
+              "D07",
+              "D09"
+            ],
+            "negative_retrieval": true,
+            "latency_ms": 0.673
+          },
+          {
+            "id": "Q18",
+            "relevant": [],
+            "ranked": [],
+            "negative_retrieval": false,
+            "latency_ms": 0.28
+          }
+        ]
+      },
+      "vector": {
+        "precision_at_k": 0.23809523809523808,
+        "recall_at_k": 0.6428571428571429,
+        "mrr_at_k": 0.6428571428571429,
+        "hit_rate_at_k": 0.6428571428571429,
+        "negative_retrieval_rate": 0,
+        "mean_latency_ms": 4.814,
+        "cases": [
+          {
+            "id": "Q01",
+            "relevant": [
+              "D01"
+            ],
+            "ranked": [
+              "D01"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 4.665
+          },
+          {
+            "id": "Q02",
+            "relevant": [
+              "D02"
+            ],
+            "ranked": [
+              "D02",
+              "D04"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 4.626
+          },
+          {
+            "id": "Q03",
+            "relevant": [
+              "D03"
+            ],
+            "ranked": [
+              "D03"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 4.919
+          },
+          {
+            "id": "Q04",
+            "relevant": [
+              "D04"
+            ],
+            "ranked": [
+              "D04"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 4.567
+          },
+          {
+            "id": "Q05",
+            "relevant": [
+              "D05"
+            ],
+            "ranked": [
+              "D05"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 4.715
+          },
+          {
+            "id": "Q06",
+            "relevant": [
+              "D06"
+            ],
+            "ranked": [
+              "D06"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 5.366
+          },
+          {
+            "id": "Q07",
+            "relevant": [
+              "D07"
+            ],
+            "ranked": [
+              "D07"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 4.638
+          },
+          {
+            "id": "Q08",
+            "relevant": [
+              "D08"
+            ],
+            "ranked": [
+              "D08"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 5.177
+          },
+          {
+            "id": "Q09",
+            "relevant": [
+              "D07",
+              "D09"
+            ],
+            "ranked": [
+              "D09",
+              "D07"
+            ],
+            "precision_at_k": 0.6666666666666666,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 4.587
+          },
+          {
+            "id": "Q10",
+            "relevant": [
+              "D03",
+              "D12"
+            ],
+            "ranked": [],
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0,
+            "hit": false,
+            "latency_ms": 4.607
+          },
+          {
+            "id": "Q11",
+            "relevant": [
+              "D07"
+            ],
+            "ranked": [],
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0,
+            "hit": false,
+            "latency_ms": 4.526
+          },
+          {
+            "id": "Q12",
+            "relevant": [
+              "D05"
+            ],
+            "ranked": [],
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0,
+            "hit": false,
+            "latency_ms": 4.524
+          },
+          {
+            "id": "Q13",
+            "relevant": [
+              "D11"
+            ],
+            "ranked": [],
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0,
+            "hit": false,
+            "latency_ms": 5.19
+          },
+          {
+            "id": "Q14",
+            "relevant": [
+              "D10"
+            ],
+            "ranked": [],
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0,
+            "hit": false,
+            "latency_ms": 5.042
+          },
+          {
+            "id": "Q15",
+            "relevant": [],
+            "ranked": [],
+            "negative_retrieval": false,
+            "latency_ms": 4.485
+          },
+          {
+            "id": "Q16",
+            "relevant": [],
+            "ranked": [],
+            "negative_retrieval": false,
+            "latency_ms": 4.975
+          },
+          {
+            "id": "Q17",
+            "relevant": [],
+            "ranked": [],
+            "negative_retrieval": false,
+            "latency_ms": 4.806
+          },
+          {
+            "id": "Q18",
+            "relevant": [],
+            "ranked": [],
+            "negative_retrieval": false,
+            "latency_ms": 5.245
+          }
+        ]
+      },
+      "hybrid": {
+        "precision_at_k": 0.30952380952380953,
+        "recall_at_k": 0.7857142857142857,
+        "mrr_at_k": 0.7857142857142857,
+        "hit_rate_at_k": 0.7857142857142857,
+        "negative_retrieval_rate": 0.5,
+        "mean_latency_ms": 5.313,
+        "cases": [
+          {
+            "id": "Q01",
+            "relevant": [
+              "D01"
+            ],
+            "ranked": [
+              "D01",
+              "D10"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 5.589
+          },
+          {
+            "id": "Q02",
+            "relevant": [
+              "D02"
+            ],
+            "ranked": [
+              "D02",
+              "D03",
+              "D04"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 5.568
+          },
+          {
+            "id": "Q03",
+            "relevant": [
+              "D03"
+            ],
+            "ranked": [
+              "D03",
+              "D12",
+              "D09"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 5.354
+          },
+          {
+            "id": "Q04",
+            "relevant": [
+              "D04"
+            ],
+            "ranked": [
+              "D04"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 4.944
+          },
+          {
+            "id": "Q05",
+            "relevant": [
+              "D05"
+            ],
+            "ranked": [
+              "D05",
+              "D01"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 4.766
+          },
+          {
+            "id": "Q06",
+            "relevant": [
+              "D06"
+            ],
+            "ranked": [
+              "D06"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 5.198
+          },
+          {
+            "id": "Q07",
+            "relevant": [
+              "D07"
+            ],
+            "ranked": [
+              "D07"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 5.041
+          },
+          {
+            "id": "Q08",
+            "relevant": [
+              "D08"
+            ],
+            "ranked": [
+              "D08",
+              "D10"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 5.833
+          },
+          {
+            "id": "Q09",
+            "relevant": [
+              "D07",
+              "D09"
+            ],
+            "ranked": [
+              "D09",
+              "D07"
+            ],
+            "precision_at_k": 0.6666666666666666,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 4.833
+          },
+          {
+            "id": "Q10",
+            "relevant": [
+              "D03",
+              "D12"
+            ],
+            "ranked": [
+              "D12",
+              "D03",
+              "D08"
+            ],
+            "precision_at_k": 0.6666666666666666,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 4.809
+          },
+          {
+            "id": "Q11",
+            "relevant": [
+              "D07"
+            ],
+            "ranked": [
+              "D04"
+            ],
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0,
+            "hit": false,
+            "latency_ms": 5.881
+          },
+          {
+            "id": "Q12",
+            "relevant": [
+              "D05"
+            ],
+            "ranked": [
+              "D06",
+              "D07",
+              "D09"
+            ],
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0,
+            "hit": false,
+            "latency_ms": 6.264
+          },
+          {
+            "id": "Q13",
+            "relevant": [
+              "D11"
+            ],
+            "ranked": [
+              "D05"
+            ],
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0,
+            "hit": false,
+            "latency_ms": 5.613
+          },
+          {
+            "id": "Q14",
+            "relevant": [
+              "D10"
+            ],
+            "ranked": [
+              "D10",
+              "D06",
+              "D07"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 5.417
+          },
+          {
+            "id": "Q15",
+            "relevant": [],
+            "ranked": [],
+            "negative_retrieval": false,
+            "latency_ms": 5.19
+          },
+          {
+            "id": "Q16",
+            "relevant": [],
+            "ranked": [
+              "D10",
+              "D01",
+              "D07"
+            ],
+            "negative_retrieval": true,
+            "latency_ms": 4.948
+          },
+          {
+            "id": "Q17",
+            "relevant": [],
+            "ranked": [
+              "D02",
+              "D07",
+              "D09"
+            ],
+            "negative_retrieval": true,
+            "latency_ms": 5.166
+          },
+          {
+            "id": "Q18",
+            "relevant": [],
+            "ranked": [],
+            "negative_retrieval": false,
+            "latency_ms": 5.22
+          }
+        ]
+      }
+    }
+  },
+  "learned": {
+    "fixture_version": "synthetic-retrieval-v1",
+    "fixture_sha256": "cdb49a19e420a0c77f409ad479f14a6eb2151d3739e9ee52954fb0acddd863ca",
+    "python": "3.12.16",
+    "k": 3,
+    "min_similarity": 0.35,
+    "document_count": 12,
+    "positive_count": 14,
+    "negative_count": 4,
+    "encoder": "local-sentence-transformers",
+    "operator_supplied_model_id": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "results": {
+      "lexical": {
+        "precision_at_k": 0.30952380952380953,
+        "recall_at_k": 0.7857142857142857,
+        "mrr_at_k": 0.7857142857142857,
+        "hit_rate_at_k": 0.7857142857142857,
+        "negative_retrieval_rate": 0.5,
+        "mean_latency_ms": 0.475,
+        "cases": [
+          {
+            "id": "Q01",
+            "relevant": [
+              "D01"
+            ],
+            "ranked": [
+              "D01",
+              "D10"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 0.427
+          },
+          {
+            "id": "Q02",
+            "relevant": [
+              "D02"
+            ],
+            "ranked": [
+              "D02",
+              "D03"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 0.477
+          },
+          {
+            "id": "Q03",
+            "relevant": [
+              "D03"
+            ],
+            "ranked": [
+              "D03",
+              "D12",
+              "D09"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 0.386
+          },
+          {
+            "id": "Q04",
+            "relevant": [
+              "D04"
+            ],
+            "ranked": [
+              "D04"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 0.534
+          },
+          {
+            "id": "Q05",
+            "relevant": [
+              "D05"
+            ],
+            "ranked": [
+              "D05",
+              "D01"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 0.609
+          },
+          {
+            "id": "Q06",
+            "relevant": [
+              "D06"
+            ],
+            "ranked": [
+              "D06"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 0.451
+          },
+          {
+            "id": "Q07",
+            "relevant": [
+              "D07"
+            ],
+            "ranked": [
+              "D07"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 0.373
+          },
+          {
+            "id": "Q08",
+            "relevant": [
+              "D08"
+            ],
+            "ranked": [
+              "D08",
+              "D10"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 0.38
+          },
+          {
+            "id": "Q09",
+            "relevant": [
+              "D07",
+              "D09"
+            ],
+            "ranked": [
+              "D09",
+              "D07"
+            ],
+            "precision_at_k": 0.6666666666666666,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 0.343
+          },
+          {
+            "id": "Q10",
+            "relevant": [
+              "D03",
+              "D12"
+            ],
+            "ranked": [
+              "D12",
+              "D03",
+              "D08"
+            ],
+            "precision_at_k": 0.6666666666666666,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 0.356
+          },
+          {
+            "id": "Q11",
+            "relevant": [
+              "D07"
+            ],
+            "ranked": [
+              "D04"
+            ],
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0,
+            "hit": false,
+            "latency_ms": 0.512
+          },
+          {
+            "id": "Q12",
+            "relevant": [
+              "D05"
+            ],
+            "ranked": [
+              "D06",
+              "D07",
+              "D09"
+            ],
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0,
+            "hit": false,
+            "latency_ms": 0.627
+          },
+          {
+            "id": "Q13",
+            "relevant": [
+              "D11"
+            ],
+            "ranked": [
+              "D05"
+            ],
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0,
+            "hit": false,
+            "latency_ms": 0.533
+          },
+          {
+            "id": "Q14",
+            "relevant": [
+              "D10"
+            ],
+            "ranked": [
+              "D10",
+              "D06",
+              "D07"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 0.529
+          },
+          {
+            "id": "Q15",
+            "relevant": [],
+            "ranked": [],
+            "negative_retrieval": false,
+            "latency_ms": 0.431
+          },
+          {
+            "id": "Q16",
+            "relevant": [],
+            "ranked": [
+              "D10",
+              "D01",
+              "D07"
+            ],
+            "negative_retrieval": true,
+            "latency_ms": 0.499
+          },
+          {
+            "id": "Q17",
+            "relevant": [],
+            "ranked": [
+              "D02",
+              "D07",
+              "D09"
+            ],
+            "negative_retrieval": true,
+            "latency_ms": 0.714
+          },
+          {
+            "id": "Q18",
+            "relevant": [],
+            "ranked": [],
+            "negative_retrieval": false,
+            "latency_ms": 0.378
+          }
+        ]
+      },
+      "vector": {
+        "precision_at_k": 0.2857142857142857,
+        "recall_at_k": 0.8214285714285714,
+        "mrr_at_k": 0.8571428571428571,
+        "hit_rate_at_k": 0.8571428571428571,
+        "negative_retrieval_rate": 0.25,
+        "mean_latency_ms": 39.862,
+        "cases": [
+          {
+            "id": "Q01",
+            "relevant": [
+              "D01"
+            ],
+            "ranked": [
+              "D01"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 46.975
+          },
+          {
+            "id": "Q02",
+            "relevant": [
+              "D02"
+            ],
+            "ranked": [
+              "D02"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 44.583
+          },
+          {
+            "id": "Q03",
+            "relevant": [
+              "D03"
+            ],
+            "ranked": [
+              "D03",
+              "D09"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 43.544
+          },
+          {
+            "id": "Q04",
+            "relevant": [
+              "D04"
+            ],
+            "ranked": [
+              "D04"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 40.453
+          },
+          {
+            "id": "Q05",
+            "relevant": [
+              "D05"
+            ],
+            "ranked": [
+              "D05"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 46.316
+          },
+          {
+            "id": "Q06",
+            "relevant": [
+              "D06"
+            ],
+            "ranked": [
+              "D06"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 39.138
+          },
+          {
+            "id": "Q07",
+            "relevant": [
+              "D07"
+            ],
+            "ranked": [
+              "D07"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 37.965
+          },
+          {
+            "id": "Q08",
+            "relevant": [
+              "D08"
+            ],
+            "ranked": [
+              "D08",
+              "D10"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 34.619
+          },
+          {
+            "id": "Q09",
+            "relevant": [
+              "D07",
+              "D09"
+            ],
+            "ranked": [
+              "D09"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 0.5,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 36.227
+          },
+          {
+            "id": "Q10",
+            "relevant": [
+              "D03",
+              "D12"
+            ],
+            "ranked": [
+              "D06"
+            ],
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0,
+            "hit": false,
+            "latency_ms": 35.926
+          },
+          {
+            "id": "Q11",
+            "relevant": [
+              "D07"
+            ],
+            "ranked": [
+              "D07"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 36.821
+          },
+          {
+            "id": "Q12",
+            "relevant": [
+              "D05"
+            ],
+            "ranked": [],
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0,
+            "hit": false,
+            "latency_ms": 48.357
+          },
+          {
+            "id": "Q13",
+            "relevant": [
+              "D11"
+            ],
+            "ranked": [
+              "D11"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 39.448
+          },
+          {
+            "id": "Q14",
+            "relevant": [
+              "D10"
+            ],
+            "ranked": [
+              "D10"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 33.846
+          },
+          {
+            "id": "Q15",
+            "relevant": [],
+            "ranked": [],
+            "negative_retrieval": false,
+            "latency_ms": 38.831
+          },
+          {
+            "id": "Q16",
+            "relevant": [],
+            "ranked": [],
+            "negative_retrieval": false,
+            "latency_ms": 39.219
+          },
+          {
+            "id": "Q17",
+            "relevant": [],
+            "ranked": [
+              "D02",
+              "D06"
+            ],
+            "negative_retrieval": true,
+            "latency_ms": 34.592
+          },
+          {
+            "id": "Q18",
+            "relevant": [],
+            "ranked": [],
+            "negative_retrieval": false,
+            "latency_ms": 40.658
+          }
+        ]
+      },
+      "hybrid": {
+        "precision_at_k": 0.3571428571428571,
+        "recall_at_k": 0.9285714285714286,
+        "mrr_at_k": 0.8214285714285714,
+        "hit_rate_at_k": 0.9285714285714286,
+        "negative_retrieval_rate": 0.5,
+        "mean_latency_ms": 39.779,
+        "cases": [
+          {
+            "id": "Q01",
+            "relevant": [
+              "D01"
+            ],
+            "ranked": [
+              "D01",
+              "D10"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 36.055
+          },
+          {
+            "id": "Q02",
+            "relevant": [
+              "D02"
+            ],
+            "ranked": [
+              "D02",
+              "D03"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 36.68
+          },
+          {
+            "id": "Q03",
+            "relevant": [
+              "D03"
+            ],
+            "ranked": [
+              "D03",
+              "D09",
+              "D12"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 37.051
+          },
+          {
+            "id": "Q04",
+            "relevant": [
+              "D04"
+            ],
+            "ranked": [
+              "D04"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 37.185
+          },
+          {
+            "id": "Q05",
+            "relevant": [
+              "D05"
+            ],
+            "ranked": [
+              "D05",
+              "D01"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 41.455
+          },
+          {
+            "id": "Q06",
+            "relevant": [
+              "D06"
+            ],
+            "ranked": [
+              "D06"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 36.72
+          },
+          {
+            "id": "Q07",
+            "relevant": [
+              "D07"
+            ],
+            "ranked": [
+              "D07"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 38.367
+          },
+          {
+            "id": "Q08",
+            "relevant": [
+              "D08"
+            ],
+            "ranked": [
+              "D08",
+              "D10"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 37.708
+          },
+          {
+            "id": "Q09",
+            "relevant": [
+              "D07",
+              "D09"
+            ],
+            "ranked": [
+              "D09",
+              "D07"
+            ],
+            "precision_at_k": 0.6666666666666666,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 37.424
+          },
+          {
+            "id": "Q10",
+            "relevant": [
+              "D03",
+              "D12"
+            ],
+            "ranked": [
+              "D06",
+              "D12",
+              "D03"
+            ],
+            "precision_at_k": 0.6666666666666666,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 0.5,
+            "hit": true,
+            "latency_ms": 34.972
+          },
+          {
+            "id": "Q11",
+            "relevant": [
+              "D07"
+            ],
+            "ranked": [
+              "D04",
+              "D07"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 0.5,
+            "hit": true,
+            "latency_ms": 38.283
+          },
+          {
+            "id": "Q12",
+            "relevant": [
+              "D05"
+            ],
+            "ranked": [
+              "D06",
+              "D07",
+              "D09"
+            ],
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0,
+            "hit": false,
+            "latency_ms": 36.587
+          },
+          {
+            "id": "Q13",
+            "relevant": [
+              "D11"
+            ],
+            "ranked": [
+              "D05",
+              "D11"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 0.5,
+            "hit": true,
+            "latency_ms": 40.767
+          },
+          {
+            "id": "Q14",
+            "relevant": [
+              "D10"
+            ],
+            "ranked": [
+              "D10",
+              "D06",
+              "D07"
+            ],
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "hit": true,
+            "latency_ms": 38.795
+          },
+          {
+            "id": "Q15",
+            "relevant": [],
+            "ranked": [],
+            "negative_retrieval": false,
+            "latency_ms": 33.728
+          },
+          {
+            "id": "Q16",
+            "relevant": [],
+            "ranked": [
+              "D10",
+              "D01",
+              "D07"
+            ],
+            "negative_retrieval": true,
+            "latency_ms": 39.017
+          },
+          {
+            "id": "Q17",
+            "relevant": [],
+            "ranked": [
+              "D02",
+              "D06",
+              "D07"
+            ],
+            "negative_retrieval": true,
+            "latency_ms": 37.493
+          },
+          {
+            "id": "Q18",
+            "relevant": [],
+            "ranked": [],
+            "negative_retrieval": false,
+            "latency_ms": 77.732
+          }
+        ]
+      }
+    }
+  },
+  "peak_rss_kib": 483896
+}

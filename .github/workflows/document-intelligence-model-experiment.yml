@@ -1,0 +1,49 @@
+name: Pinned CPU model experiment
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'document_intelligence/learned_benchmark.py'
+      - 'document_intelligence/model_manifest.py'
+      - 'document_intelligence/answer_benchmark.py'
+      - 'scripts/fetch_docint_models.py'
+      - 'requirements-document-intelligence-experiment.txt'
+      - '.github/workflows/document-intelligence-model-experiment.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic-evaluation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+      PYTHONPATH: '.'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned experiment dependencies
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.6.0'
+          python -m pip install -r requirements-document-intelligence-experiment.txt
+          python -m pip check
+      - name: Acquire pinned public models (no inference or private data)
+        run: python scripts/fetch_docint_models.py --model-dir "$RUNNER_TEMP/docint-models"
+      - name: Execute synthetic CPU benchmark from local files
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: |
+          mkdir -p "$RUNNER_TEMP/docint-results"
+          python -m document_intelligence.learned_benchmark --model-dir "$RUNNER_TEMP/docint-models" --output-dir "$RUNNER_TEMP/docint-results" --threads 2
+      - name: Publish synthetic evaluation results only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pinned-cpu-model-experiment
+          path: ${{ runner.temp }}/docint-results/*.json
+          if-no-files-found: warn
+          retention-days: 14

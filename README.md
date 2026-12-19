@@ -123,3 +123,7 @@ source inspection, evaluation dashboard, and end-to-end test instructions.
 See [the local operations and recovery guide](docs/document-intelligence-operations.md)
 for bounded request handling, telemetry, container configuration, credential
 files, consistent backup and isolated recovery validation.
+
+See [the pinned CPU model experiment](docs/document-intelligence-model-experiment.md)
+for real MiniLM retrieval results, immutable public model provenance and the
+measured synthetic SmolLM2 source-selection results (including rejection failures).

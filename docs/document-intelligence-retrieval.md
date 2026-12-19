@@ -1,5 +1,10 @@
 # Local retrieval and evaluation — milestone 2
 
+> **Milestone 6 update (2026-12-18):** The original validation status below
+> describes the earlier milestone. See the [pinned CPU model experiment](document-intelligence-model-experiment.md)
+> for actual MiniLM retrieval measurements and SmolLM2 answer-selection results.
+> The runtime API and its Ollama adapter remain unchanged.
+
 This extends the local extractive API, not the historical RAG capstone.
 All three retrieval modes return exact indexed excerpts, never generated
 answers. Retrieved evidence is not proof that a question is answerable.

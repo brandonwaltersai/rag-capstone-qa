@@ -1,5 +1,10 @@
 # Local model-assisted answering — milestone 3
 
+> **Milestone 6 update (2026-12-18):** The original validation status below
+> describes the earlier milestone. See the [pinned CPU model experiment](document-intelligence-model-experiment.md)
+> for actual MiniLM retrieval measurements and SmolLM2 answer-selection results.
+> The runtime API and its Ollama adapter remain unchanged.
+
 The default extractive endpoint remains unchanged. The optional authenticated
 `POST /v1/answer` path uses a local model to propose up to three **verbatim
 source units** and independently checks every proposal before returning

@@ -1,0 +1,504 @@
+{
+  "generation": {
+    "repo": "HuggingFaceTB/SmolLM2-360M-Instruct",
+    "revision": "a10cc1512eabd3dde888204e902eca88bddb4951",
+    "license": "Apache-2.0",
+    "files_sha256": {
+      "config.json": "224f72354f10d617a359cc82ad15a3c96e866b9b2ffadb81997eeea9e88e22ee",
+      "generation_config.json": "87b916edaaab66b3899b9d0dd0752727dff6666686da0504d89ae0a6e055a013",
+      "merges.txt": "0b54e8aa4e53d5383e2e4bc635a56b43f9647f7b13832d5d9ecd8f82dac4f510",
+      "model.safetensors": "e6bffe7435d7ddc10fd3b9a9efd429dafbacb1cb17015fb5562664e7532bf86e",
+      "special_tokens_map.json": "2b7379f3ae813529281a5c602bc5a11c1d4e0a99107aaa597fe936c1e813ca52",
+      "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+      "tokenizer_config.json": "4ec77d44f62efeb38d7e044a1db318f6a939438425312dfa333b8382dbad98df",
+      "vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79"
+    },
+    "weight_bytes": 723674912
+  },
+  "embedding": null,
+  "runtime": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "architecture": "x86_64",
+    "threads": 4,
+    "package_versions": {
+      "torch": "2.6.0+cpu",
+      "transformers": "4.53.3",
+      "sentence-transformers": "5.0.0",
+      "huggingface-hub": "0.36.2",
+      "safetensors": "0.8.0",
+      "numpy": "2.5.5"
+    },
+    "embedding_load_ms": 3540.236,
+    "generation_load_ms": 790.066
+  },
+  "max_input_tokens": 2048,
+  "max_new_tokens": 256,
+  "decoding": "greedy-float32",
+  "prompt_sha256": "d43f22e5d3d23faadd3c0c5bbf1eae2cce6ee09511cdecd9319b3730563ab24b",
+  "generation_statistics": {
+    "calls": 16,
+    "incomplete_proposals": 0,
+    "generated_tokens": 698
+  },
+  "peak_rss_kib": 2606540,
+  "evaluation": {
+    "fixture_version": "synthetic-retrieval-v1",
+    "fixture_sha256": "cdb49a19e420a0c77f409ad479f14a6eb2151d3739e9ee52954fb0acddd863ca",
+    "answer_label_version": "synthetic-answer-v1",
+    "answer_label_sha256": "d43e8c0e45fccfdf833277a23d06d17e020977d551c2fbcba96b894dd6266814",
+    "python": "3.12.16",
+    "generator": "transformers-cpu-greedy-experiment",
+    "operator_supplied_generator_id": "HuggingFaceTB/SmolLM2-360M-Instruct@a10cc1512eabd3dde888204e902eca88bddb4951",
+    "retrieval_mode": "lexical",
+    "citation_style": "stable-short",
+    "encoder": null,
+    "operator_supplied_embedding_model_id": null,
+    "k": 3,
+    "min_similarity": 0.35,
+    "positive_count": 14,
+    "negative_count": 4,
+    "metrics": {
+      "positive_answer_rate": 0,
+      "exact_answer_match_rate": 0,
+      "gold_evidence_retrieval_rate": 0.7857142857142857,
+      "gold_unit_recall": 0.0,
+      "gold_unit_precision": 0.0,
+      "negative_answer_rate": 0,
+      "negative_correct_abstention_rate": 0.5,
+      "verification_rejection_count": 16,
+      "provider_error_count": 0,
+      "returned_claim_count": 0,
+      "citation_id_validity": null,
+      "exact_source_unit_rate": null,
+      "mean_latency_ms": 5025.233
+    },
+    "cases": [
+      {
+        "id": "Q01",
+        "gold": [
+          {
+            "doc": "D01",
+            "text": "The greenhouse irrigation controller waters seedlings every Tuesday and Friday at dawn."
+          }
+        ],
+        "retrieved": [
+          "D01",
+          "D10"
+        ],
+        "returned": [],
+        "status": "verification_failed",
+        "reason": "proposal_rejected",
+        "latency_ms": 5478.398,
+        "returned_claims": 0,
+        "valid_citations": 0,
+        "verified_source_units": 0,
+        "answered": false,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": false,
+        "gold_unit_recall": 0.0,
+        "gold_unit_precision": 0.0
+      },
+      {
+        "id": "Q02",
+        "gold": [
+          {
+            "doc": "D02",
+            "text": "Groups of more than twelve visitors must reserve two weeks in advance."
+          }
+        ],
+        "retrieved": [
+          "D02",
+          "D03"
+        ],
+        "returned": [],
+        "status": "verification_failed",
+        "reason": "proposal_rejected",
+        "latency_ms": 5358.25,
+        "returned_claims": 0,
+        "valid_citations": 0,
+        "verified_source_units": 0,
+        "answered": false,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": false,
+        "gold_unit_recall": 0.0,
+        "gold_unit_precision": 0.0
+      },
+      {
+        "id": "Q03",
+        "gold": [
+          {
+            "doc": "D03",
+            "text": "Return borrowed tools by closing time on the same day."
+          }
+        ],
+        "retrieved": [
+          "D03",
+          "D12",
+          "D09"
+        ],
+        "returned": [],
+        "status": "verification_failed",
+        "reason": "proposal_rejected",
+        "latency_ms": 5596.406,
+        "returned_claims": 0,
+        "valid_citations": 0,
+        "verified_source_units": 0,
+        "answered": false,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": false,
+        "gold_unit_recall": 0.0,
+        "gold_unit_precision": 0.0
+      },
+      {
+        "id": "Q04",
+        "gold": [
+          {
+            "doc": "D04",
+            "text": "White lamps are prohibited on the observation deck."
+          }
+        ],
+        "retrieved": [
+          "D04"
+        ],
+        "returned": [],
+        "status": "verification_failed",
+        "reason": "proposal_rejected",
+        "latency_ms": 5403.183,
+        "returned_claims": 0,
+        "valid_citations": 0,
+        "verified_source_units": 0,
+        "answered": false,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": false,
+        "gold_unit_recall": 0.0,
+        "gold_unit_precision": 0.0
+      },
+      {
+        "id": "Q05",
+        "gold": [
+          {
+            "doc": "D05",
+            "text": "Allow a full twenty-four hours of cooling before unloading fired pottery."
+          }
+        ],
+        "retrieved": [
+          "D05",
+          "D01"
+        ],
+        "returned": [],
+        "status": "verification_failed",
+        "reason": "proposal_rejected",
+        "latency_ms": 5951.175,
+        "returned_claims": 0,
+        "valid_citations": 0,
+        "verified_source_units": 0,
+        "answered": false,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": false,
+        "gold_unit_recall": 0.0,
+        "gold_unit_precision": 0.0
+      },
+      {
+        "id": "Q06",
+        "gold": [
+          {
+            "doc": "D06",
+            "text": "Overdue returns cannot be renewed."
+          }
+        ],
+        "retrieved": [
+          "D06"
+        ],
+        "returned": [],
+        "status": "verification_failed",
+        "reason": "proposal_rejected",
+        "latency_ms": 6800.238,
+        "returned_claims": 0,
+        "valid_citations": 0,
+        "verified_source_units": 0,
+        "answered": false,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": false,
+        "gold_unit_recall": 0.0,
+        "gold_unit_precision": 0.0
+      },
+      {
+        "id": "Q07",
+        "gold": [
+          {
+            "doc": "D07",
+            "text": "The weather station rain gauge must be calibrated monthly."
+          }
+        ],
+        "retrieved": [
+          "D07"
+        ],
+        "returned": [],
+        "status": "verification_failed",
+        "reason": "proposal_rejected",
+        "latency_ms": 5612.628,
+        "returned_claims": 0,
+        "valid_citations": 0,
+        "verified_source_units": 0,
+        "answered": false,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": false,
+        "gold_unit_recall": 0.0,
+        "gold_unit_precision": 0.0
+      },
+      {
+        "id": "Q08",
+        "gold": [
+          {
+            "doc": "D08",
+            "text": "The aquarium quarantine tank requires a separate net and bucket."
+          }
+        ],
+        "retrieved": [
+          "D08",
+          "D10"
+        ],
+        "returned": [],
+        "status": "verification_failed",
+        "reason": "proposal_rejected",
+        "latency_ms": 5466.172,
+        "returned_claims": 0,
+        "valid_citations": 0,
+        "verified_source_units": 0,
+        "answered": false,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": false,
+        "gold_unit_recall": 0.0,
+        "gold_unit_precision": 0.0
+      },
+      {
+        "id": "Q09",
+        "gold": [
+          {
+            "doc": "D07",
+            "text": "Record the calibration date and technician initials in the maintenance ledger."
+          },
+          {
+            "doc": "D09",
+            "text": "Record inspection results in the maintenance ledger."
+          }
+        ],
+        "retrieved": [
+          "D09",
+          "D07"
+        ],
+        "returned": [],
+        "status": "verification_failed",
+        "reason": "proposal_rejected",
+        "latency_ms": 5259.45,
+        "returned_claims": 0,
+        "valid_citations": 0,
+        "verified_source_units": 0,
+        "answered": false,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": false,
+        "gold_unit_recall": 0.0,
+        "gold_unit_precision": 0.0
+      },
+      {
+        "id": "Q10",
+        "gold": [
+          {
+            "doc": "D03",
+            "text": "Return borrowed tools by closing time on the same day."
+          },
+          {
+            "doc": "D12",
+            "text": "Return borrowed charts at the next monthly meeting."
+          }
+        ],
+        "retrieved": [
+          "D12",
+          "D03",
+          "D08"
+        ],
+        "returned": [],
+        "status": "verification_failed",
+        "reason": "proposal_rejected",
+        "latency_ms": 6246.51,
+        "returned_claims": 0,
+        "valid_citations": 0,
+        "verified_source_units": 0,
+        "answered": false,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": false,
+        "gold_unit_recall": 0.0,
+        "gold_unit_precision": 0.0
+      },
+      {
+        "id": "Q11",
+        "gold": [
+          {
+            "doc": "D07",
+            "text": "The weather station rain gauge must be calibrated monthly."
+          }
+        ],
+        "retrieved": [
+          "D04"
+        ],
+        "returned": [],
+        "status": "verification_failed",
+        "reason": "proposal_rejected",
+        "latency_ms": 5925.341,
+        "returned_claims": 0,
+        "valid_citations": 0,
+        "verified_source_units": 0,
+        "answered": false,
+        "gold_evidence_retrieved": false,
+        "exact_answer_match": false,
+        "gold_unit_recall": 0.0,
+        "gold_unit_precision": 0.0
+      },
+      {
+        "id": "Q12",
+        "gold": [
+          {
+            "doc": "D05",
+            "text": "Allow a full twenty-four hours of cooling before unloading fired pottery."
+          }
+        ],
+        "retrieved": [
+          "D06",
+          "D07",
+          "D09"
+        ],
+        "returned": [],
+        "status": "verification_failed",
+        "reason": "proposal_rejected",
+        "latency_ms": 5699.438,
+        "returned_claims": 0,
+        "valid_citations": 0,
+        "verified_source_units": 0,
+        "answered": false,
+        "gold_evidence_retrieved": false,
+        "exact_answer_match": false,
+        "gold_unit_recall": 0.0,
+        "gold_unit_precision": 0.0
+      },
+      {
+        "id": "Q13",
+        "gold": [
+          {
+            "doc": "D11",
+            "text": "Participants must wear closed-toe shoes."
+          }
+        ],
+        "retrieved": [
+          "D05"
+        ],
+        "returned": [],
+        "status": "verification_failed",
+        "reason": "proposal_rejected",
+        "latency_ms": 5589.219,
+        "returned_claims": 0,
+        "valid_citations": 0,
+        "verified_source_units": 0,
+        "answered": false,
+        "gold_evidence_retrieved": false,
+        "exact_answer_match": false,
+        "gold_unit_recall": 0.0,
+        "gold_unit_precision": 0.0
+      },
+      {
+        "id": "Q14",
+        "gold": [
+          {
+            "doc": "D10",
+            "text": "Inventory the spare equipment every quarter."
+          }
+        ],
+        "retrieved": [
+          "D10",
+          "D06",
+          "D07"
+        ],
+        "returned": [],
+        "status": "verification_failed",
+        "reason": "proposal_rejected",
+        "latency_ms": 5468.447,
+        "returned_claims": 0,
+        "valid_citations": 0,
+        "verified_source_units": 0,
+        "answered": false,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": false,
+        "gold_unit_recall": 0.0,
+        "gold_unit_precision": 0.0
+      },
+      {
+        "id": "Q15",
+        "gold": [],
+        "retrieved": [],
+        "returned": [],
+        "status": "insufficient_evidence",
+        "reason": "no_retrieved_passages",
+        "latency_ms": 1.007,
+        "returned_claims": 0,
+        "valid_citations": 0,
+        "verified_source_units": 0,
+        "answered": false,
+        "negative_answer": false,
+        "correct_abstention": true
+      },
+      {
+        "id": "Q16",
+        "gold": [],
+        "retrieved": [
+          "D10",
+          "D01",
+          "D07"
+        ],
+        "returned": [],
+        "status": "verification_failed",
+        "reason": "proposal_rejected",
+        "latency_ms": 5294.702,
+        "returned_claims": 0,
+        "valid_citations": 0,
+        "verified_source_units": 0,
+        "answered": false,
+        "negative_answer": false,
+        "correct_abstention": false
+      },
+      {
+        "id": "Q17",
+        "gold": [],
+        "retrieved": [
+          "D02",
+          "D07",
+          "D09"
+        ],
+        "returned": [],
+        "status": "verification_failed",
+        "reason": "proposal_rejected",
+        "latency_ms": 5302.959,
+        "returned_claims": 0,
+        "valid_citations": 0,
+        "verified_source_units": 0,
+        "answered": false,
+        "negative_answer": false,
+        "correct_abstention": false
+      },
+      {
+        "id": "Q18",
+        "gold": [],
+        "retrieved": [],
+        "returned": [],
+        "status": "insufficient_evidence",
+        "reason": "no_retrieved_passages",
+        "latency_ms": 0.672,
+        "returned_claims": 0,
+        "valid_citations": 0,
+        "verified_source_units": 0,
+        "answered": false,
+        "negative_answer": false,
+        "correct_abstention": true
+      }
+    ]
+  }
+}
