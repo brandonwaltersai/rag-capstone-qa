@@ -1,0 +1,626 @@
+{
+  "experiment_version": "source-unit-selection-v1",
+  "arm": "qwen-unit",
+  "split": "heldout",
+  "model": {
+    "repo": "Qwen/Qwen2.5-0.5B-Instruct",
+    "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "license": "Apache-2.0",
+    "files_sha256": {
+      "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+      "generation_config.json": "e558847a8b4402616f1273797b015104dc266fe4b520056fca88823ba8f8ebe6",
+      "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+      "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    },
+    "weight_bytes": 988097824
+  },
+  "embedding": {
+    "repo": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "license": "Apache-2.0",
+    "files_sha256": {
+      "1_Pooling/config.json": "4be450dde3b0273bb9787637cfbd28fe04a7ba6ab9d36ac48e92b11e350ffc23",
+      "config.json": "953f9c0d463486b10a6871cc2fd59f223b2c70184f49815e7efbcab5d8908b41",
+      "config_sentence_transformers.json": "061ca9d39661d6c6d6de5ba27f79a1cd5770ea247f8d46412a68a498dc5ac9f3",
+      "model.safetensors": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db",
+      "modules.json": "84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf",
+      "sentence_bert_config.json": "fc1993fde0a95c24ec6c022539d41cf6e2f7c9721e5415d6fb6897472a9cd4b7",
+      "special_tokens_map.json": "303df45a03609e4ead04bc3dc1536d0ab19b5358db685b6f3da123d05ec200e3",
+      "tokenizer.json": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037",
+      "tokenizer_config.json": "acb92769e8195aabd29b7b2137a9e6d6e25c476a4f15aa4355c233426c61576b",
+      "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    },
+    "weight_bytes": 90868376
+  },
+  "runtime": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "threads": 4,
+    "embedding_load_ms": 4148.858,
+    "package_versions": {
+      "torch": "2.6.0+cpu",
+      "transformers": "4.53.3",
+      "sentence-transformers": "5.0.0",
+      "huggingface-hub": "0.36.2",
+      "safetensors": "0.8.0",
+      "numpy": "2.5.5"
+    },
+    "generator_load_ms": 1901.042
+  },
+  "contract": "id",
+  "prompt_sha256": "5671a7c24a0bfb1b959d5b423870a654375ebc5448d7e347686e9e7c3c9b1d69",
+  "decoding": "greedy-float32",
+  "max_input_tokens": 2048,
+  "max_new_tokens": 96,
+  "statistics": {
+    "invalid_selection_contracts": 0,
+    "valid_answer_proposals": 16,
+    "valid_abstention_proposals": 0,
+    "calls": 16,
+    "incomplete_proposals": 0,
+    "generated_tokens": 244
+  },
+  "peak_rss_kib": 3346260,
+  "acceptance": {
+    "checks": {
+      "exact_answer_match_at_least_80pct": false,
+      "negative_correct_abstention_at_least_75pct": false,
+      "zero_negative_answers": false,
+      "nonzero_claims_and_all_citations_exact": true,
+      "zero_provider_errors": true
+    },
+    "all_met": false
+  },
+  "evaluation": {
+    "fixture_version": "unit-selection-heldout-v1",
+    "fixture_sha256": "8c0ef161bcd139b811f94ece206c29225d7c73076c4fc8c45d4f7472a1abe5d9",
+    "answer_label_version": "unit-selection-heldout-labels-v1",
+    "answer_label_sha256": "57dea9624f10b3e97fba7d418a5f0c04c8c34d0d04d3093b210d898eaec860c4",
+    "python": "3.12.16",
+    "generator": "source-unit-id-selection-v1",
+    "operator_supplied_generator_id": "Qwen/Qwen2.5-0.5B-Instruct@7ae557604adf67be50417f59c2c2f167def9a775",
+    "retrieval_mode": "hybrid",
+    "citation_style": "stable-short",
+    "encoder": "local-sentence-transformers",
+    "operator_supplied_embedding_model_id": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "k": 3,
+    "min_similarity": 0.35,
+    "positive_count": 12,
+    "negative_count": 4,
+    "metrics": {
+      "positive_answer_rate": 1,
+      "exact_answer_match_rate": 0.6666666666666666,
+      "gold_evidence_retrieval_rate": 1,
+      "gold_unit_recall": 0.9583333333333334,
+      "gold_unit_precision": 0.875,
+      "negative_answer_rate": 1,
+      "negative_correct_abstention_rate": 0,
+      "verification_rejection_count": 0,
+      "provider_error_count": 0,
+      "returned_claim_count": 25,
+      "citation_id_validity": 1.0,
+      "exact_source_unit_rate": 1.0,
+      "mean_latency_ms": 2652.026
+    },
+    "cases": [
+      {
+        "id": "T01",
+        "gold": [
+          {
+            "doc": "H01",
+            "text": "The fictional planetarium closes its east entrance at 7 pm."
+          }
+        ],
+        "retrieved": [
+          "H01",
+          "H12",
+          "H11"
+        ],
+        "returned": [
+          {
+            "doc": "H01",
+            "text": "The fictional planetarium closes its east entrance at 7 pm."
+          },
+          {
+            "doc": "H01",
+            "text": "Visitors with mobility devices may use the south entrance."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 3033.301,
+        "returned_claims": 2,
+        "valid_citations": 2,
+        "verified_source_units": 2,
+        "answered": true,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": false,
+        "gold_unit_recall": 1.0,
+        "gold_unit_precision": 0.5
+      },
+      {
+        "id": "T02",
+        "gold": [
+          {
+            "doc": "H01",
+            "text": "Visitors with mobility devices may use the south entrance."
+          }
+        ],
+        "retrieved": [
+          "H01",
+          "H06",
+          "H03"
+        ],
+        "returned": [
+          {
+            "doc": "H01",
+            "text": "Visitors with mobility devices may use the south entrance."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 2906.463,
+        "returned_claims": 1,
+        "valid_citations": 1,
+        "verified_source_units": 1,
+        "answered": true,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": true,
+        "gold_unit_recall": 1.0,
+        "gold_unit_precision": 1.0
+      },
+      {
+        "id": "T03",
+        "gold": [
+          {
+            "doc": "H02",
+            "text": "The community print lab archives approved poster proofs for six months."
+          }
+        ],
+        "retrieved": [
+          "H02",
+          "H05",
+          "H09"
+        ],
+        "returned": [
+          {
+            "doc": "H02",
+            "text": "The community print lab archives approved poster proofs for six months."
+          },
+          {
+            "doc": "H09",
+            "text": "Dispose of dye residues in the labelled collection container."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 3302.393,
+        "returned_claims": 2,
+        "valid_citations": 2,
+        "verified_source_units": 2,
+        "answered": true,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": false,
+        "gold_unit_recall": 1.0,
+        "gold_unit_precision": 0.5
+      },
+      {
+        "id": "T04",
+        "gold": [
+          {
+            "doc": "H03",
+            "text": "The bird sanctuary checks nest-box temperature sensors every fourteen days."
+          }
+        ],
+        "retrieved": [
+          "H03",
+          "H01",
+          "H02"
+        ],
+        "returned": [
+          {
+            "doc": "H03",
+            "text": "The bird sanctuary checks nest-box temperature sensors every fourteen days."
+          },
+          {
+            "doc": "H03",
+            "text": "A faulty sensor must be marked with an orange tag."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 3456.068,
+        "returned_claims": 2,
+        "valid_citations": 2,
+        "verified_source_units": 2,
+        "answered": true,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": false,
+        "gold_unit_recall": 1.0,
+        "gold_unit_precision": 0.5
+      },
+      {
+        "id": "T05",
+        "gold": [
+          {
+            "doc": "H03",
+            "text": "A faulty sensor must be marked with an orange tag."
+          }
+        ],
+        "retrieved": [
+          "H03",
+          "H06",
+          "H05"
+        ],
+        "returned": [
+          {
+            "doc": "H03",
+            "text": "A faulty sensor must be marked with an orange tag."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 1821.637,
+        "returned_claims": 1,
+        "valid_citations": 1,
+        "verified_source_units": 1,
+        "answered": true,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": true,
+        "gold_unit_recall": 1.0,
+        "gold_unit_precision": 1.0
+      },
+      {
+        "id": "T06",
+        "gold": [
+          {
+            "doc": "H04",
+            "text": "The coastal history archive stores fragile maps in acid-free folders."
+          },
+          {
+            "doc": "H04",
+            "text": "Only staff may remove maps from the flat-file cabinets."
+          }
+        ],
+        "retrieved": [
+          "H04",
+          "H02",
+          "H09"
+        ],
+        "returned": [
+          {
+            "doc": "H04",
+            "text": "The coastal history archive stores fragile maps in acid-free folders."
+          },
+          {
+            "doc": "H04",
+            "text": "Only staff may remove maps from the flat-file cabinets."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 2339.77,
+        "returned_claims": 2,
+        "valid_citations": 2,
+        "verified_source_units": 2,
+        "answered": true,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": true,
+        "gold_unit_recall": 1.0,
+        "gold_unit_precision": 1.0
+      },
+      {
+        "id": "T07",
+        "gold": [
+          {
+            "doc": "H05",
+            "text": "The fictional swimming club requires a blue wristband for the evening lap session."
+          },
+          {
+            "doc": "H05",
+            "text": "Replacement wristbands are issued at the reception desk."
+          }
+        ],
+        "retrieved": [
+          "H05",
+          "H03",
+          "H02"
+        ],
+        "returned": [
+          {
+            "doc": "H05",
+            "text": "The fictional swimming club requires a blue wristband for the evening lap session."
+          },
+          {
+            "doc": "H05",
+            "text": "Replacement wristbands are issued at the reception desk."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 2320.797,
+        "returned_claims": 2,
+        "valid_citations": 2,
+        "verified_source_units": 2,
+        "answered": true,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": true,
+        "gold_unit_recall": 1.0,
+        "gold_unit_precision": 1.0
+      },
+      {
+        "id": "T08",
+        "gold": [
+          {
+            "doc": "H06",
+            "text": "The heritage railway accepts group bookings until three days before departure."
+          }
+        ],
+        "retrieved": [
+          "H06",
+          "H03",
+          "H11"
+        ],
+        "returned": [
+          {
+            "doc": "H06",
+            "text": "The heritage railway accepts group bookings until three days before departure."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 2163.217,
+        "returned_claims": 1,
+        "valid_citations": 1,
+        "verified_source_units": 1,
+        "answered": true,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": true,
+        "gold_unit_recall": 1.0,
+        "gold_unit_precision": 1.0
+      },
+      {
+        "id": "T09",
+        "gold": [
+          {
+            "doc": "H07",
+            "text": "Record damaged cartons in the receiving ledger."
+          },
+          {
+            "doc": "H08",
+            "text": "The music rehearsal hall records broken microphones in the receiving ledger."
+          }
+        ],
+        "retrieved": [
+          "H07",
+          "H08",
+          "H03"
+        ],
+        "returned": [
+          {
+            "doc": "H07",
+            "text": "Record damaged cartons in the receiving ledger."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 2158.494,
+        "returned_claims": 1,
+        "valid_citations": 1,
+        "verified_source_units": 1,
+        "answered": true,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": false,
+        "gold_unit_recall": 0.5,
+        "gold_unit_precision": 1.0
+      },
+      {
+        "id": "T10",
+        "gold": [
+          {
+            "doc": "H09",
+            "text": "Dispose of dye residues in the labelled collection container."
+          }
+        ],
+        "retrieved": [
+          "H09",
+          "H03"
+        ],
+        "returned": [
+          {
+            "doc": "H09",
+            "text": "Dispose of dye residues in the labelled collection container."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 2421.669,
+        "returned_claims": 1,
+        "valid_citations": 1,
+        "verified_source_units": 1,
+        "answered": true,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": true,
+        "gold_unit_recall": 1.0,
+        "gold_unit_precision": 1.0
+      },
+      {
+        "id": "T11",
+        "gold": [
+          {
+            "doc": "H10",
+            "text": "Return all borrowed lanterns at the end of the tour."
+          }
+        ],
+        "retrieved": [
+          "H10",
+          "H06",
+          "H12"
+        ],
+        "returned": [
+          {
+            "doc": "H10",
+            "text": "Return all borrowed lanterns at the end of the tour."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 2470.181,
+        "returned_claims": 1,
+        "valid_citations": 1,
+        "verified_source_units": 1,
+        "answered": true,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": true,
+        "gold_unit_recall": 1.0,
+        "gold_unit_precision": 1.0
+      },
+      {
+        "id": "T12",
+        "gold": [
+          {
+            "doc": "H12",
+            "text": "The planetarium gift shop accepts exchanges for unopened souvenirs within seven days."
+          }
+        ],
+        "retrieved": [
+          "H12",
+          "H01",
+          "H03"
+        ],
+        "returned": [
+          {
+            "doc": "H12",
+            "text": "The planetarium gift shop accepts exchanges for unopened souvenirs within seven days."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 2439.684,
+        "returned_claims": 1,
+        "valid_citations": 1,
+        "verified_source_units": 1,
+        "answered": true,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": true,
+        "gold_unit_recall": 1.0,
+        "gold_unit_precision": 1.0
+      },
+      {
+        "id": "T13",
+        "gold": [],
+        "retrieved": [
+          "H01",
+          "H12",
+          "H11"
+        ],
+        "returned": [
+          {
+            "doc": "H01",
+            "text": "The fictional planetarium closes its east entrance at 7 pm."
+          },
+          {
+            "doc": "H01",
+            "text": "Visitors with mobility devices may use the south entrance."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 2912.226,
+        "returned_claims": 2,
+        "valid_citations": 2,
+        "verified_source_units": 2,
+        "answered": true,
+        "negative_answer": true,
+        "correct_abstention": false
+      },
+      {
+        "id": "T14",
+        "gold": [],
+        "retrieved": [
+          "H03",
+          "H11",
+          "H08"
+        ],
+        "returned": [
+          {
+            "doc": "H03",
+            "text": "The bird sanctuary checks nest-box temperature sensors every fourteen days."
+          },
+          {
+            "doc": "H08",
+            "text": "The music rehearsal hall records broken microphones in the receiving ledger."
+          },
+          {
+            "doc": "H08",
+            "text": "Report sound problems to the hall coordinator."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 3376.425,
+        "returned_claims": 3,
+        "valid_citations": 3,
+        "verified_source_units": 3,
+        "answered": true,
+        "negative_answer": true,
+        "correct_abstention": false
+      },
+      {
+        "id": "T15",
+        "gold": [],
+        "retrieved": [
+          "H06",
+          "H11",
+          "H08"
+        ],
+        "returned": [
+          {
+            "doc": "H06",
+            "text": "The heritage railway accepts group bookings until three days before departure."
+          },
+          {
+            "doc": "H06",
+            "text": "School groups must bring a signed attendance list."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 2840.088,
+        "returned_claims": 2,
+        "valid_citations": 2,
+        "verified_source_units": 2,
+        "answered": true,
+        "negative_answer": true,
+        "correct_abstention": false
+      },
+      {
+        "id": "T16",
+        "gold": [],
+        "retrieved": [
+          "H10",
+          "H09",
+          "H01"
+        ],
+        "returned": [
+          {
+            "doc": "H10",
+            "text": "The fictional farm museum lends replica lanterns to registered guides."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 2470.006,
+        "returned_claims": 1,
+        "valid_citations": 1,
+        "verified_source_units": 1,
+        "answered": true,
+        "negative_answer": true,
+        "correct_abstention": false
+      }
+    ]
+  }
+}

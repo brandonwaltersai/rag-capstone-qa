@@ -83,3 +83,9 @@ done
 Only public model artifacts and fictional documents are used; no API keys or
 external inference. Offline settings are not an independently verified
 network sandbox. The experiment workflow uploads synthetic reports only.
+
+## Results
+
+See [measured experiment results](document-intelligence-unit-selection-results.md)
+for the completed evaluation and error analysis. No candidate met all
+preregistered criteria.
