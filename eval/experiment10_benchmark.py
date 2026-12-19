@@ -4,6 +4,7 @@ from eval.experiment08_scenarios import scenarios
 from eval.experiment09_pipeline import assess
 from eval.experiment09_provenance import verify
 from eval.experiment10_context import assess_context
+from eval.experiment10_discovery import discover
 
 HYPOTHESES={
 "cross":"The operations lead approves Orchid service.",
@@ -32,7 +33,8 @@ def benchmark(ranker,nli):
         if key=="ambiguous":
             context["scopes"]=["North gateway","South gateway"]
         contextual=assess_context(q["question"],HYPOTHESES[key],passages,ranker,nli,sources,relevance_min=.5,sufficiency_min=.8,contradiction_min=.5,rank_threshold=0,**context)
-        rows.append(dict(contextual_state=contextual["state"],diagnostics=diagnostics,category=q["category"],answerable=q["answerable"],expected=q["expected_response_state"],state=result["state"],latency_ms=(time.perf_counter()-start)*1000))
+        automatic=assess_context(q["question"],HYPOTHESES[key],passages,ranker,nli,sources,relevance_min=.5,sufficiency_min=.8,contradiction_min=.5,rank_threshold=0,**discover(q["question"],passages))
+        rows.append(dict(automatic_state=automatic["state"],contextual_state=contextual["state"],diagnostics=diagnostics,category=q["category"],answerable=q["answerable"],expected=q["expected_response_state"],state=result["state"],latency_ms=(time.perf_counter()-start)*1000))
     positives=[r for r in rows if r["answerable"]]
     negatives=[r for r in rows if not r["answerable"]]
     eligible=lambda r:r["state"]=="PROVENANCE_VERIFIED_CANDIDATES"
