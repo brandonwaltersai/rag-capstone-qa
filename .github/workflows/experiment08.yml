@@ -56,6 +56,12 @@ jobs:
           print(json.dumps(isolated))
           Path(os.environ["RUNNER_TEMP"],"v2-generalization-quarantine.json").write_text(json.dumps(isolated,indent=2))
           if isolated["metrics"]["system_error"]: raise SystemExit(1)
+          from eval.experiment12_interpret import propose as expanded
+          for label,corpus in [("original",generate()),("challenge",challenges())]:
+              result=run(data=corpus,top_k=10,proposer=expanded,conflict_classification=True,quarantine=True)
+              print(json.dumps(result))
+              Path(os.environ["RUNNER_TEMP"],f"v2-interpret-{label}.json").write_text(json.dumps(result,indent=2))
+              if result["metrics"]["system_error"]: raise SystemExit(1)
           PY
       - run: cat "${RUNNER_TEMP}/expanded-depth10.json"
       - run: cat "${RUNNER_TEMP}/lexical.json" "${RUNNER_TEMP}/hybrid.json" "${RUNNER_TEMP}/expanded-lexical.json" "${RUNNER_TEMP}/expanded-hybrid.json"
@@ -73,6 +79,8 @@ jobs:
             ${{ runner.temp }}/v2-deterministic-conflict.json
             ${{ runner.temp }}/v2-generalization.json
             ${{ runner.temp }}/v2-generalization-quarantine.json
+            ${{ runner.temp }}/v2-interpret-original.json
+            ${{ runner.temp }}/v2-interpret-challenge.json
 
   learned_model_smoke:
     runs-on: ubuntu-latest
