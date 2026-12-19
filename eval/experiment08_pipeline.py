@@ -17,3 +17,16 @@ def inspect_manifest(payload, *, full=False, threshold=0.8):
         "questions": audit(payload["questions"], id_key="question_id", text_key="question", threshold=threshold),
     }
     return dict(structural_valid=True, errors=[], lexical_findings=findings, benchmark_approved=False)
+
+def main():
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("manifest", type=Path)
+    parser.add_argument("--full", action="store_true")
+    args = parser.parse_args()
+    report = inspect_manifest(json.loads(args.manifest.read_text(encoding="utf-8")), full=args.full)
+    print(json.dumps(report, indent=2))
+    return 0 if report["structural_valid"] else 1
+
+if __name__ == "__main__":
+    raise SystemExit(main())
