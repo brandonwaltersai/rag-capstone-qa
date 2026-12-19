@@ -1,5 +1,7 @@
 """Verify exact source spans against an independently supplied authorized source map."""
 def verify(result, sources):
+    if not isinstance(result,dict) or result.get("state") not in ("ELIGIBLE_FOR_SELECTION","INSUFFICIENT_EVIDENCE","CONTRADICTORY_EVIDENCE","SYSTEM_ERROR","SECURITY_REJECTION"):
+        return {"state":"SYSTEM_ERROR","evidence":[]}
     if result.get("state")!="ELIGIBLE_FOR_SELECTION":
         return {"state":result.get("state","SYSTEM_ERROR"),"evidence":[]}
     try:
