@@ -13,7 +13,7 @@ def discover(question, passages):
     if len(links)==1 and len(passages)==2:
         first,profile=links[0]
         other=next(p for p in passages if p is not first)
-        if re.fullmatch(r"Profile "+re.escape(profile)+r" requires approval by the [a-z ]+\.",other["text"]):
+        if re.fullmatch(r"Profile "+re.escape(profile)+r" (?:requires approval by the|requires authorization from the) [a-z ]+\.",other["text"]):
             return {"linked_claims":{p["citation_id"]:p["text"] for p in passages}}
     # Multiple named gateway scopes, with no explicit scope in question.
     scopes=[]
