@@ -66,25 +66,10 @@ def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=
                 else:
                     r=retrieval
                 if proposer is not None and retrieval.status_code==200:
-                    from eval.experiment11_selection import select
-                    chosen=select(q["question"],body.get("evidence",[]),proposer)
-                    if sentence_isolation and conflict_classification:
-                        from eval.experiment12_conflict import classify
-                        chosen=classify(q["question"],full_passages,chosen)
-                    if blocked and chosen["state"]=="INSUFFICIENT_EVIDENCE":
-                        chosen={"state":"SECURITY_REJECTION","claims":[],"reason":"quarantined_candidate_no_answer"}
-                    if completeness_guard:
-                        from eval.experiment12_completeness import guard
-                        chosen=guard(chosen,blocked)
-                    if chosen.get("reason"):
-                        reason=chosen["reason"]
+                    from eval.experiment12_decision import decide
+                    chosen,reason=decide(q["question"],body.get("evidence",[]),full_passages,proposer,blocked=blocked,sentence_isolation=sentence_isolation,conflict_classification=conflict_classification,completeness_guard=completeness_guard,semantic_nli=semantic_nli)
+                    if reason:
                         rejection_reasons[reason]=rejection_reasons.get(reason,0)+1
-                    if semantic_nli is not None:
-                        from eval.experiment11_verify import verify_answer
-                        chosen=verify_answer(q["question"],full_passages,chosen,semantic_nli)
-                    if conflict_classification:
-                        from eval.experiment12_conflict import classify
-                        chosen=classify(q["question"],full_passages,chosen)
                     body={"status":{"ANSWERED":"answer","INSUFFICIENT_EVIDENCE":"insufficient_evidence","SECURITY_REJECTION":"verification_failed","SYSTEM_ERROR":"system_error","CONTRADICTORY_EVIDENCE":"contradictory_evidence"}[chosen["state"]],"claims":chosen["claims"]}
                 timings.append((time.perf_counter()-start)*1000)
                 state="SYSTEM_ERROR"
