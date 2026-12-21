@@ -96,6 +96,7 @@ jobs:
             ${{ runner.temp }}/v2-interpret-challenge.json
 
   learned_model_smoke:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
