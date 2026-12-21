@@ -13,3 +13,6 @@ class CompositionTests(unittest.TestCase):
         q="How often must the Orion archive be reviewed?"
         self.assertEqual(composition(q,p,p,NLI()),"ANSWERED")
         self.assertEqual(composition(q,p+[{"text":"The archive charter requires daily review."}],p,NLI()),"CONTRADICTORY_EVIDENCE")
+    def test_cross_requires_two_documents(self):
+        p=[{"text":"The Orion archive follows the archive charter.","doc_id":"a"},{"text":"The archive charter requires annual review.","doc_id":"a"}]
+        self.assertEqual(composition("How often must the Orion archive be reviewed?",p,p,NLI()),"INSUFFICIENT_EVIDENCE")

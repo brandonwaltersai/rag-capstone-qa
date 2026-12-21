@@ -14,6 +14,10 @@ from eval.experiment08_runner import evaluate
 def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=None, data=None, top_k=3, ranker=None, selection_k=3, proposer=None, adaptive_budget=False, semantic_nli=None, conflict_classification=False, quarantine=False, completeness_guard=False, sentence_isolation=False):
     if sentence_isolation and (not quarantine or proposer is None or answer): raise ValueError('Sentence isolation requires quarantine and selection')
     if completeness_guard and (not quarantine or proposer is None or answer): raise ValueError('Completeness guard requires quarantine and selection')
+    # Reject options that would be reported as active without taking effect.
+    if quarantine and answer: raise ValueError('Quarantine does not filter the answer endpoint')
+    if proposer is None and (conflict_classification or semantic_nli is not None): raise ValueError('Conflict classification and semantic veto require selection')
+    if adaptive_budget and ranker is None: raise ValueError('Adaptive budget requires a ranker')
     data=scenarios() if data is None else data
     responses, timings, retrieval_hits = {}, [], []
     category_hits={}
@@ -93,7 +97,7 @@ def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=
                 responses[q["question_id"]]=dict(state=state,evidence=spans)
                 timings.append((time.perf_counter()-start)*1000)
     report=evaluate(data,responses)
-    report.update(sentence_isolation=sentence_isolation,completeness_guard=completeness_guard,quarantine=quarantine,quarantined_passages=quarantined_passages,conflict_classification=conflict_classification,rejection_reasons=rejection_reasons,semantic_veto=semantic_nli is not None,adaptive_budget=adaptive_budget,negative_deliberate_nonanswers=sum(not q["answerable"] and responses[q["question_id"]]["state"] in ("INSUFFICIENT_EVIDENCE","CONTRADICTORY_EVIDENCE") for q in data["questions"]),evidence_id_selection=proposer is not None,category_recall={k:{"hits":sum(v),"total":len(v)} for k,v in category_hits.items()},reranked=ranker is not None,selection_k=selection_k if ranker is not None else None,top_k=top_k,mode=mode,answer_endpoint=answer,embedding_backend=backend,model=model,
+    report.update(sentence_isolation=sentence_isolation,completeness_guard=completeness_guard,quarantine=quarantine,quarantined_passages=quarantined_passages,conflict_classification=conflict_classification,rejection_reasons=rejection_reasons,semantic_veto=semantic_nli is not None,adaptive_budget=adaptive_budget,negative_deliberate_nonanswers=sum(not q["answerable"] and responses[q["question_id"]]["state"] in ("INSUFFICIENT_EVIDENCE","CONTRADICTORY_EVIDENCE") for q in data["questions"]),evidence_id_selection=proposer is not None,category_recall={k:{"hits":sum(v),"total":len(v)} for k,v in category_hits.items()},reranked=ranker is not None,selection_k=selection_k if ranker is not None and not adaptive_budget else None,top_k=top_k,mode=mode,answer_endpoint=answer,embedding_backend=backend,model=model,
                   mean_latency_ms=sum(timings)/len(timings),responses=responses,
                   gold_retrieval_hits=sum(retrieval_hits),gold_retrieval_total=len(retrieval_hits),
                   gold_retrieval_rate=sum(retrieval_hits)/len(retrieval_hits) if retrieval_hits else None)

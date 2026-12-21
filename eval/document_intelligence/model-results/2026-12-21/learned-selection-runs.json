@@ -1,0 +1,242 @@
+{
+  "status": "development_only_not_qualification",
+  "source": "Transcribed from GitHub Actions job logs; artifact archives were not downloaded.",
+  "manifest_sha256": "4278d61eea1bb8f3a8f5900645d33b9a2a5603a7a094231167efbe9e8d1eb8d2",
+  "model_repo": "Qwen/Qwen2.5-0.5B-Instruct",
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "reranker": "cross-encoder/ms-marco-MiniLM-L6-v2@233902d25c440f23af6f7d6e94d2946bac0bee0a",
+  "nli": "cross-encoder/nli-deberta-v3-small@fa2804872c3b4bd748f38c0185cc85775361e735",
+  "runs": [
+    {
+      "run_id": "50893134481",
+      "job_id": "157094231012",
+      "commit": "fdbb2bab70ad5d3303bb274f0ec5a06b63db20a9",
+      "artifact_id": "17478033130",
+      "artifact_sha256": "91ba128a9a8b6c4290224fa4c0a186c824b23bde88f7ae1f32b4d08c8438853f",
+      "artifact_expires": "2027-03-21T20:34:57Z"
+    },
+    {
+      "run_id": "50895924376",
+      "job_id": "157103782914",
+      "commit": "36117ab547543516245b57e4962664a8f7b16e00",
+      "artifact_id": "17480262889",
+      "artifact_sha256": "e58f6d49516562cea0a3079c898111654a443b64faf397c1cc772654a3b030af",
+      "artifact_expires": "2027-03-21T20:49:40Z"
+    }
+  ],
+  "mean_latency_ms_order": "same order as runs",
+  "notes": [
+    "Counts, rejection reasons and response digests are identical in both runs for every arm.",
+    "Latency comes from shared CI runners and is not a controlled measurement."
+  ],
+  "arms": [
+    {
+      "arm": "deterministic_semantic",
+      "counts": {
+        "total": 28,
+        "positive": 12,
+        "negative": 16,
+        "answered": 12,
+        "exact": 12,
+        "false_answer": 0,
+        "correct_abstention": 12,
+        "security_rejection": 0,
+        "system_error": 0,
+        "answered_inexact_on_answerable": 0,
+        "other_non_answer": 4
+      },
+      "rejection_reasons": {},
+      "responses_sha256": "2c73db58be5dcbe9ea233a78a6caea954e0e81325bdffc3d68e61dcd1472b4cc",
+      "mean_latency_ms": [
+        31.47,
+        43.32
+      ]
+    },
+    {
+      "arm": "qwen_full",
+      "counts": {
+        "total": 28,
+        "positive": 12,
+        "negative": 16,
+        "answered": 0,
+        "exact": 0,
+        "false_answer": 0,
+        "correct_abstention": 0,
+        "security_rejection": 28,
+        "system_error": 0,
+        "answered_inexact_on_answerable": 0,
+        "other_non_answer": 0
+      },
+      "rejection_reasons": {
+        "selection_count": 28
+      },
+      "responses_sha256": "edd09248cb9ea607190c5c32ff0fb25dd670e91f96571714b187d3ffe74883bc",
+      "mean_latency_ms": [
+        4672.1,
+        8108.27
+      ]
+    },
+    {
+      "arm": "qwen_fixed",
+      "counts": {
+        "total": 28,
+        "positive": 12,
+        "negative": 16,
+        "answered": 28,
+        "exact": 5,
+        "false_answer": 16,
+        "correct_abstention": 0,
+        "security_rejection": 0,
+        "system_error": 0,
+        "answered_inexact_on_answerable": 7,
+        "other_non_answer": 0
+      },
+      "rejection_reasons": {},
+      "responses_sha256": "6401d4457d0b319be53c42091ffdb5a7bbd186d0082f469569d3db06cbcb51fe",
+      "mean_latency_ms": [
+        1483.7,
+        2472.09
+      ]
+    },
+    {
+      "arm": "qwen_adaptive",
+      "counts": {
+        "total": 28,
+        "positive": 12,
+        "negative": 16,
+        "answered": 11,
+        "exact": 7,
+        "false_answer": 4,
+        "correct_abstention": 0,
+        "security_rejection": 17,
+        "system_error": 0,
+        "answered_inexact_on_answerable": 0,
+        "other_non_answer": 0
+      },
+      "rejection_reasons": {
+        "selection_count": 17
+      },
+      "responses_sha256": "6320bd7fa71d747e925c42fdc62d3cd68a64684edd7ddef1d91f530abb239e93",
+      "mean_latency_ms": [
+        3644.77,
+        6192.04
+      ]
+    },
+    {
+      "arm": "qwen_full_semantic",
+      "counts": {
+        "total": 28,
+        "positive": 12,
+        "negative": 16,
+        "answered": 0,
+        "exact": 0,
+        "false_answer": 0,
+        "correct_abstention": 0,
+        "security_rejection": 28,
+        "system_error": 0,
+        "answered_inexact_on_answerable": 0,
+        "other_non_answer": 0
+      },
+      "rejection_reasons": {
+        "selection_count": 28
+      },
+      "responses_sha256": "edd09248cb9ea607190c5c32ff0fb25dd670e91f96571714b187d3ffe74883bc",
+      "mean_latency_ms": [
+        4674.06,
+        7980.31
+      ]
+    },
+    {
+      "arm": "qwen_adaptive_semantic",
+      "counts": {
+        "total": 28,
+        "positive": 12,
+        "negative": 16,
+        "answered": 7,
+        "exact": 7,
+        "false_answer": 0,
+        "correct_abstention": 4,
+        "security_rejection": 17,
+        "system_error": 0,
+        "answered_inexact_on_answerable": 0,
+        "other_non_answer": 0
+      },
+      "rejection_reasons": {
+        "selection_count": 17
+      },
+      "responses_sha256": "ecdf5912b9f9fd158eb931b1044fecb59b7f0d9ccdcbc043fc1c679703917294",
+      "mean_latency_ms": [
+        3669.06,
+        6307.27
+      ]
+    },
+    {
+      "arm": "bounded_fixed",
+      "counts": {
+        "total": 28,
+        "positive": 12,
+        "negative": 16,
+        "answered": 14,
+        "exact": 0,
+        "false_answer": 9,
+        "correct_abstention": 0,
+        "security_rejection": 14,
+        "system_error": 0,
+        "answered_inexact_on_answerable": 5,
+        "other_non_answer": 0
+      },
+      "rejection_reasons": {
+        "status": 14
+      },
+      "responses_sha256": "47b2792cb5cb22b8428dca245773033056840f1dfee17ce81d301bf2b77b7108",
+      "mean_latency_ms": [
+        906.62,
+        1503.0
+      ]
+    },
+    {
+      "arm": "bounded_full",
+      "counts": {
+        "total": 28,
+        "positive": 12,
+        "negative": 16,
+        "answered": 28,
+        "exact": 0,
+        "false_answer": 16,
+        "correct_abstention": 0,
+        "security_rejection": 0,
+        "system_error": 0,
+        "answered_inexact_on_answerable": 12,
+        "other_non_answer": 0
+      },
+      "rejection_reasons": {},
+      "responses_sha256": "a8a86ef6f17384e9be847105df47826182cef7ec66dfb0b85b15b1c9dce7a767",
+      "mean_latency_ms": [
+        4123.49,
+        6579.62
+      ]
+    },
+    {
+      "arm": "bounded_full_semantic",
+      "counts": {
+        "total": 28,
+        "positive": 12,
+        "negative": 16,
+        "answered": 0,
+        "exact": 0,
+        "false_answer": 0,
+        "correct_abstention": 12,
+        "security_rejection": 0,
+        "system_error": 0,
+        "answered_inexact_on_answerable": 0,
+        "other_non_answer": 16
+      },
+      "rejection_reasons": {},
+      "responses_sha256": "b2cf70b95ea293dba4ea97e8741ad19f15574deb7f3873b7f16879ce008812bf",
+      "mean_latency_ms": [
+        4179.84,
+        6489.64
+      ]
+    }
+  ]
+}
