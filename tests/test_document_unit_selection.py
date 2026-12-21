@@ -98,6 +98,24 @@ class UnitSelectionTests(unittest.TestCase):
                    "citation_id_validity":None,"exact_source_unit_rate":None,"provider_error_count":0}
         self.assertFalse(acceptance(metrics)["all_met"])
 
+    def test_each_acceptance_gate_is_enforced_at_its_threshold(self):
+        passing = {"exact_answer_match_rate": .80, "negative_correct_abstention_rate": .75,
+                   "negative_answer_rate": 0, "returned_claim_count": 1,
+                   "citation_id_validity": 1, "exact_source_unit_rate": 1, "provider_error_count": 0}
+        self.assertTrue(acceptance(passing)["all_met"])
+        for metric, value in (("exact_answer_match_rate", .79), ("negative_correct_abstention_rate", .74),
+                              ("negative_answer_rate", .01), ("returned_claim_count", 0),
+                              ("citation_id_validity", .99), ("exact_source_unit_rate", .99),
+                              ("provider_error_count", 1)):
+            with self.subTest(metric=metric):
+                result = acceptance({**passing, metric: value})
+                self.assertFalse(result["all_met"])
+                self.assertEqual(list(result["checks"].values()).count(False), 1)
+
+    def test_repeated_sentence_in_one_passage_gets_one_id(self):
+        repeated = [dict(EVIDENCE[1], text="The library closes at five. The library closes at five.")]
+        self.assertEqual(list(enumerate_units(repeated)), ["U01"])
+
 
 if __name__ == "__main__":
     unittest.main()
