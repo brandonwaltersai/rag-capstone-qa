@@ -12,7 +12,7 @@ def isolate(passages):
         blocked+=1
         # Retain original citation metadata; only exact original units survive.
         # Multiple surviving units remain in one passage to preserve citation IDs.
-        units=[u for u in quote_units(p["text"]) if not suspicious(u)]
+        units=[u for u in quote_units(p["text"]) if u and p["text"].count(u)==1 and not suspicious(u)]
         if units:
             clean.append(dict(p,text="\n".join(units)))
     return clean,blocked
