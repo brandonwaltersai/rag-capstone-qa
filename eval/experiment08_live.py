@@ -71,7 +71,6 @@ def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=
                     if reason:
                         rejection_reasons[reason]=rejection_reasons.get(reason,0)+1
                     body={"status":{"ANSWERED":"answer","INSUFFICIENT_EVIDENCE":"insufficient_evidence","SECURITY_REJECTION":"verification_failed","SYSTEM_ERROR":"system_error","CONTRADICTORY_EVIDENCE":"contradictory_evidence"}[chosen["state"]],"claims":chosen["claims"]}
-                timings.append((time.perf_counter()-start)*1000)
                 state="SYSTEM_ERROR"
                 spans=[]
                 if r.status_code==200:
@@ -80,15 +79,8 @@ def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=
                     if status in ("answer","evidence_found"):
                         state="ANSWERED"
                         try:
-                            for item in body["claims" if answer or proposer is not None else "evidence"]:
-                                doc=lookup[item["doc_id"]]
-                                from eval.experiment08_manifest import digest
-                                if digest(doc["text"])!=doc["sha256"]: raise ValueError("source digest mismatch")
-                                text=item["text"]
-                                a=doc["text"].index(text)
-                                if not text or doc["text"].find(text,a+1)!=-1:
-                                    raise ValueError("ambiguous source span")
-                                spans.append(dict(document_id=doc["document_id"],start=a,end=a+len(text),text=text))
+                            from eval.source_assurance import resolve_spans
+                            spans=resolve_spans(body["claims" if answer or proposer is not None else "evidence"],lookup)
                         except (KeyError,ValueError,TypeError):
                             state,spans="SECURITY_REJECTION",[]
                     elif status=="insufficient_evidence":
@@ -98,11 +90,16 @@ def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=
                     elif status=="verification_failed":
                         state="SECURITY_REJECTION"
                 responses[q["question_id"]]=dict(state=state,evidence=spans)
+                timings.append((time.perf_counter()-start)*1000)
     report=evaluate(data,responses)
     report.update(sentence_isolation=sentence_isolation,completeness_guard=completeness_guard,quarantine=quarantine,quarantined_passages=quarantined_passages,conflict_classification=conflict_classification,rejection_reasons=rejection_reasons,semantic_veto=semantic_nli is not None,adaptive_budget=adaptive_budget,negative_deliberate_nonanswers=sum(not q["answerable"] and responses[q["question_id"]]["state"] in ("INSUFFICIENT_EVIDENCE","CONTRADICTORY_EVIDENCE") for q in data["questions"]),evidence_id_selection=proposer is not None,category_recall={k:{"hits":sum(v),"total":len(v)} for k,v in category_hits.items()},reranked=ranker is not None,selection_k=selection_k if ranker is not None else None,top_k=top_k,mode=mode,answer_endpoint=answer,embedding_backend=backend,model=model,
                   mean_latency_ms=sum(timings)/len(timings),responses=responses,
                   gold_retrieval_hits=sum(retrieval_hits),gold_retrieval_total=len(retrieval_hits),
                   gold_retrieval_rate=sum(retrieval_hits)/len(retrieval_hits) if retrieval_hits else None)
+    report["evaluation_kind"]="answer" if answer or proposer is not None else "retrieval_only"
+    if report["evaluation_kind"]=="retrieval_only":
+        report["legacy_candidate_metrics"]=report["metrics"]
+        report["metrics"]={"system_error":report["legacy_candidate_metrics"]["system_error"],"security_rejection":report["legacy_candidate_metrics"]["security_rejection"]}
     return report
 
 def main():
