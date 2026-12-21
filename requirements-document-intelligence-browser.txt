@@ -1,2 +1,0 @@
--r requirements-document-intelligence.txt
-playwright>=1.51,<2

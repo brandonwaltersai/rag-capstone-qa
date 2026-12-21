@@ -36,7 +36,7 @@ loopback only.
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements-document-intelligence.lock
+pip install -r requirements/app.txt
 export DOCINT_API_KEYS="$(python -c 'import json,secrets; print(json.dumps({"local-user": secrets.token_urlsafe(32)}))')"
 export DOCINT_DATA_DIR=.docint-data
 uvicorn document_intelligence.api:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log
@@ -66,16 +66,24 @@ curl -s -H "Authorization: Bearer $TOKEN" -F 'file=@synthetic-manual.txt' \
 
 ### Updating dependencies
 
-The two `.lock` files fix exact versions and SHA-256 hashes, and pip rejects any
-file that does not match. `requirements-document-intelligence.lock` is the
-application; `requirements-document-intelligence-dev.lock` adds the test and
-browser tools. After changing a requirements file, rerun the `uv` command at the
-top of both lock files. Add `--upgrade` to take newer versions.
+`requirements/*.in` list the supported version ranges. The matching `.txt` files
+fix exact versions and SHA-256 hashes, and pip rejects any file that does not
+match: `app.txt` is the application, and `dev.txt` adds the test and browser
+tools. After changing a `.in` file, run this inside `requirements/`, adding
+`--upgrade` to take newer versions:
+
+```bash
+for name in app dev; do
+  uv pip compile --python-version 3.12 --universal --generate-hashes --no-annotate $name.in -o $name.txt
+done
+```
 
 The container images are pinned by digest in `Dockerfile.document-intelligence`
-and `compose.document-intelligence.yml`. **Pinned versions do not receive
-security fixes until someone updates them**, so review them regularly. A hash
-shows that a file is unchanged, not that it is safe.
+and `compose.document-intelligence.yml`. Dependabot is configured to propose
+updates to these packages and images monthly; each needs review and passing tests.
+A hash shows that a file is unchanged, not that it is safe. The learned-model
+requirements are deliberately left out, to keep the
+[pilot configuration](qualification/pilot-configuration.md) fixed.
 
 ## Endpoints
 
