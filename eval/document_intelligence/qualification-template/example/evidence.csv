@@ -1,0 +1,6 @@
+question_id,set_number,document_id,sentence
+ex-direct,1,pool-hours,The community pool opens at 07:00 on weekdays.
+ex-multi,1,pool-staff,Two lifeguards must be on duty whenever the pool is open.
+ex-multi,1,pool-staff,Every lifeguard renews their certificate each spring.
+ex-cross,1,garden-tools,Late returns are handled under the shared equipment rules.
+ex-cross,1,equipment-rules,"Under the shared equipment rules, a late item costs two pounds a day."

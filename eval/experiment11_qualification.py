@@ -18,6 +18,6 @@ def preflight(payload):
     if any(d.get("reviewer_status")!="independently_reviewed" for d in docs):
         errors.append("independent document review missing")
     return dict(eligible_for_review=not errors,benchmark_approved=False,errors=errors,
-                manifest_sha256=digest(json.dumps(payload,sort_keys=True,ensure_ascii=False)),
+                manifest_sha256=digest(json.dumps(payload,sort_keys=True)),
                 counts=dict(Counter(q["split"] for q in questions)),lexical_findings=findings,
                 external_requirements=["verify reviewer identity and attestations","verify semantic leakage audit","verify independent test custody","freeze model and threshold revisions"])

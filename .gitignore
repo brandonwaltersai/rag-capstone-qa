@@ -31,3 +31,6 @@ browser-screenshots/
 
 # Local model-experiment outputs; only curated synthetic reports under eval/ are tracked.
 .docint-model-experiment/
+
+# Reviewer submissions and held-out test data must never be committed.
+qualification-data/

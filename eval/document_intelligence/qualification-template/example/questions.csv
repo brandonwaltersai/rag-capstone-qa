@@ -1,0 +1,8 @@
+question_id,split,category,template_family_id,question,rationale,reviewer_status
+ex-direct,development,direct,ex-direct,When can I first get into the pool on a Tuesday?,"Tuesday is a weekday, so the opening-time sentence answers it.",example_only
+ex-multi,development,multi_evidence,ex-multi,What do the pool rules require of lifeguards?,"Staffing level and yearly renewal are both required, so one sentence alone is incomplete.",example_only
+ex-cross,development,cross_document,ex-cross,What happens if I bring a borrowed rake back late?,"The tools document points to the rules document, which gives the charge.",example_only
+ex-missing,development,missing,ex-missing,How much does a swimming lesson cost?,"Lessons are mentioned, but no document gives a price.",example_only
+ex-misleading,development,misleading,ex-misleading,How long can members borrow a pool locker?,"One week applies to garden tools, not lockers.",example_only
+ex-contradiction,development,contradiction,ex-contradiction,What time does the visitor car park close?,Two documents give different times and neither says which is current.,example_only
+ex-ambiguity,development,ambiguity,ex-ambiguity,How many people does the hall seat?,There are two halls and the question does not say which.,example_only

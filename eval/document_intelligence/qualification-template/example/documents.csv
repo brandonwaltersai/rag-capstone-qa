@@ -1,0 +1,8 @@
+document_id,family_id,split,text,reviewer_status
+pool-hours,pool,development,The community pool opens at 07:00 on weekdays. Lane swimming ends at 09:00 so that lessons can begin. Lockers need a one-pound coin.,example_only
+pool-staff,pool,development,Two lifeguards must be on duty whenever the pool is open. The duty manager keeps the first-aid log. Every lifeguard renews their certificate each spring.,example_only
+garden-tools,garden,development,Members may borrow garden tools for one week. Late returns are handled under the shared equipment rules.,example_only
+equipment-rules,garden,development,"Under the shared equipment rules, a late item costs two pounds a day. Damaged items are reviewed by the committee.",example_only
+parking-2024,parking,development,The visitor car park closes at 20:00 every day.,example_only
+parking-notice,parking,development,The visitor car park closes at 22:00 every day.,example_only
+halls,halls,development,The north hall seats 80 people. The south hall seats 120 people.,example_only
