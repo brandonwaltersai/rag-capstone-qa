@@ -9,6 +9,10 @@ configuration on Linux x86_64, Python 3.12.16, CPU PyTorch 2.6.0, Transformers
 adjustments or tuning were made using either split. The recorded timing is
 single-run mean query latency, not a throughput benchmark.
 
+[CI run 50427909061](https://github.com/brandonwaltersai/rag-capstone-qa/actions/runs/50427909061)
+repeated all seven reports with two threads. Every metric and selection count
+matched except latency.
+
 ## Development (6 positive, 2 negative)
 
 | Selection | Exact positive | Gold-unit recall | Correct negative abstention | Negative answers | Rejected | Provider errors |

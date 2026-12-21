@@ -106,29 +106,37 @@ optional local Ollama adapter proposes exact source units, which a deterministic
 gate verifies before returning a model-assisted extractive answer. No
 abstractive answer accuracy or production security is claimed.
 
-See [the local MVP guide](docs/document-intelligence.md) for setup, supported
-formats, API examples, isolation boundaries, tests, and the next engineering
-milestone.
-See [the retrieval benchmark](docs/document-intelligence-retrieval.md) for measured
-synthetic results, a reproducible evaluator, and optional model setup.
+### Status
 
-See [the model-assisted answering guide](docs/document-intelligence-generation.md)
-for the citation/quote gate, local provider configuration, and labeled answer
-benchmark.
+| Part | Status |
+|---|---|
+| `document_intelligence/` | Supported local reference application; not qualified for production |
+| `eval/experiment*`, `eval/source_assurance.py` | Frozen research (Experiments 08–13) on synthetic development data; not used by the application |
+| `src/` | Original capstone |
 
-See [the local web workspace guide](docs/document-intelligence-workspace.md)
-for the browser interface, API token connection, document management,
-source inspection, evaluation dashboard, and end-to-end test instructions.
+Production decision: **NO-GO**. Independent evaluation data, independent
+security review and representative workload tests do not exist yet. See the
+[closure record and technical debt register](docs/engineering-consolidation-closure.md).
 
-See [the local operations and recovery guide](docs/document-intelligence-operations.md)
-for bounded request handling, telemetry, container configuration, credential
-files, consistent backup and isolated recovery validation.
+### Documentation
 
-See [the pinned CPU model experiment](docs/document-intelligence-model-experiment.md)
-for real MiniLM retrieval results, immutable public model provenance and the
-measured synthetic SmolLM2 source-selection results (including rejection failures).
+| Topic | Document |
+|---|---|
+| Setup, API, isolation boundaries, limitations | [Local MVP guide](docs/document-intelligence.md) |
+| Architecture decision and component ownership | [Consolidation architecture](docs/engineering-consolidation-architecture.md) |
+| Retrieval modes and synthetic benchmark | [Retrieval](docs/document-intelligence-retrieval.md) |
+| Quote verification and local model configuration | [Model-assisted answering](docs/document-intelligence-generation.md) |
+| Browser interface | [Web workspace](docs/document-intelligence-workspace.md) |
+| Request limits, telemetry, container, backup and recovery | [Operations and recovery](docs/document-intelligence-operations.md) |
+| MiniLM and SmolLM2 results, including failures | [Pinned model experiment](docs/document-intelligence-model-experiment.md) |
+| Evidence-unit selection study: lexical, SmolLM2 and Qwen; no arm met its criteria | [Results](docs/document-intelligence-unit-selection-results.md), [preregistered method](docs/document-intelligence-unit-selection.md) |
+| Evaluation acceptance contract | [Experiment 08 contract](docs/document-intelligence-experiment-08-contract.md) |
+| Research results and limitations | [Experiment 12 closure](docs/document-intelligence-experiment-12-closure.md) |
+| Research file inventory | [Consolidation inventory](docs/engineering-consolidation-inventory.md) |
 
-See [evidence-unit selection results](docs/document-intelligence-unit-selection-results.md)
-for the preregistered distinct-corpus comparison of a lexical control,
-SmolLM2 quote and ID contracts, and Qwen ID selection, including verified
-provenance, semantic relevance and abstention failure analysis.
+### Tests
+
+```bash
+pip install -c constraints-document-intelligence.txt -r requirements-document-intelligence-test.txt
+python -m unittest discover -s tests -p 'test_*.py'
+```

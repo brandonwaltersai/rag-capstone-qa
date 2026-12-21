@@ -36,7 +36,7 @@ loopback only.
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements-document-intelligence.txt
+pip install -c constraints-document-intelligence.txt -r requirements-document-intelligence.txt
 export DOCINT_API_KEYS="$(python -c 'import json,secrets; print(json.dumps({"local-user": secrets.token_urlsafe(32)}))')"
 export DOCINT_DATA_DIR=.docint-data
 uvicorn document_intelligence.api:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log
@@ -118,8 +118,9 @@ Container execution requires Docker and is not implied by passing API tests.
   ASGI body size/deadline before parsing, but do not replace proxy limits.
 - No rate limiting, TLS, external identity provider, encrypted database,
   audit trail or retention policy in this milestone. Learned embeddings and
-  model-assisted answering are optional and not validated with real models
-  in this environment. Do not expose the service publicly or process sensitive data.
+  model-assisted answering are optional. Real models have only been
+  [run on small synthetic fixtures](document-intelligence-model-experiment.md),
+  and no answer model met the contract. Do not expose the service publicly or process sensitive data.
 - The default endpoint does not call an LLM. The optional answer endpoint
   passes same-principal evidence to the configured loopback inference service;
   the operator must ensure that service is trusted and offline. Source text
@@ -143,11 +144,11 @@ Optional vector/hybrid retrieval and a synthetic relevance benchmark are
 described in [the retrieval guide](document-intelligence-retrieval.md).
 The remaining milestones are:
 
-1. Run learned embeddings against the benchmark and an independently reviewed
-   held-out corpus; calibrate evidence thresholds without using the test set.
-2. Validate the [local model-assisted answer endpoint](document-intelligence-generation.md)
-   and its labeled benchmark with real model weights; add a calibrated
-   semantic relevance/entailment gate.
+1. Evaluate retrieval on an independently reviewed held-out corpus; calibrate
+   evidence thresholds without using the test set. MiniLM has only been
+   [measured on the synthetic benchmark](document-intelligence-model-experiment.md).
+2. Qualify an answer selector for the [answer endpoint](document-intelligence-generation.md)
+   on independent data, with a calibrated semantic relevance/entailment gate.
 3. Use the [local operations profile](document-intelligence-operations.md) for
    bounded requests, telemetry, container checks and backups. Production identity,
    resource-isolated parsing, deployment controls and independent review remain.

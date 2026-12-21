@@ -1,0 +1,214 @@
+name: Experiment 08 offline validation
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+    paths:
+      - 'eval/experiment08_*.py'
+      - 'eval/experiment09_*.py'
+      - 'eval/experiment10_*.py'
+      - 'eval/experiment11_*.py'
+      - 'eval/experiment12_*.py'
+      - 'eval/experiment08_manifest.schema.json'
+      - 'eval/source_assurance.py'
+      - 'document_intelligence/**'
+      - 'requirements-document-intelligence.txt'
+      - 'requirements-document-intelligence-test.txt'
+      - 'constraints-document-intelligence.txt'
+      - 'tests/test_experiment08_*.py'
+      - 'tests/test_experiment09_*.py'
+      - '.github/workflows/experiment08.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -c constraints-document-intelligence.txt -r requirements-document-intelligence-test.txt
+      - run: python -m unittest discover -s tests -p 'test_experiment08_*.py' -v
+      - run: python -m unittest discover -s tests -p 'test_experiment09_*.py' -v
+      - run: python -m eval.experiment08_generate --output "${RUNNER_TEMP}/experiment08.json"
+      - run: python -m eval.experiment08_pipeline "${RUNNER_TEMP}/experiment08.json" > "${RUNNER_TEMP}/experiment08-audit.json"
+      - run: python -m eval.experiment08_live --mode lexical > "${RUNNER_TEMP}/lexical.json"
+      - run: python -m eval.experiment08_live --mode hybrid --backend hashing > "${RUNNER_TEMP}/hybrid.json"
+      - run: python -m eval.experiment08_live --expanded --mode lexical > "${RUNNER_TEMP}/expanded-lexical.json"
+      - run: python -m eval.experiment08_live --expanded --mode hybrid --backend hashing > "${RUNNER_TEMP}/expanded-hybrid.json"
+      - run: python -m eval.experiment08_live --expanded --mode lexical --top-k 10 > "${RUNNER_TEMP}/expanded-depth10.json"
+      - run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          from eval.experiment08_live import run
+          from eval.experiment12_corpus import generate
+          from eval.experiment12_deterministic import propose
+          report=run(data=generate(),top_k=10,proposer=propose)
+          print(json.dumps({k:v for k,v in report.items() if k!="responses"}))
+          Path(os.environ["RUNNER_TEMP"],"v2-deterministic.json").write_text(json.dumps(report,indent=2))
+          if report["metrics"]["system_error"]: raise SystemExit(1)
+          corrected=run(data=generate(),top_k=10,proposer=propose,conflict_classification=True)
+          print(json.dumps({k:v for k,v in corrected.items() if k!="responses"}))
+          Path(os.environ["RUNNER_TEMP"],"v2-deterministic-conflict.json").write_text(json.dumps(corrected,indent=2))
+          if corrected["metrics"]["system_error"]: raise SystemExit(1)
+          from eval.experiment12_generalization import generate as challenges
+          challenge=run(data=challenges(),top_k=10,proposer=propose,conflict_classification=True)
+          print(json.dumps(challenge))
+          Path(os.environ["RUNNER_TEMP"],"v2-generalization.json").write_text(json.dumps(challenge,indent=2))
+          if challenge["metrics"]["system_error"]: raise SystemExit(1)
+          isolated=run(data=challenges(),top_k=10,proposer=propose,conflict_classification=True,quarantine=True)
+          print(json.dumps(isolated))
+          Path(os.environ["RUNNER_TEMP"],"v2-generalization-quarantine.json").write_text(json.dumps(isolated,indent=2))
+          if isolated["metrics"]["system_error"]: raise SystemExit(1)
+          from eval.experiment12_e2e import evaluate as e2e
+          e2e_rows=e2e()
+          isolation_rows=e2e(sentence_isolation=True)
+          print("SENTENCE_ISOLATION",json.dumps(isolation_rows))
+          Path(os.environ["RUNNER_TEMP"],"v2-sentence-isolation.json").write_text(json.dumps(isolation_rows,indent=2))
+          print("E2E_SECURITY",json.dumps(e2e_rows))
+          Path(os.environ["RUNNER_TEMP"],"v2-e2e-security.json").write_text(json.dumps(e2e_rows,indent=2))
+          from eval.experiment12_completeness import run as completeness
+          print("COMPLETENESS_DIAGNOSTIC",json.dumps(completeness()))
+          Path(os.environ["RUNNER_TEMP"],"v2-completeness.json").write_text(json.dumps(completeness(),indent=2))
+          from eval.experiment12_interpret import propose as expanded
+          for label,corpus in [("original",generate()),("challenge",challenges())]:
+              result=run(data=corpus,top_k=10,proposer=expanded,conflict_classification=True,quarantine=True)
+              print(json.dumps(result))
+              Path(os.environ["RUNNER_TEMP"],f"v2-interpret-{label}.json").write_text(json.dumps(result,indent=2))
+              if result["metrics"]["system_error"]: raise SystemExit(1)
+          PY
+      - run: cat "${RUNNER_TEMP}/expanded-depth10.json"
+      - run: cat "${RUNNER_TEMP}/lexical.json" "${RUNNER_TEMP}/hybrid.json" "${RUNNER_TEMP}/expanded-lexical.json" "${RUNNER_TEMP}/expanded-hybrid.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: experiment08-baselines
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/lexical.json
+            ${{ runner.temp }}/hybrid.json
+            ${{ runner.temp }}/expanded-lexical.json
+            ${{ runner.temp }}/expanded-hybrid.json
+            ${{ runner.temp }}/expanded-depth10.json
+            ${{ runner.temp }}/v2-deterministic.json
+            ${{ runner.temp }}/v2-deterministic-conflict.json
+            ${{ runner.temp }}/v2-generalization.json
+            ${{ runner.temp }}/v2-generalization-quarantine.json
+            ${{ runner.temp }}/v2-completeness.json
+            ${{ runner.temp }}/v2-e2e-security.json
+            ${{ runner.temp }}/v2-sentence-isolation.json
+            ${{ runner.temp }}/v2-interpret-original.json
+            ${{ runner.temp }}/v2-interpret-challenge.json
+
+  learned_model_smoke:
+    # workflow_dispatch needs this file on the default branch; until then, opt in with the PR label.
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'run-learned-models')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -c constraints-document-intelligence.txt -r requirements-document-intelligence-test.txt
+      - run: pip install sentence-transformers==4.1.0 transformers==4.51.3 huggingface-hub==0.30.2 sentencepiece==0.2.0
+      - run: |
+          python - <<'PY'
+          import os,re,json,time
+          from huggingface_hub import snapshot_download, HfApi
+          from eval.experiment09_rerank import LocalCrossEncoder
+          from eval.experiment09_semantic import LocalNLI
+          from eval.experiment09_pipeline import assess
+          paths=[]
+          for repo,key in [('cross-encoder/ms-marco-MiniLM-L6-v2','RERANKER_REVISION'),('cross-encoder/nli-deberta-v3-small','NLI_REVISION')]:
+              revision={'RERANKER_REVISION':'233902d25c440f23af6f7d6e94d2946bac0bee0a','NLI_REVISION':'fa2804872c3b4bd748f38c0185cc85775361e735'}[key]
+              print(json.dumps({'repo':repo,'revision':revision}))
+              if not re.fullmatch('[0-9a-f]{40}',revision):
+                  raise ValueError('Full revision SHA required')
+              paths.append(snapshot_download(repo,revision=revision,allow_patterns=['*.json','*.safetensors','*.txt','*.model']))
+          ranker,nli=LocalCrossEncoder(paths[0]),LocalNLI(paths[1])
+          start=time.perf_counter()
+          result=assess('How long are logs retained?','Logs are retained for 30 days.',[{'citation_id':'synthetic-1','text':'Logs are retained for 30 days.'}],ranker,nli,relevance_min=.5,sufficiency_min=.8,contradiction_min=.5,rank_threshold=0)
+          print(json.dumps({'status':'synthetic_smoke_only','result':result,'latency_ms':(time.perf_counter()-start)*1000}))
+          if result['state']=='SYSTEM_ERROR':
+              raise SystemExit(1)
+          from eval.experiment10_benchmark import benchmark
+          report=benchmark(ranker,nli)
+          print(json.dumps(report))
+          if report['errors']:
+              raise SystemExit(1)
+          from eval.experiment10_calibration_run import run
+          calibration=run(nli)
+          print(json.dumps(calibration))
+          from pathlib import Path
+          Path(os.environ["RUNNER_TEMP"],"semantic-benchmark.json").write_text(json.dumps(report,indent=2))
+          Path(os.environ["RUNNER_TEMP"],"semantic-calibration.json").write_text(json.dumps(calibration,indent=2))
+          from eval.experiment10_security import security_benchmark
+          security=security_benchmark(ranker,nli)
+          print(json.dumps(security))
+          Path(os.environ["RUNNER_TEMP"],"semantic-security.json").write_text(json.dumps(security,indent=2))
+          from eval.experiment08_live import run as live_run
+          from eval.experiment11_corpus import generate
+          embedding=snapshot_download("sentence-transformers/all-MiniLM-L6-v2",revision="1110a243fdf4706b3f48f1d95db1a4f5529b4d41",allow_patterns=["*.json","*.safetensors","*.txt"])
+          for depth in (3,10):
+              learned=live_run(mode="hybrid",backend="sentence-transformers",model_path=Path(embedding),data=generate(),top_k=depth)
+              print(json.dumps({k:v for k,v in learned.items() if k!="responses"}))
+              Path(os.environ["RUNNER_TEMP"],f"expanded-minilm-{depth}.json").write_text(json.dumps(learned,indent=2))
+          ranked=live_run(mode="lexical",data=generate(),top_k=10,ranker=ranker,selection_k=3)
+          print(json.dumps({k:v for k,v in ranked.items() if k!="responses"}))
+          Path(os.environ["RUNNER_TEMP"],"expanded-reranked.json").write_text(json.dumps(ranked,indent=2))
+          if ranked["metrics"]["system_error"]: raise SystemExit(1)
+          from eval.experiment11_qwen import LocalQwen
+          import torch
+          torch.set_num_threads(4)
+          qwen_repo="Qwen/Qwen2.5-0.5B-Instruct"
+          qwen_revision="7ae557604adf67be50417f59c2c2f167def9a775"
+          qwen_path=snapshot_download(qwen_repo,revision=qwen_revision,allow_patterns=["*.json","*.safetensors","*.txt","*.jinja"])
+          from eval.experiment12_composition_benchmark import run as composition_run
+          composed=composition_run(nli)
+          print(json.dumps(composed))
+          Path(os.environ["RUNNER_TEMP"],"v2-composition.json").write_text(json.dumps(composed,indent=2))
+          from eval.experiment12_corpus import generate as generate_v2
+          from eval.experiment12_deterministic import propose as deterministic
+          control=live_run(data=generate_v2(),top_k=10,proposer=deterministic,semantic_nli=nli)
+          print(json.dumps({k:v for k,v in control.items() if k!="responses"}))
+          Path(os.environ["RUNNER_TEMP"],"v2-deterministic-semantic.json").write_text(json.dumps(control,indent=2))
+          proposer=LocalQwen(qwen_path)
+          for label,kwargs in [("full",{}),("reranked",{"ranker":ranker,"selection_k":3}),("adaptive",{"ranker":ranker,"adaptive_budget":True}),("semantic",{"semantic_nli":nli}),("adaptive-semantic",{"ranker":ranker,"adaptive_budget":True,"semantic_nli":nli})]:
+              selected=live_run(mode="lexical",data=generate_v2(),top_k=10,proposer=proposer,**kwargs)
+              selected.update(model_repo=qwen_repo,model_revision=qwen_revision)
+              print(json.dumps({k:v for k,v in selected.items() if k!="responses"}))
+              Path(os.environ["RUNNER_TEMP"],f"v2-qwen-{label}.json").write_text(json.dumps(selected,indent=2))
+              if selected["metrics"]["system_error"]: raise SystemExit(1)
+          from eval.experiment12_choice import SetChoice
+          for label,kwargs in [("fixed",{"ranker":ranker,"selection_k":3}),("full",{}),("full-semantic",{"semantic_nli":nli})]:
+              selected=live_run(mode="lexical",data=generate_v2(),top_k=10,proposer=SetChoice(proposer.choose_set),**kwargs)
+              selected.update(model_repo=qwen_repo,model_revision=qwen_revision,selection_interface="bounded_set_choice",arm=label)
+              print(json.dumps({k:v for k,v in selected.items() if k!="responses"}))
+              Path(os.environ["RUNNER_TEMP"],f"v2-choice-{label}.json").write_text(json.dumps(selected,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: experiment10-semantic-reports
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/semantic-benchmark.json
+            ${{ runner.temp }}/semantic-calibration.json
+            ${{ runner.temp }}/semantic-security.json
+            ${{ runner.temp }}/expanded-minilm-3.json
+            ${{ runner.temp }}/expanded-minilm-10.json
+            ${{ runner.temp }}/expanded-reranked.json
+            ${{ runner.temp }}/v2-composition.json
+            ${{ runner.temp }}/v2-deterministic-semantic.json
+            ${{ runner.temp }}/v2-qwen-full.json
+            ${{ runner.temp }}/v2-qwen-reranked.json
+            ${{ runner.temp }}/v2-qwen-adaptive.json
+            ${{ runner.temp }}/v2-qwen-semantic.json
+            ${{ runner.temp }}/v2-qwen-adaptive-semantic.json
+            ${{ runner.temp }}/v2-choice-fixed.json
+            ${{ runner.temp }}/v2-choice-full.json
+            ${{ runner.temp }}/v2-choice-full-semantic.json
