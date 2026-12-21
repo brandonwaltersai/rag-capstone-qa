@@ -1,10 +1,118 @@
-# Retrieval-Grounded Service Center Chatbot
+# Document Intelligence Platform
+
+Ask questions about your own documents and get back exact quotes with their
+source, or "insufficient evidence" when nothing relevant is found. It runs
+locally, keeps each user's documents separate, and never returns text a model
+wrote itself.
+
+**Status:** local reference application. Not approved for production: it has
+not been independently tested. [What is still missing](#status)
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Authenticated request] --> B[Request limits]
+  B --> C[User's own document store]
+  C --> D[Lexical, vector or hybrid search]
+  D --> E[Exact passages with citations]
+  D -.optional.-> F[Local model proposes sentences]
+  F --> G{Exact match<br/>in the source?}
+  G -->|yes| H[Quoted answer]
+  G -->|no| I[Rejected]
+```
+
+- **The model can only point, not write.** An optional local model proposes
+  sentences. Code checks that each one is a complete, exact sentence from the
+  retrieved passages before anything is returned.
+- **Users are isolated.** Each has a separate SQLite database and search index.
+- **Load is bounded.** Upload sizes, request times, and concurrent requests per
+  user and overall are limited.
+- **It is one FastAPI service**, with no external model API or extra
+  infrastructure required.
+
+An exact quote proves where text came from. It does not prove that the text
+answers the question, which is what most of the evaluation work is about.
+
+## What the evaluation found
+
+All results below use small synthetic test sets written within this project.
+They guide development and do not show how the system performs on real questions.
+
+| Question | Result |
+|---|---|
+| Does learned retrieval help? | Yes, on 14 answerable questions: MiniLM hybrid search raised recall from 78.57% to 92.86% over lexical search ([details](docs/document-intelligence-model-experiment.md)) |
+| Can a small local model choose the evidence? | Not reliably. Qwen2.5-0.5B matched 8 of 12 answers exactly, but also answered all 4 questions it should have declined ([details](docs/document-intelligence-unit-selection-results.md)) |
+| Do simple rules do better? | Only on the wording they were built for: 12 of 12 exact, with no false answers ([details](docs/engineering-consolidation-closure.md)). They declined all 3 answerable questions in seven differently worded examples ([test run](https://github.com/brandonwaltersai/rag-capstone-qa/actions/runs/50913236683)) |
+
+No tested model met the acceptance criteria, and the rules have not been tested
+on independent questions. Model-assisted answering is therefore off by default,
+and the rules are not part of the application. The next step is a
+[50-question pilot written by independent reviewers](docs/qualification/pilot-configuration.md),
+with its settings fixed before any questions exist.
+
+## Run it locally
+
+Requires Python 3.12 and SQLite with FTS5.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -c constraints-document-intelligence.txt -r requirements-document-intelligence.txt
+export DOCINT_API_KEYS="$(python -c 'import json,secrets; print(json.dumps({"local-user": secrets.token_urlsafe(32)}))')"
+export DOCINT_DATA_DIR=.docint-data
+echo "$DOCINT_API_KEYS"   # copy the token for local-user
+uvicorn document_intelligence.api:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+Open `http://127.0.0.1:8000/` and connect with the token. See the
+[setup guide](docs/document-intelligence.md) for the API and known limitations.
+
+To run the tests:
+
+```bash
+pip install -c constraints-document-intelligence.txt -r requirements-document-intelligence-test.txt
+python -m unittest discover -s tests -p 'test_*.py'
+```
+
+## Status
+
+| Part | Status |
+|---|---|
+| `document_intelligence/` | Supported local reference application; not qualified for production |
+| `eval/experiment*`, `eval/source_assurance.py` | Frozen research (Experiments 08–13) on synthetic development data; not used by the application |
+| `src/` | Original capstone |
+
+Production decision: **NO-GO**. Independent evaluation data, independent
+security review and representative workload tests do not exist yet. See the
+[closure record and technical debt register](docs/engineering-consolidation-closure.md).
+
+## Documentation
+
+| Topic | Document |
+|---|---|
+| Setup, API, isolation boundaries, limitations | [Local MVP guide](docs/document-intelligence.md) |
+| Architecture decision and component ownership | [Consolidation architecture](docs/engineering-consolidation-architecture.md) |
+| Retrieval modes and synthetic benchmark | [Retrieval](docs/document-intelligence-retrieval.md) |
+| Quote verification and local model configuration | [Model-assisted answering](docs/document-intelligence-generation.md) |
+| Browser interface | [Web workspace](docs/document-intelligence-workspace.md) |
+| Request limits, telemetry, container, backup and recovery | [Operations and recovery](docs/document-intelligence-operations.md) |
+| MiniLM and SmolLM2 results, including failures | [Pinned model experiment](docs/document-intelligence-model-experiment.md) |
+| Evidence-unit selection study: lexical, SmolLM2 and Qwen; no arm met its criteria | [Results](docs/document-intelligence-unit-selection-results.md), [preregistered method](docs/document-intelligence-unit-selection.md) |
+| Evaluation acceptance contract | [Experiment 08 contract](docs/document-intelligence-experiment-08-contract.md) |
+| Independent qualification: materials only, no data collected | [Reviewer guide](docs/qualification/reviewer-guide.md), [pilot configuration](docs/qualification/pilot-configuration.md), [custody checklist](docs/qualification/custody-checklist.md), [reviewer request](docs/qualification/reviewer-brief.md) |
+| Research results and limitations | [Experiment 12 closure](docs/document-intelligence-experiment-12-closure.md) |
+| Research file inventory | [Consolidation inventory](docs/engineering-consolidation-inventory.md) |
+
+## Original capstone: Retrieval-Grounded Service Center Chatbot
+
+The project began as this capstone. Its code is in `src/`, and its historical results are unchanged.
 
 A RAG assistant for customer support that is designed to answer using an approved
 knowledge base, requires valid citation IDs, and escalates when configured
 safety or evidence checks fail. It does not independently verify every claim.
 
-## The problem
+### The problem
 
 Service centers spread knowledge across FAQs, policy docs, SOPs, and
 troubleshooting notes. That fragmentation drives inconsistent answers, longer
@@ -13,7 +121,7 @@ before it makes it better, because an unconstrained LLM will answer
 confidently from *outside* approved policy just as readily as from inside it.
 That's an operational, legal, and reputational risk, not just a quality one.
 
-## The approach
+### The approach
 
 Rather than trusting the model to "know when it doesn't know," the system
 makes ungrounded answers structurally difficult to return:
@@ -32,7 +140,7 @@ makes ungrounded answers structurally difficult to return:
 Every escalation produces a structured handoff ticket with the reason,
 supporting evidence, and clarifying questions rather than a dead end.
 
-## Historical capstone evaluation (legacy scoring)
+### Historical capstone evaluation (legacy scoring)
 
 The final evaluation run used **120 prompts** across the supported lanes.
 
@@ -51,13 +159,13 @@ Escalation reasons in the final run were: 6 missing/invalid-citation cases,
 
 These are historical reported results, not a new run of the amended evaluator. Citation validity does not measure claim support; retrieval presence does not measure relevance. The amended evaluator reserves negative cases and does not supply gold lane labels to the router. See the run history and definitions in [`docs/results.md`](docs/results.md).
 
-## What this demonstrates
+### What this demonstrates
 
 This project reflects the intersection of AI engineering, governance, and
 operational deployment — building systems that can state what they know,
 show where it came from, expose uncertainty, and stop when the evidence runs out.
 
-## Project structure
+### Project structure
 
 ```
 src/
@@ -75,7 +183,7 @@ data/
   README.md       dataset sources and attribution
 ```
 
-## Running it
+### Running it
 
 ```bash
 pip install -r requirements.txt
@@ -86,58 +194,10 @@ python -m pytest eval/regression_tests.py -v  # live provider integration
 python -m eval.run_eval
 ```
 
-## Stack
+### Stack
 
 Python · OpenAI · FAISS · pandas · pytest
 
 ## Author
 
 Brandon Walters — [LinkedIn](https://www.linkedin.com/in/bw172b29208/)
-
-
-## Project extension: Secure Document Intelligence Platform (local reference)
-
-The original capstone and its historical results remain unchanged. A separate
-`document_intelligence` package adds an authenticated, local-first document
-ingestion and extractive retrieval API using SQLite FTS5 and exact source
-citations. Optional local vector and hybrid retrieval use either a character-
-trigram baseline or an operator-supplied Sentence Transformers model. An
-optional local Ollama adapter proposes exact source units, which a deterministic
-gate verifies before returning a model-assisted extractive answer. No
-abstractive answer accuracy or production security is claimed.
-
-### Status
-
-| Part | Status |
-|---|---|
-| `document_intelligence/` | Supported local reference application; not qualified for production |
-| `eval/experiment*`, `eval/source_assurance.py` | Frozen research (Experiments 08–13) on synthetic development data; not used by the application |
-| `src/` | Original capstone |
-
-Production decision: **NO-GO**. Independent evaluation data, independent
-security review and representative workload tests do not exist yet. See the
-[closure record and technical debt register](docs/engineering-consolidation-closure.md).
-
-### Documentation
-
-| Topic | Document |
-|---|---|
-| Setup, API, isolation boundaries, limitations | [Local MVP guide](docs/document-intelligence.md) |
-| Architecture decision and component ownership | [Consolidation architecture](docs/engineering-consolidation-architecture.md) |
-| Retrieval modes and synthetic benchmark | [Retrieval](docs/document-intelligence-retrieval.md) |
-| Quote verification and local model configuration | [Model-assisted answering](docs/document-intelligence-generation.md) |
-| Browser interface | [Web workspace](docs/document-intelligence-workspace.md) |
-| Request limits, telemetry, container, backup and recovery | [Operations and recovery](docs/document-intelligence-operations.md) |
-| MiniLM and SmolLM2 results, including failures | [Pinned model experiment](docs/document-intelligence-model-experiment.md) |
-| Evidence-unit selection study: lexical, SmolLM2 and Qwen; no arm met its criteria | [Results](docs/document-intelligence-unit-selection-results.md), [preregistered method](docs/document-intelligence-unit-selection.md) |
-| Evaluation acceptance contract | [Experiment 08 contract](docs/document-intelligence-experiment-08-contract.md) |
-| Independent qualification: materials only, no data collected | [Reviewer guide](docs/qualification/reviewer-guide.md), [pilot configuration](docs/qualification/pilot-configuration.md), [custody checklist](docs/qualification/custody-checklist.md), [reviewer request](docs/qualification/reviewer-brief.md) |
-| Research results and limitations | [Experiment 12 closure](docs/document-intelligence-experiment-12-closure.md) |
-| Research file inventory | [Consolidation inventory](docs/engineering-consolidation-inventory.md) |
-
-### Tests
-
-```bash
-pip install -c constraints-document-intelligence.txt -r requirements-document-intelligence-test.txt
-python -m unittest discover -s tests -p 'test_*.py'
-```
