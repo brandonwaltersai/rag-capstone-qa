@@ -1,0 +1,52 @@
+{
+  "version": "unit-selection-development-labels-v1",
+  "retrieval_fixture_sha256": "7c12d7bca5b42058a042aa3159d9a778fa52c4178aa8bc59d2cf1ba74b266451",
+  "required_source_units": {
+    "DEV01": [
+      {
+        "doc": "D01",
+        "text": "The fictional farmers market accepts stall applications until the first Friday of April."
+      }
+    ],
+    "DEV02": [
+      {
+        "doc": "D01",
+        "text": "Vendors must attach a signed site agreement."
+      }
+    ],
+    "DEV03": [
+      {
+        "doc": "D03",
+        "text": "Unclaimed property is donated after thirty days."
+      }
+    ],
+    "DEV04": [
+      {
+        "doc": "D04",
+        "text": "The glass studio requires heat-resistant gloves for unloading annealed pieces."
+      },
+      {
+        "doc": "D04",
+        "text": "Students must wait for an instructor before opening the kiln."
+      }
+    ],
+    "DEV05": [
+      {
+        "doc": "D05",
+        "text": "The makerspace tool cabinet is inspected on Monday mornings."
+      },
+      {
+        "doc": "D02",
+        "text": "Inspect supply hoses every Thursday."
+      }
+    ],
+    "DEV06": [
+      {
+        "doc": "D06",
+        "text": "The fictional rowing club requires visitors to wear flotation vests."
+      }
+    ],
+    "DEV07": [],
+    "DEV08": []
+  }
+}

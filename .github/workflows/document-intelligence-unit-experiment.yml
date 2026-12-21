@@ -1,0 +1,49 @@
+name: Evidence-unit model experiment
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'document_intelligence/unit_selection.py'
+      - 'document_intelligence/unit_benchmark.py'
+      - 'eval/document_intelligence/unit-selection/**'
+      - '.github/workflows/document-intelligence-unit-experiment.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic-selection:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+      PYTHONPATH: '.'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned CPU dependencies
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.6.0'
+          python -m pip install -r requirements-document-intelligence-experiment.txt
+          python -m pip check
+      - name: Acquire pinned public model files
+        run: python scripts/fetch_docint_models.py --kind unit-experiment --model-dir "$RUNNER_TEMP/docint-models"
+      - name: Run preregistered synthetic arms
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: |
+          mkdir -p "$RUNNER_TEMP/docint-unit-results"
+          for arm in lexical-unit smol-quote smol-unit qwen-unit; do
+            python -m document_intelligence.unit_benchmark --arm "$arm" --model-dir "$RUNNER_TEMP/docint-models" --output-dir "$RUNNER_TEMP/docint-unit-results" --threads 2
+          done
+      - name: Publish synthetic result reports only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence-unit-experiment
+          path: ${{ runner.temp }}/docint-unit-results/*.json
+          if-no-files-found: warn
+          retention-days: 14

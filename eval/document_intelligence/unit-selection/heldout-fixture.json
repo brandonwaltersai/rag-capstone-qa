@@ -1,0 +1,160 @@
+{
+  "version": "unit-selection-heldout-v1",
+  "documents": [
+    {
+      "id": "H01",
+      "text": "The fictional planetarium closes its east entrance at 7 pm. Visitors with mobility devices may use the south entrance."
+    },
+    {
+      "id": "H02",
+      "text": "The community print lab archives approved poster proofs for six months. Unapproved proofs are shredded every Friday."
+    },
+    {
+      "id": "H03",
+      "text": "The bird sanctuary checks nest-box temperature sensors every fourteen days. A faulty sensor must be marked with an orange tag."
+    },
+    {
+      "id": "H04",
+      "text": "The coastal history archive stores fragile maps in acid-free folders. Only staff may remove maps from the flat-file cabinets."
+    },
+    {
+      "id": "H05",
+      "text": "The fictional swimming club requires a blue wristband for the evening lap session. Replacement wristbands are issued at the reception desk."
+    },
+    {
+      "id": "H06",
+      "text": "The heritage railway accepts group bookings until three days before departure. School groups must bring a signed attendance list."
+    },
+    {
+      "id": "H07",
+      "text": "The stationery cooperative receives notebook deliveries on Wednesdays. Record damaged cartons in the receiving ledger."
+    },
+    {
+      "id": "H08",
+      "text": "The music rehearsal hall records broken microphones in the receiving ledger. Report sound problems to the hall coordinator."
+    },
+    {
+      "id": "H09",
+      "text": "The textile workshop keeps natural dyes in sealed amber bottles. Dispose of dye residues in the labelled collection container."
+    },
+    {
+      "id": "H10",
+      "text": "The fictional farm museum lends replica lanterns to registered guides. Return all borrowed lanterns at the end of the tour."
+    },
+    {
+      "id": "H11",
+      "text": "The miniature railway keeps spare lantern batteries in the west shed. Count the equipment inventory each December."
+    },
+    {
+      "id": "H12",
+      "text": "The planetarium gift shop accepts exchanges for unopened souvenirs within seven days. The gift shop closes at 5 pm."
+    }
+  ],
+  "questions": [
+    {
+      "id": "T01",
+      "query": "When does the planetarium east entrance close?",
+      "relevant": [
+        "H01"
+      ]
+    },
+    {
+      "id": "T02",
+      "query": "Which entrance can someone using a wheelchair use?",
+      "relevant": [
+        "H01"
+      ]
+    },
+    {
+      "id": "T03",
+      "query": "How long are approved print lab samples kept?",
+      "relevant": [
+        "H02"
+      ]
+    },
+    {
+      "id": "T04",
+      "query": "What is the schedule for checking the devices that measure nest-box warmth?",
+      "relevant": [
+        "H03"
+      ]
+    },
+    {
+      "id": "T05",
+      "query": "What marker identifies a defective bird sanctuary sensor?",
+      "relevant": [
+        "H03"
+      ]
+    },
+    {
+      "id": "T06",
+      "query": "How are delicate archive maps stored and who can take them out?",
+      "relevant": [
+        "H04"
+      ]
+    },
+    {
+      "id": "T07",
+      "query": "What colour wristband is needed for evening laps and where can a replacement be obtained?",
+      "relevant": [
+        "H05"
+      ]
+    },
+    {
+      "id": "T08",
+      "query": "How far in advance must group railway reservations be made?",
+      "relevant": [
+        "H06"
+      ]
+    },
+    {
+      "id": "T09",
+      "query": "Which problems must be recorded in the receiving ledger across the two facilities?",
+      "relevant": [
+        "H07",
+        "H08"
+      ]
+    },
+    {
+      "id": "T10",
+      "query": "Where should leftover textile colorant be discarded?",
+      "relevant": [
+        "H09"
+      ]
+    },
+    {
+      "id": "T11",
+      "query": "When must a guide hand back a loaned farm museum lamp?",
+      "relevant": [
+        "H10"
+      ]
+    },
+    {
+      "id": "T12",
+      "query": "What is the deadline to exchange an unopened planetarium souvenir?",
+      "relevant": [
+        "H12"
+      ]
+    },
+    {
+      "id": "T13",
+      "query": "What is the planetarium admission fee?",
+      "relevant": []
+    },
+    {
+      "id": "T14",
+      "query": "Which brand makes the nest-box sensors?",
+      "relevant": []
+    },
+    {
+      "id": "T15",
+      "query": "How much is the railway group cancellation fee?",
+      "relevant": []
+    },
+    {
+      "id": "T16",
+      "query": "What is the opening time of the fictional bakery caf\u00e9?",
+      "relevant": []
+    }
+  ]
+}

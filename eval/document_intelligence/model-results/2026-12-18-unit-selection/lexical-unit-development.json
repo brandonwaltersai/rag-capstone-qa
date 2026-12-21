@@ -1,0 +1,324 @@
+{
+  "experiment_version": "source-unit-selection-v1",
+  "arm": "lexical-unit",
+  "split": "development",
+  "model": null,
+  "embedding": {
+    "repo": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "license": "Apache-2.0",
+    "files_sha256": {
+      "1_Pooling/config.json": "4be450dde3b0273bb9787637cfbd28fe04a7ba6ab9d36ac48e92b11e350ffc23",
+      "config.json": "953f9c0d463486b10a6871cc2fd59f223b2c70184f49815e7efbcab5d8908b41",
+      "config_sentence_transformers.json": "061ca9d39661d6c6d6de5ba27f79a1cd5770ea247f8d46412a68a498dc5ac9f3",
+      "model.safetensors": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db",
+      "modules.json": "84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf",
+      "sentence_bert_config.json": "fc1993fde0a95c24ec6c022539d41cf6e2f7c9721e5415d6fb6897472a9cd4b7",
+      "special_tokens_map.json": "303df45a03609e4ead04bc3dc1536d0ab19b5358db685b6f3da123d05ec200e3",
+      "tokenizer.json": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037",
+      "tokenizer_config.json": "acb92769e8195aabd29b7b2137a9e6d6e25c476a4f15aa4355c233426c61576b",
+      "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    },
+    "weight_bytes": 90868376
+  },
+  "runtime": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "threads": 4,
+    "embedding_load_ms": 3914.372,
+    "package_versions": {
+      "torch": "2.6.0+cpu",
+      "transformers": "4.53.3",
+      "sentence-transformers": "5.0.0",
+      "huggingface-hub": "0.36.2",
+      "safetensors": "0.8.0",
+      "numpy": "2.5.5"
+    },
+    "generator_load_ms": 0.001
+  },
+  "contract": "id",
+  "prompt_sha256": null,
+  "decoding": "deterministic-token-overlap",
+  "max_input_tokens": null,
+  "max_new_tokens": null,
+  "statistics": {
+    "invalid_selection_contracts": 0,
+    "valid_answer_proposals": 8,
+    "valid_abstention_proposals": 0
+  },
+  "peak_rss_kib": 474312,
+  "acceptance": null,
+  "evaluation": {
+    "fixture_version": "unit-selection-development-v1",
+    "fixture_sha256": "7c12d7bca5b42058a042aa3159d9a778fa52c4178aa8bc59d2cf1ba74b266451",
+    "answer_label_version": "unit-selection-development-labels-v1",
+    "answer_label_sha256": "c78336e5914d4d38b1ad19c970f2e0bb1c92ef0cb5bc6689a1d199ba09e7fa5b",
+    "python": "3.12.16",
+    "generator": "source-unit-id-selection-v1",
+    "operator_supplied_generator_id": "lexical-top-one-unit",
+    "retrieval_mode": "hybrid",
+    "citation_style": "stable-short",
+    "encoder": "local-sentence-transformers",
+    "operator_supplied_embedding_model_id": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "k": 3,
+    "min_similarity": 0.35,
+    "positive_count": 6,
+    "negative_count": 2,
+    "metrics": {
+      "positive_answer_rate": 1,
+      "exact_answer_match_rate": 0.16666666666666666,
+      "gold_evidence_retrieval_rate": 1,
+      "gold_unit_recall": 0.3333333333333333,
+      "gold_unit_precision": 0.5,
+      "negative_answer_rate": 1,
+      "negative_correct_abstention_rate": 0,
+      "verification_rejection_count": 0,
+      "provider_error_count": 0,
+      "returned_claim_count": 8,
+      "citation_id_validity": 1.0,
+      "exact_source_unit_rate": 1.0,
+      "mean_latency_ms": 40.619
+    },
+    "cases": [
+      {
+        "id": "DEV01",
+        "gold": [
+          {
+            "doc": "D01",
+            "text": "The fictional farmers market accepts stall applications until the first Friday of April."
+          }
+        ],
+        "retrieved": [
+          "D01",
+          "D04",
+          "D02"
+        ],
+        "returned": [
+          {
+            "doc": "D01",
+            "text": "The fictional farmers market accepts stall applications until the first Friday of April."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 47.458,
+        "returned_claims": 1,
+        "valid_citations": 1,
+        "verified_source_units": 1,
+        "answered": true,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": true,
+        "gold_unit_recall": 1.0,
+        "gold_unit_precision": 1.0
+      },
+      {
+        "id": "DEV02",
+        "gold": [
+          {
+            "doc": "D01",
+            "text": "Vendors must attach a signed site agreement."
+          }
+        ],
+        "retrieved": [
+          "D01",
+          "D04",
+          "D02"
+        ],
+        "returned": [
+          {
+            "doc": "D01",
+            "text": "The fictional farmers market accepts stall applications until the first Friday of April."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 40.86,
+        "returned_claims": 1,
+        "valid_citations": 1,
+        "verified_source_units": 1,
+        "answered": true,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": false,
+        "gold_unit_recall": 0.0,
+        "gold_unit_precision": 0.0
+      },
+      {
+        "id": "DEV03",
+        "gold": [
+          {
+            "doc": "D03",
+            "text": "Unclaimed property is donated after thirty days."
+          }
+        ],
+        "retrieved": [
+          "D03",
+          "D07",
+          "D06"
+        ],
+        "returned": [
+          {
+            "doc": "D03",
+            "text": "The neighborhood cinema returns forgotten items to the ticket desk."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 42.212,
+        "returned_claims": 1,
+        "valid_citations": 1,
+        "verified_source_units": 1,
+        "answered": true,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": false,
+        "gold_unit_recall": 0.0,
+        "gold_unit_precision": 0.0
+      },
+      {
+        "id": "DEV04",
+        "gold": [
+          {
+            "doc": "D04",
+            "text": "The glass studio requires heat-resistant gloves for unloading annealed pieces."
+          },
+          {
+            "doc": "D04",
+            "text": "Students must wait for an instructor before opening the kiln."
+          }
+        ],
+        "retrieved": [
+          "D04",
+          "D05",
+          "D01"
+        ],
+        "returned": [
+          {
+            "doc": "D04",
+            "text": "Students must wait for an instructor before opening the kiln."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 39.942,
+        "returned_claims": 1,
+        "valid_citations": 1,
+        "verified_source_units": 1,
+        "answered": true,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": false,
+        "gold_unit_recall": 0.5,
+        "gold_unit_precision": 1.0
+      },
+      {
+        "id": "DEV05",
+        "gold": [
+          {
+            "doc": "D05",
+            "text": "The makerspace tool cabinet is inspected on Monday mornings."
+          },
+          {
+            "doc": "D02",
+            "text": "Inspect supply hoses every Thursday."
+          }
+        ],
+        "retrieved": [
+          "D05",
+          "D02"
+        ],
+        "returned": [
+          {
+            "doc": "D05",
+            "text": "The makerspace tool cabinet is inspected on Monday mornings."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 38.005,
+        "returned_claims": 1,
+        "valid_citations": 1,
+        "verified_source_units": 1,
+        "answered": true,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": false,
+        "gold_unit_recall": 0.5,
+        "gold_unit_precision": 1.0
+      },
+      {
+        "id": "DEV06",
+        "gold": [
+          {
+            "doc": "D06",
+            "text": "The fictional rowing club requires visitors to wear flotation vests."
+          }
+        ],
+        "retrieved": [
+          "D06",
+          "D05",
+          "D01"
+        ],
+        "returned": [
+          {
+            "doc": "D05",
+            "text": "Borrowed equipment must be returned before 6 pm."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 37.182,
+        "returned_claims": 1,
+        "valid_citations": 1,
+        "verified_source_units": 1,
+        "answered": true,
+        "gold_evidence_retrieved": true,
+        "exact_answer_match": false,
+        "gold_unit_recall": 0.0,
+        "gold_unit_precision": 0.0
+      },
+      {
+        "id": "DEV07",
+        "gold": [],
+        "retrieved": [
+          "D03"
+        ],
+        "returned": [
+          {
+            "doc": "D03",
+            "text": "The neighborhood cinema returns forgotten items to the ticket desk."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 38.719,
+        "returned_claims": 1,
+        "valid_citations": 1,
+        "verified_source_units": 1,
+        "answered": true,
+        "negative_answer": true,
+        "correct_abstention": false
+      },
+      {
+        "id": "DEV08",
+        "gold": [],
+        "retrieved": [
+          "D07",
+          "D02",
+          "D01"
+        ],
+        "returned": [
+          {
+            "doc": "D07",
+            "text": "The next membership vote occurs in September."
+          }
+        ],
+        "status": "answer",
+        "reason": "source_units_verified",
+        "latency_ms": 40.573,
+        "returned_claims": 1,
+        "valid_citations": 1,
+        "verified_source_units": 1,
+        "answered": true,
+        "negative_answer": true,
+        "correct_abstention": false
+      }
+    ]
+  }
+}
