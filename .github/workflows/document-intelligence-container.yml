@@ -6,7 +6,7 @@ on:
     paths:
       - 'document_intelligence/**'
       - 'requirements-document-intelligence.txt'
-      - 'constraints-document-intelligence.txt'
+      - 'requirements-document-intelligence.lock'
       - 'Dockerfile.document-intelligence*'
       - 'compose.document-intelligence.yml'
       - 'deploy/**'

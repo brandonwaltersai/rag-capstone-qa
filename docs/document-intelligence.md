@@ -1,4 +1,4 @@
-# Secure Document Intelligence Platform: local reference
+# Document Intelligence Platform: local reference
 
 **Scope:** a personal development/reference application for synthetic, public,
 or explicitly authorized local documents. It is separate from the original
@@ -36,7 +36,7 @@ loopback only.
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -c constraints-document-intelligence.txt -r requirements-document-intelligence.txt
+pip install -r requirements-document-intelligence.lock
 export DOCINT_API_KEYS="$(python -c 'import json,secrets; print(json.dumps({"local-user": secrets.token_urlsafe(32)}))')"
 export DOCINT_DATA_DIR=.docint-data
 uvicorn document_intelligence.api:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log
@@ -63,6 +63,19 @@ To upload a locally held file, use the interactive API docs or:
 curl -s -H "Authorization: Bearer $TOKEN" -F 'file=@synthetic-manual.txt' \
   http://127.0.0.1:8000/v1/documents/upload
 ```
+
+### Updating dependencies
+
+The two `.lock` files fix exact versions and SHA-256 hashes, and pip rejects any
+file that does not match. `requirements-document-intelligence.lock` is the
+application; `requirements-document-intelligence-dev.lock` adds the test and
+browser tools. After changing a requirements file, rerun the `uv` command at the
+top of both lock files. Add `--upgrade` to take newer versions.
+
+The container images are pinned by digest in `Dockerfile.document-intelligence`
+and `compose.document-intelligence.yml`. **Pinned versions do not receive
+security fixes until someone updates them**, so review them regularly. A hash
+shows that a file is unchanged, not that it is safe.
 
 ## Endpoints
 
