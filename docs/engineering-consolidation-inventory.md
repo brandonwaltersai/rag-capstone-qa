@@ -4,14 +4,14 @@ Frozen reference: `36117ab547543516245b57e4962664a8f7b16e00` on archive/experime
 
 Scope: all 106 files added relative to main in the frozen research comparison (186 commits, 2,915 lines). Existing main files are outside this delta inventory.
 
-Verified: 125 regression tests (run 50895924376, job 157103783595); operational recovery run 50895924335; learned-model historical run 50893134481. CI success is not model qualification. Latest learned job 157103782914 pending at inventory time.
+Verified: 125 regression tests (run 50895924376, job 157103783595); operational recovery run 50895924335; learned-model historical run 50893134481. CI success is not model qualification. Learned job 157103782914 was pending at inventory time and later succeeded; see engineering-consolidation-closure.md.
 
 ## .github
 
 | File | Added lines | Disposition |
 |---|---:|---|
 | `.github/workflows/experiment08.yml` | 206 | CI consolidation candidate |
-| `.github/workflows/experiment09-models.yml` | 53 | CI consolidation candidate |
+| `.github/workflows/experiment09-models.yml` | 53 | Removed after the freeze; duplicated by the pinned learned job in experiment08.yml |
 | `.github/workflows/experiment13.yml` | 45 | CI consolidation candidate |
 
 ## docs

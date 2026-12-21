@@ -1,7 +1,7 @@
 FROM python:3.12-slim
 WORKDIR /app
-COPY requirements-document-intelligence.txt .
-RUN pip install --no-cache-dir -r requirements-document-intelligence.txt \
+COPY requirements-document-intelligence.txt constraints-document-intelligence.txt ./
+RUN pip install --no-cache-dir -c constraints-document-intelligence.txt -r requirements-document-intelligence.txt \
     && groupadd -g 10001 docint && useradd -u 10001 -g 10001 -M -s /usr/sbin/nologin docint \
     && mkdir /data && chown 10001:10001 /data && chmod 0700 /data
 COPY document_intelligence/ document_intelligence/
