@@ -10,6 +10,8 @@ on:
       - 'eval/experiment12_*.py'
       - 'eval/experiment08_manifest.schema.json'
       - 'eval/source_assurance.py'
+      - 'eval/qualification_template.py'
+      - 'eval/document_intelligence/qualification-template/**'
       - 'document_intelligence/**'
       - 'requirements-document-intelligence.txt'
       - 'requirements-document-intelligence-test.txt'

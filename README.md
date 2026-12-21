@@ -131,6 +131,7 @@ security review and representative workload tests do not exist yet. See the
 | MiniLM and SmolLM2 results, including failures | [Pinned model experiment](docs/document-intelligence-model-experiment.md) |
 | Evidence-unit selection study: lexical, SmolLM2 and Qwen; no arm met its criteria | [Results](docs/document-intelligence-unit-selection-results.md), [preregistered method](docs/document-intelligence-unit-selection.md) |
 | Evaluation acceptance contract | [Experiment 08 contract](docs/document-intelligence-experiment-08-contract.md) |
+| Independent qualification: materials only, no data collected | [Reviewer guide](docs/qualification/reviewer-guide.md), [custody checklist](docs/qualification/custody-checklist.md), [reviewer request](docs/qualification/reviewer-brief.md) |
 | Research results and limitations | [Experiment 12 closure](docs/document-intelligence-experiment-12-closure.md) |
 | Research file inventory | [Consolidation inventory](docs/engineering-consolidation-inventory.md) |
 
