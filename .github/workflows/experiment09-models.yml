@@ -1,10 +1,5 @@
 name: Experiment 09 learned model smoke
 on:
-  push:
-    branches:
-      - research/experiment-08-evaluation-contract
-    paths:
-      - '.github/workflows/experiment09-models.yml'
   workflow_dispatch:
     inputs:
       reranker_revision:
