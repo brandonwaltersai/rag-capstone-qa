@@ -1,0 +1,23 @@
+# Update PRs only; nothing merges automatically. The requirements files in the
+# repository root are left out so the recorded pilot configuration stays fixed.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /requirements
+    schedule:
+      interval: monthly
+    groups:
+      python-packages:
+        patterns: ['*']
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly
+    ignore:
+      # The application and its tests target Python 3.12.
+      - dependency-name: python
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: monthly

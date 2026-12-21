@@ -46,7 +46,7 @@ Save as "CSV UTF-8" and keep the column names.
 **Abbreviations:** the tool treats the period in "a.m. on" or "Dr. Lee" as the end of a sentence, so the checker rejects those sentences as evidence. They may appear elsewhere. If this forces you to change a sentence, mention it in the rationale, because it is a weakness of the tool.
 
 ## Check the files
-From the project folder, after the [install step](../document-intelligence.md#local-launch), using `requirements-document-intelligence-dev.lock` as the file to install from:
+From the project folder, after the [install step](../document-intelligence.md#local-launch), using `requirements/dev.txt` as the file to install from:
 
 ```bash
 python -m eval.qualification_template build path/to/your/folder

@@ -2,7 +2,7 @@
 
 The custodian holds the test questions and answers so the developer can't see or tune to them. The custodian should be neither the developer nor a reviewer. The acceptance rules are in the [evaluation contract](../document-intelligence-experiment-08-contract.md).
 
-"Developer" includes any AI assistant working on the project. Don't open or paste test files in a session with one.
+Don't open, paste or upload test files in any tool, service or session used to develop the project.
 
 ## Pilot and final test
 

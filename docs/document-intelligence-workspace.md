@@ -11,7 +11,7 @@ From the repository root:
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements-document-intelligence.lock
+pip install -r requirements/app.txt
 export DOCINT_API_KEYS="$(python -c 'import json,secrets; print(json.dumps({"local-user": secrets.token_urlsafe(32)}))')"
 export DOCINT_DATA_DIR=.docint-data
 uvicorn document_intelligence.api:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log
@@ -85,7 +85,7 @@ remains an independent validation checkpoint.
 ```bash
 python -m unittest discover -s tests -p 'test_document*.py' -v
 python -m unittest discover -s tests -p 'test_scoring.py' -v
-pip install -r requirements-document-intelligence-dev.lock
+pip install -r requirements/dev.txt
 python -m playwright install chromium
 python -m unittest discover -s tests -p 'browser_document_workspace.py' -v
 ```

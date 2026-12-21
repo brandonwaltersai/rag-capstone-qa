@@ -5,9 +5,7 @@ on:
   pull_request:
     paths:
       - 'document_intelligence/**'
-      - 'requirements-document-intelligence.txt'
-      - 'requirements-document-intelligence-dev.lock'
-      - 'requirements-document-intelligence-browser.txt'
+      - 'requirements/**'
       - 'tests/browser_document_workspace.py'
       - '.github/workflows/document-intelligence-browser.yml'
 permissions:
@@ -23,7 +21,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -r requirements-document-intelligence-dev.lock
+      - run: pip install -r requirements/dev.txt
       - run: python -m playwright install --with-deps chromium
       - run: python -m unittest discover -s tests -p 'browser_document_workspace.py' -v
       - uses: actions/upload-artifact@v4

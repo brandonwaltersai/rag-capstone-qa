@@ -5,8 +5,7 @@ on:
   pull_request:
     paths:
       - 'document_intelligence/**'
-      - 'requirements-document-intelligence.txt'
-      - 'requirements-document-intelligence.lock'
+      - 'requirements/**'
       - 'Dockerfile.document-intelligence*'
       - 'compose.document-intelligence.yml'
       - 'deploy/**'

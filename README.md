@@ -58,7 +58,7 @@ Requires Python 3.12 and SQLite with FTS5.
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements-document-intelligence.lock
+pip install -r requirements/app.txt
 export DOCINT_API_KEYS="$(python -c 'import json,secrets; print(json.dumps({"local-user": secrets.token_urlsafe(32)}))')"
 export DOCINT_DATA_DIR=.docint-data
 echo "$DOCINT_API_KEYS"   # copy the token for local-user
@@ -71,7 +71,7 @@ Open `http://127.0.0.1:8000/` and connect with the token. See the
 To run the tests:
 
 ```bash
-pip install -r requirements-document-intelligence-dev.lock
+pip install -r requirements/dev.txt
 python -m unittest discover -s tests -p 'test_*.py'
 ```
 

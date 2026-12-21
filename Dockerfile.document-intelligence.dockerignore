@@ -1,6 +1,6 @@
 **
 !Dockerfile.document-intelligence
-!requirements-document-intelligence.lock
+!requirements/app.txt
 !document_intelligence/
 !document_intelligence/**
 **/__pycache__/

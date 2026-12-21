@@ -2,8 +2,7 @@ import re
 import unittest
 from pathlib import Path
 
-ROOT=Path(__file__).resolve().parents[1]
-PREFIX="requirements-document-intelligence"
+ROOT=Path(__file__).resolve().parents[1]/"requirements"
 
 def locked(name):
     text=re.sub(r"\\\n\s*"," ",(ROOT/name).read_text(encoding="utf-8"))
@@ -16,18 +15,17 @@ def required(name):
 
 class DependencyLockTests(unittest.TestCase):
     def test_every_entry_is_an_exact_version_with_hashes(self):
-        for name in (f"{PREFIX}.lock",f"{PREFIX}-dev.lock"):
+        for name in ("app.txt","dev.txt"):
             for package,parts in locked(name).items():
                 with self.subTest(lock=name,package=package):
                     self.assertIn("==",parts[0])
                     self.assertTrue([p for p in parts if re.fullmatch(r"--hash=sha256:[0-9a-f]{64}",p)])
 
     def test_development_lock_extends_the_application_lock(self):
-        application,development=locked(f"{PREFIX}.lock"),locked(f"{PREFIX}-dev.lock")
+        application,development=locked("app.txt"),locked("dev.txt")
         self.assertEqual(application,{name:development.get(name) for name in application})
 
     def test_locks_cover_the_requirements_files(self):
-        application=required(f"{PREFIX}.txt")
-        self.assertLessEqual(application,locked(f"{PREFIX}.lock").keys())
-        extra=required(f"{PREFIX}-test.txt")|required(f"{PREFIX}-browser.txt")
-        self.assertLessEqual(application|extra,locked(f"{PREFIX}-dev.lock").keys())
+        application=required("app.in")
+        self.assertLessEqual(application,locked("app.txt").keys())
+        self.assertLessEqual(application|required("dev.in"),locked("dev.txt").keys())

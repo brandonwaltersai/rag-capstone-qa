@@ -1,2 +1,2 @@
--r requirements-document-intelligence.txt
+-r requirements/app.in
 sentence-transformers>=5,<6
