@@ -27,11 +27,20 @@ Both bounds assume independent, representative questions. Pilot questions must n
 
 ## The run
 - [ ] You run the committed version, once, on a computer you control.
+- [ ] You use the run command below with the committed settings.
 - [ ] The manifest SHA-256 in the report matches the committed one.
 - [ ] If it stops with an error, record it. Don't change settings and try again without a new committed record.
 
+```bash
+python -m eval.experiment08_live --manifest FILE --mode lexical --top-k 10 \
+  --selector deterministic --summary-only > report.json
+```
+
+This is an example, not a chosen configuration. For MiniLM hybrid retrieval, use
+`--mode hybrid --backend sentence-transformers --model-path MODEL_FOLDER`.
+
 ## After the run
-- [ ] Final test: send only the `metrics` section and the hashes. The full report's `responses` section contains test material.
+- [ ] Final test: send only the `--summary-only` report. The full report's `responses` section contains test material.
 - [ ] Record every result, including failures.
 - [ ] Any change to the system after the final test needs a new, unseen test set.
 
@@ -49,9 +58,8 @@ Both bounds assume independent, representative questions. Pilot questions must n
 | Result against each acceptance rule | |
 
 ## Not ready yet
-These need to be settled before a run, and the last two before the final test:
+The first needs to be settled before any run, and the other two before the final test:
 
 1. **System under test.** Nobody has decided which configuration is being evaluated. By design, the deterministic selector declines most questions outside its fixed patterns.
-2. **Run command.** `experiment08_live` can't load a manifest file from the command line.
-3. **Contradictions.** The contract expects a separate "contradictory" result. The application's API can only say "insufficient evidence", so its best possible correct-abstention score is 240 of 300 (80%). That passes the 75% rule but not the proposed 90% rule.
-4. **Document limit.** The runner uses the application's default limit of 100 documents and stops when a set has more.
+2. **Contradictions.** The contract expects a separate "contradictory" result. The application's API can only say "insufficient evidence", so its best possible correct-abstention score is 240 of 300 (80%). That passes the 75% rule but not the proposed 90% rule.
+3. **Vector search limit.** The application's vector and hybrid modes stop at 256 passages (roughly 900 characters each) per user. The runner refuses a larger set. Lexical mode has no such limit: the runner raises the document budget to fit and records it, because it then differs from the application's default of 100.
