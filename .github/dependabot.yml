@@ -21,3 +21,8 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    ignore:
+      # Stay on the nginx stable branch. Odd minor versions such as 1.31 are
+      # mainline; move to the next stable version (1.32) by hand.
+      - dependency-name: nginxinc/nginx-unprivileged
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
