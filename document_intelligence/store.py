@@ -10,6 +10,20 @@ from uuid import uuid4
 from .ingest import Section, chunk_sections
 from .retrieval import MAX_VECTOR_PASSAGES, RetrievalUnavailable, vector_rank, reciprocal_rank_fusion
 
+ACCENTS = "\u0300-\u036f"
+
+
+def _words(text):
+    return re.findall(rf"[^\W_]+(?:[{ACCENTS}]+[^\W_]*)*", text)
+
+
+def _fold_accents(word):
+    """Drop single accents, as FTS5's unicode61 tokenizer does by default."""
+    return re.sub(rf"[{ACCENTS}]", "", "".join(
+        parts[0] if len(parts := unicodedata.normalize("NFD", char)) == 2 and re.match(rf"[{ACCENTS}]", parts[1]) else char
+        for char in word))
+
+
 class QuotaExceeded(ValueError):
     """The principal has exhausted a document or indexed-passage budget."""
 
@@ -75,11 +89,16 @@ class DocumentStore:
         # Quote bounded alphanumeric tokens; never allow raw FTS syntax.
         # FTS5 folds case itself; casefold() here would turn "Straße" into
         # "strasse", which the index does not contain. lower() only removes repeats.
-        words = re.findall(r"[^\W_]+", unicodedata.normalize("NFC", query))
         unique = {}
-        for word in words:
+        for word in _words(unicodedata.normalize("NFC", query)):
             unique.setdefault(word.lower(), word)
         tokens = list(unique.values())[:20]
+        # FTS5 does not treat composed and decomposed text as equal in every
+        # script (Korean, Vietnamese), so also search the decomposed spelling
+        # where FTS5 would index it differently.
+        folded = {_fold_accents(token) for token in tokens}
+        decomposed = (unicodedata.normalize("NFD", token) for token in tokens)
+        tokens += [token for token in decomposed if _fold_accents(token) not in folded]
         if not tokens:
             return []
         expression = " OR ".join('"' + token + '"' for token in tokens)
