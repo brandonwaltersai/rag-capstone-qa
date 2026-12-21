@@ -23,7 +23,9 @@ Arm B runs in the evaluation runner. The application does not include the select
 | Selector | `eval/experiment12_deterministic.py` |
 | Quarantine, conflict classification, reranking, semantic checks | Off |
 | Dependencies | `torch==2.6.0` (CPU), `requirements-document-intelligence-experiment.txt`, `jsonschema==4.23.0`, Python 3.12 |
-| Data limit | 100 documents and 256 passages |
+| Data size | 50 to 100 documents, at most 256 passages |
+
+With 10 passages returned per question, a small document set would make arm A look perfect because almost everything is returned. The minimum of 50 documents avoids that.
 
 ## Commands
 Linux x86-64, from the project folder in a clean Python 3.12 environment. The first block needs internet access; the second does not.
@@ -46,7 +48,7 @@ python -m eval.experiment08_live --manifest pilot.json --mode hybrid \
 
 ## What will be reported
 - **Arm A:** `gold_retrieval_hits` out of the 20 answerable questions, and `category_recall`. No pass mark is set. This arm says nothing about declining.
-- **Arm B:** exact answers out of 20, false answers and correct abstentions out of 30, security rejections and system errors. These are compared with the [contract's acceptance rules](../document-intelligence-experiment-08-contract.md) for information only.
+- **Arm B:** exact answers out of 20, false answers and correct abstentions out of 30, security rejections and system errors. These are compared with the [contract's acceptance rules](../document-intelligence-experiment-08-contract.md) for information only. The selector has no contradiction result with these settings, so the 6 contradiction questions cannot score as correct and the most it can reach is 24 of 30.
 - `gold_retrieval_hits` and `manifest_sha256` must be the same in both reports. If they differ, the run is invalid.
 
 ## Expected result

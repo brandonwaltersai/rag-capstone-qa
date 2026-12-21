@@ -21,7 +21,7 @@ Two reviewers write 25 questions each, 50 in total:
 | `contradiction` | 6 | The documents disagree and nothing settles it | No |
 | `ambiguity` | 6 | The question has more than one possible meaning | No |
 
-These are the final test's proportions at one tenth of the size. Use at most 100 documents in total, and keep the average below about 1,500 characters.
+These are the final test's proportions at one tenth of the size. Use 50 to 100 documents in total, and keep the average below about 1,500 characters. Include documents that no question uses, some of them on similar topics, so that finding the right one is a real test.
 
 ## Fill in the spreadsheets
 Copy `eval/document_intelligence/qualification-template/blank/`. The `example/` folder next to it shows one question of each category. Don't reuse its content.
