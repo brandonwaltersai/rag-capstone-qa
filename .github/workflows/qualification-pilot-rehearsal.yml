@@ -1,0 +1,58 @@
+name: Qualification pilot rehearsal
+# Runs the commands in docs/qualification/pilot-configuration.md on the public
+# worked examples. It checks that they run, not how well the system performs.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'docs/qualification/pilot-configuration.md'
+      - 'eval/experiment08_live.py'
+      - 'eval/qualification_template.py'
+      - 'eval/document_intelligence/qualification-template/**'
+      - 'document_intelligence/retrieval.py'
+      - 'document_intelligence/model_manifest.py'
+      - 'scripts/fetch_docint_models.py'
+      - 'requirements-document-intelligence-experiment.txt'
+      - '.github/workflows/qualification-pilot-rehearsal.yml'
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run the documented commands
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          blocks = re.findall(r"```bash\n(.*?)```", Path("docs/qualification/pilot-configuration.md").read_text(), re.S)
+          assert len(blocks) == 2, "expected an install block and a run block"
+          Path("install.sh").write_text(blocks[0])
+          Path("run.sh").write_text(blocks[1])
+          PY
+          bash -euxo pipefail install.sh
+          python -m pip check
+          python -m eval.qualification_template build eval/document_intelligence/qualification-template/example --output pilot.json
+          bash -euxo pipefail run.sh
+      - name: Check both reports
+        run: |
+          python - <<'PY'
+          import json
+          a, b = (json.load(open(name)) for name in ("arm-a.json", "arm-b.json"))
+          for report in (a, b):
+              print(json.dumps(report))
+              assert "responses" not in report
+              assert report["metrics"]["system_error"] == 0
+              assert (report["mode"], report["embedding_backend"], report["top_k"]) == ("hybrid", "sentence-transformers", 10)
+          assert (a["evaluation_kind"], b["evaluation_kind"]) == ("retrieval_only", "answer")
+          assert (a["selector"], b["selector"]) == (None, "deterministic")
+          for key in ("manifest_sha256", "gold_retrieval_hits", "gold_retrieval_total"):
+              assert a[key] == b[key], key
+          PY

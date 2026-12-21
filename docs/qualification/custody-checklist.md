@@ -27,17 +27,11 @@ Both bounds assume independent, representative questions. Pilot questions must n
 
 ## The run
 - [ ] You run the committed version, once, on a computer you control.
-- [ ] You use the run command below with the committed settings.
+- [ ] You use the committed commands and settings exactly.
 - [ ] The manifest SHA-256 in the report matches the committed one.
 - [ ] If it stops with an error, record it. Don't change settings and try again without a new committed record.
 
-```bash
-python -m eval.experiment08_live --manifest FILE --mode lexical --top-k 10 \
-  --selector deterministic --summary-only > report.json
-```
-
-This is an example, not a chosen configuration. For MiniLM hybrid retrieval, use
-`--mode hybrid --backend sentence-transformers --model-path MODEL_FOLDER`.
+The pilot's settings and commands are in the [pilot configuration](pilot-configuration.md). The final test needs its own record.
 
 ## After the run
 - [ ] Final test: send only the `--summary-only` report. The full report's `responses` section contains test material.
@@ -58,8 +52,8 @@ This is an example, not a chosen configuration. For MiniLM hybrid retrieval, use
 | Result against each acceptance rule | |
 
 ## Not ready yet
-The first needs to be settled before any run, and the other two before the final test:
+These need to be settled before the final test. The pilot can go ahead without them:
 
-1. **System under test.** Nobody has decided which configuration is being evaluated. By design, the deterministic selector declines most questions outside its fixed patterns.
+1. **System under test.** Only the [pilot configuration](pilot-configuration.md) is chosen. The final test's configuration should follow from the pilot.
 2. **Contradictions.** The contract expects a separate "contradictory" result. The application's API can only say "insufficient evidence", so its best possible correct-abstention score is 240 of 300 (80%). That passes the 75% rule but not the proposed 90% rule.
 3. **Vector search limit.** The application's vector and hybrid modes stop at 256 passages (roughly 900 characters each) per user. The runner refuses a larger set. Lexical mode has no such limit: the runner raises the document budget to fit and records it, because it then differs from the application's default of 100.
