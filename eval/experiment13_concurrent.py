@@ -1,0 +1,56 @@
+"""In-process concurrent retrieval diagnostic; no network or model inference."""
+import json
+import resource
+import secrets
+import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+from pathlib import Path
+from fastapi.testclient import TestClient
+from document_intelligence.api import create_app
+from document_intelligence.settings import Settings
+from eval.experiment13_operational import summarize
+
+def run(workers=4, iterations=100):
+    if type(workers) is not int or not 1<=workers<=16:
+        raise ValueError("invalid workers")
+    if type(iterations) is not int or not workers<=iterations<=1000:
+        raise ValueError("invalid iterations")
+    token=secrets.token_urlsafe(32)
+    headers={"Authorization":"Bearer "+token}
+    expected="The Cedar site requires inspection."
+    query={"question":"What does the Cedar site require?","retrieval_mode":"lexical","top_k":3}
+    with tempfile.TemporaryDirectory() as directory:
+        app=create_app(Settings(Path(directory),{"benchmark":token}))
+        with TestClient(app,headers=headers) as client:
+            client.post("/v1/documents",json={"title":"Concurrent control","text":expected}).raise_for_status()
+            client.post("/v1/query",json=query).raise_for_status()
+            barrier=Barrier(workers,timeout=30)
+            def worker(index):
+                barrier.wait()
+                samples=[]
+                errors=0
+                for _ in range(iterations//workers+int(index<iterations%workers)):
+                    start=time.perf_counter()
+                    try:
+                        r=client.post("/v1/query",json=query)
+                        if r.status_code!=200 or not any(expected in p["text"] for p in r.json().get("evidence",[])):
+                            errors+=1
+                    except Exception:
+                        errors+=1
+                    samples.append((time.perf_counter()-start)*1000)
+                return samples,errors
+            cpu=time.process_time()
+            start=time.perf_counter()
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                results=list(pool.map(worker,range(workers)))
+            elapsed=time.perf_counter()-start
+            cpu_seconds=time.process_time()-cpu
+    samples=[x for values,_ in results for x in values]
+    return dict(status="development_concurrent_diagnostic",workers=workers,latency=summarize(samples),errors=sum(e for _,e in results),throughput_requests_per_second=len(samples)/elapsed,cpu_seconds=cpu_seconds,process_peak_rss_raw=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,model_loaded=False)
+
+if __name__=="__main__":
+    reports=[run(w) for w in (1,2,4,8)]
+    print(json.dumps(reports))
+    raise SystemExit(any(r["errors"] for r in reports))
