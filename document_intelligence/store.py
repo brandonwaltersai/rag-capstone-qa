@@ -5,6 +5,7 @@ import hashlib
 from pathlib import Path
 import re
 import sqlite3
+import unicodedata
 from uuid import uuid4
 from .ingest import Section, chunk_sections
 from .retrieval import MAX_VECTOR_PASSAGES, RetrievalUnavailable, vector_rank, reciprocal_rank_fusion
@@ -72,7 +73,13 @@ class DocumentStore:
     @staticmethod
     def _lexical(conn, query, limit):
         # Quote bounded alphanumeric tokens; never allow raw FTS syntax.
-        tokens = list(dict.fromkeys(re.findall(r"[^\W_]+", query.casefold())))[:20]
+        # FTS5 folds case itself; casefold() here would turn "Straße" into
+        # "strasse", which the index does not contain. lower() only removes repeats.
+        words = re.findall(r"[^\W_]+", unicodedata.normalize("NFC", query))
+        unique = {}
+        for word in words:
+            unique.setdefault(word.lower(), word)
+        tokens = list(unique.values())[:20]
         if not tokens:
             return []
         expression = " OR ".join('"' + token + '"' for token in tokens)
