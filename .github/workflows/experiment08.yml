@@ -1,6 +1,7 @@
 name: Experiment 08 offline validation
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
     paths:
       - 'eval/experiment08_*.py'
       - 'eval/experiment09_*.py'
@@ -8,6 +9,9 @@ on:
       - 'eval/experiment11_*.py'
       - 'eval/experiment12_*.py'
       - 'eval/experiment08_manifest.schema.json'
+      - 'eval/source_assurance.py'
+      - 'document_intelligence/**'
+      - 'requirements-document-intelligence.txt'
       - 'tests/test_experiment08_*.py'
       - 'tests/test_experiment09_*.py'
       - '.github/workflows/experiment08.yml'
@@ -96,7 +100,8 @@ jobs:
             ${{ runner.temp }}/v2-interpret-challenge.json
 
   learned_model_smoke:
-    if: github.event_name == 'workflow_dispatch'
+    # workflow_dispatch needs this file on the default branch; until then, opt in with the PR label.
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'run-learned-models')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
