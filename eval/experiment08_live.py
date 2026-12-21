@@ -68,6 +68,9 @@ def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=
                 if proposer is not None and retrieval.status_code==200:
                     from eval.experiment11_selection import select
                     chosen=select(q["question"],body.get("evidence",[]),proposer)
+                    if sentence_isolation and conflict_classification:
+                        from eval.experiment12_conflict import classify
+                        chosen=classify(q["question"],full_passages,chosen)
                     if blocked and chosen["state"]=="INSUFFICIENT_EVIDENCE":
                         chosen={"state":"SECURITY_REJECTION","claims":[],"reason":"quarantined_candidate_no_answer"}
                     if completeness_guard:
@@ -94,6 +97,8 @@ def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=
                         try:
                             for item in body["claims" if answer or proposer is not None else "evidence"]:
                                 doc=lookup[item["doc_id"]]
+                                from eval.experiment08_manifest import digest
+                                if digest(doc["text"])!=doc["sha256"]: raise ValueError("source digest mismatch")
                                 text=item["text"]
                                 a=doc["text"].index(text)
                                 if not text or doc["text"].find(text,a+1)!=-1:
