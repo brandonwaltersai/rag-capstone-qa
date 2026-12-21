@@ -25,3 +25,44 @@ Retrieval reports retain total, system_error and security_rejection; gold retrie
 3. Production: independent benchmark custody and review, predefined acceptance contract satisfied, representative security and operational workloads, authorized source assurance integration, explicit approval. Currently NO-GO.
 
 No merge or deployment authorized by this document. Preserve archive and draft PRs. After gate 1, stop consolidation expansion and rebalance portfolio; independent qualification is a separate bounded initiative.
+
+## Independent verification, 2026-12-21
+
+Executed locally (Python 3.12.3, 2 CPU) against b9d3bf27aadc79e868a7c88c3d8af658ce293ad2 and frozen 36117ab547543516245b57e4962664a8f7b16e00. Not a GitHub Actions run. Learned models were not executed.
+
+- Regression: frozen 42 + 83 = 125 passed; consolidated 42 + 88 = 130 passed. Application 74 and scoring 4 passed on both.
+- Refactor parity: 800 configurations (4 corpora, 4 proposers, all valid flag combinations, 5 NLI stub settings) produced identical response digests, metrics and rejection reasons. The new source_span_rejected counter is excluded from the comparison.
+- Fault injection: seven controls disabled one at a time; the 130 tests caught six. Disabling the semantic veto in experiment12_decision passed every test. SemanticVetoTests closes that gap.
+- Overload: 44 of 100 requests received HTTP 429 at 8 workers and principal limit 4 (historical run: 48). The count is timing-dependent; do not treat 48 as an expected value.
+
+### Learned-model table reconciliation
+Counts below follow document-intelligence-experiment-12d-results.md and scoring definitions. Original learned artifacts were not retrieved.
+
+| Arm (28 questions) | Exact | False answers | Correct abstention | Remainder |
+|---|---:|---:|---:|---|
+| Qwen full | 0 | 0 | 0 | 28 security rejections |
+| Qwen fixed | 5 | 16 | 0 | 7 answerable questions answered inexactly |
+| Qwen adaptive | 7 | 4 | 0 | 17 security rejections |
+| Qwen adaptive + semantic | 7 | 0 | 4 | 17 security rejections |
+| Bounded + semantic | 0 | 0 | 12 | 16 non-answers in a state that does not match the label |
+| Deterministic + semantic | 12 | 0 | 12 | 4 contradictions returned as insufficient evidence |
+
+Zero false answers in the Qwen full arm reflects rejected output, not discrimination. The deterministic 12/16 is reproduced offline without any NLI model; enabling conflict_classification gives 16/16. That arm therefore shows no measured benefit from semantic verification.
+
+## Technical debt register
+
+| ID | Validated finding | Status |
+|---|---|---|
+| TD-01 Integration gap | document_intelligence is identical to main. The existing GenerationProvider interface already accepts the deterministic selector: a scratch adapter returned 12/12 exact through unmodified /v1/answer, and a second principal received no evidence. Missing in the API: a contradiction state, source offsets, quarantine | Open; no new interface needed for selection |
+| TD-02 Benchmark overfitting | Selector, composition check, conflict classifier and corpora share the same sentence templates | Open; needs independent data |
+| TD-03 Semantic correctness | composition and verify_answer use the selector's grammar, so they are not independent verification | Open |
+| TD-04 Fragmentation | Two lineages, see engineering-consolidation-inventory.md | Mapped; no deletion |
+| TD-05 CI cost | Learned job is opt-in; the redundant unpinned push trigger is removed from experiment09-models.yml | Reduced |
+| TD-06 PR size | PR 10 is 106 files, 2,915 lines; PR 11 is stacked on it | Open; owner decision |
+| TD-07 Injection generalization | Pattern-based detector; challenge set scores 0/7 correct abstentions, seven security rejections | Open |
+| TD-08 Reproducibility | Application requirements are version ranges; no lock file | Open |
+| TD-09 Workload realism | One document, in-process, no network | Open |
+| TD-10 Documentation | README describes the original capstone first; register kept here to avoid another file | Open |
+| TD-11 CI coverage (new) | Pull requests not targeting main skipped the 74 application tests; source_assurance.py and application changes did not trigger experiment08.yml; the learned job could not be dispatched because the workflow is absent from main | Fixed in workflow files; unverified on GitHub |
+
+Browser and container workflows still run only for pull requests targeting main.
