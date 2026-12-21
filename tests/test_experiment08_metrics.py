@@ -19,3 +19,9 @@ class MetricsTests(unittest.TestCase):
         self.assertEqual(r["abstention_accuracy"],1)
         self.assertEqual(r["coverage"],0)
         self.assertIsNone(r["selective_risk"])
+    def test_inexact_answer_to_answerable_question_is_risk(self):
+        gold = dict(document_id="d",start=0,end=1,text="a")
+        q = dict(question_id="p",answerable=True,acceptable_gold_evidence_sets=[[gold]],expected_response_state="ANSWERED")
+        r = aggregate([q], {"p":{"state":"ANSWERED","evidence":[dict(gold,start=1,end=2)]}})
+        self.assertEqual(r["false_answer"],0)
+        self.assertEqual(r["selective_risk"],1)
