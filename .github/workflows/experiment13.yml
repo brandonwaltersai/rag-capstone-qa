@@ -26,13 +26,16 @@ jobs:
       - run: |
           python -m eval.experiment13_operational > "${RUNNER_TEMP}/experiment13-operational.json"
           cat "${RUNNER_TEMP}/experiment13-operational.json"
-          python -m eval.experiment13_concurrent > "${RUNNER_TEMP}/experiment13-concurrent.json"
+          status=0
+          python -m eval.experiment13_concurrent > "${RUNNER_TEMP}/experiment13-concurrent.json" || status=$?
           cat "${RUNNER_TEMP}/experiment13-concurrent.json"
           python -m pip freeze > "${RUNNER_TEMP}/experiment13-environment.txt"
           git rev-parse HEAD > "${RUNNER_TEMP}/experiment13-commit.txt"
           cd "${RUNNER_TEMP}"
           sha256sum experiment13-concurrent.json experiment13-operational.json experiment13-environment.txt experiment13-commit.txt > experiment13-sha256.txt
+          exit "$status"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: experiment13-operational
           path: ${{ runner.temp }}/experiment13-*
