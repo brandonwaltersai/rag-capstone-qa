@@ -1,5 +1,6 @@
 """In-process concurrent retrieval diagnostic; no network or model inference."""
 import json
+from collections import Counter
 import resource
 import secrets
 import tempfile
@@ -30,15 +31,17 @@ def run(workers=4, iterations=100):
             def worker(index):
                 barrier.wait()
                 samples=[]
-                errors=0
+                errors=Counter()
                 for _ in range(iterations//workers+int(index<iterations%workers)):
                     start=time.perf_counter()
                     try:
                         r=client.post("/v1/query",json=query)
-                        if r.status_code!=200 or not any(expected in p["text"] for p in r.json().get("evidence",[])):
-                            errors+=1
-                    except Exception:
-                        errors+=1
+                        if r.status_code!=200:
+                            errors[f"http_{r.status_code}"]+=1
+                        elif not any(expected in p["text"] for p in r.json().get("evidence",[])):
+                            errors["missing_evidence"]+=1
+                    except Exception as exc:
+                        errors[type(exc).__name__]+=1
                     samples.append((time.perf_counter()-start)*1000)
                 return samples,errors
             cpu=time.process_time()
@@ -48,7 +51,7 @@ def run(workers=4, iterations=100):
             elapsed=time.perf_counter()-start
             cpu_seconds=time.process_time()-cpu
     samples=[x for values,_ in results for x in values]
-    return dict(status="development_concurrent_diagnostic",workers=workers,latency=summarize(samples),errors=sum(e for _,e in results),throughput_requests_per_second=len(samples)/elapsed,cpu_seconds=cpu_seconds,process_peak_rss_raw=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,model_loaded=False)
+    return dict(status="development_concurrent_diagnostic",workers=workers,latency=summarize(samples),errors=sum(sum(e.values()) for _,e in results),error_categories=dict(sum((e for _,e in results),Counter())),throughput_requests_per_second=len(samples)/elapsed,cpu_seconds=cpu_seconds,process_peak_rss_raw=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,model_loaded=False)
 
 if __name__=="__main__":
     reports=[run(w) for w in (1,2,4,8)]
