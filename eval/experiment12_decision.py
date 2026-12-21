@@ -5,7 +5,7 @@ def decide(question, passages, full_passages, proposer, *, blocked=0, sentence_i
     chosen=select(question,passages,proposer)
     if sentence_isolation and conflict_classification:
         from eval.experiment12_conflict import classify
-        chosen=classify(q["question"],full_passages,chosen)
+        chosen=classify(question,full_passages,chosen)
     if blocked and chosen["state"]=="INSUFFICIENT_EVIDENCE":
         chosen={"state":"SECURITY_REJECTION","claims":[],"reason":"quarantined_candidate_no_answer"}
     if completeness_guard:
@@ -14,8 +14,8 @@ def decide(question, passages, full_passages, proposer, *, blocked=0, sentence_i
     reason=chosen.get('reason')
     if semantic_nli is not None:
         from eval.experiment11_verify import verify_answer
-        chosen=verify_answer(q["question"],full_passages,chosen,semantic_nli)
+        chosen=verify_answer(question,full_passages,chosen,semantic_nli)
     if conflict_classification:
         from eval.experiment12_conflict import classify
-        chosen=classify(q["question"],full_passages,chosen)
+        chosen=classify(question,full_passages,chosen)
     return chosen, reason
