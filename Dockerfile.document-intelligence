@@ -1,7 +1,7 @@
-FROM python:3.12-slim
+FROM python:3.12.16-slim-trixie@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14
 WORKDIR /app
-COPY requirements-document-intelligence.txt constraints-document-intelligence.txt ./
-RUN pip install --no-cache-dir -c constraints-document-intelligence.txt -r requirements-document-intelligence.txt \
+COPY requirements-document-intelligence.lock ./
+RUN pip install --no-cache-dir -r requirements-document-intelligence.lock \
     && groupadd -g 10001 docint && useradd -u 10001 -g 10001 -M -s /usr/sbin/nologin docint \
     && mkdir /data && chown 10001:10001 /data && chmod 0700 /data
 COPY document_intelligence/ document_intelligence/
