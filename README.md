@@ -1,4 +1,4 @@
-# Secure Document Intelligence Platform
+# Document Intelligence Platform
 
 Ask questions about your own documents and get back exact quotes with their
 source, or "insufficient evidence" when nothing relevant is found. It runs
