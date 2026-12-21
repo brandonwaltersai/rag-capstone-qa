@@ -11,11 +11,10 @@ def decide(question, passages, full_passages, proposer, *, blocked=0, sentence_i
     if completeness_guard:
         from eval.experiment12_completeness import guard
         chosen=guard(chosen,blocked)
-    reason=chosen.get('reason')
     if semantic_nli is not None:
         from eval.experiment11_verify import verify_answer
         chosen=verify_answer(question,full_passages,chosen,semantic_nli)
     if conflict_classification:
         from eval.experiment12_conflict import classify
         chosen=classify(question,full_passages,chosen)
-    return chosen, reason
+    return chosen, chosen.get('reason')
