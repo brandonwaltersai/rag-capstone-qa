@@ -1,0 +1,53 @@
+name: Experiment 09 learned model smoke
+on:
+  push:
+    branches:
+      - research/experiment-08-evaluation-contract
+    paths:
+      - '.github/workflows/experiment09-models.yml'
+  workflow_dispatch:
+    inputs:
+      reranker_revision:
+        description: Full commit SHA for cross-encoder/ms-marco-MiniLM-L6-v2
+        required: true
+      nli_revision:
+        description: Full commit SHA for cross-encoder/nli-deberta-v3-small
+        required: true
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      RERANKER_REVISION: ${{ inputs.reranker_revision }}
+      NLI_REVISION: ${{ inputs.nli_revision }}
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install sentence-transformers==4.1.0 transformers==4.51.3 huggingface-hub==0.30.2 sentencepiece==0.2.0
+      - run: |
+          python - <<'PY'
+          import os,re,json,time
+          from huggingface_hub import snapshot_download, HfApi
+          from eval.experiment09_rerank import LocalCrossEncoder
+          from eval.experiment09_semantic import LocalNLI
+          from eval.experiment09_pipeline import assess
+          paths=[]
+          for repo,key in [('cross-encoder/ms-marco-MiniLM-L6-v2','RERANKER_REVISION'),('cross-encoder/nli-deberta-v3-small','NLI_REVISION')]:
+              revision=os.environ.get(key) or HfApi().model_info(repo).sha
+              print(json.dumps({'repo':repo,'revision':revision}))
+              if not re.fullmatch('[0-9a-f]{40}',revision):
+                  raise ValueError('Full revision SHA required')
+              paths.append(snapshot_download(repo,revision=revision,allow_patterns=['*.json','*.safetensors','*.txt','*.model']))
+          ranker,nli=LocalCrossEncoder(paths[0]),LocalNLI(paths[1])
+          start=time.perf_counter()
+          result=assess('How long are logs retained?','Logs are retained for 30 days.',[{'citation_id':'synthetic-1','text':'Logs are retained for 30 days.'}],ranker,nli,relevance_min=.5,sufficiency_min=.8,contradiction_min=.5,rank_threshold=0)
+          print(json.dumps({'status':'synthetic_smoke_only','result':result,'latency_ms':(time.perf_counter()-start)*1000}))
+          if result['state']=='SYSTEM_ERROR':
+              raise SystemExit(1)
+          PY

@@ -1,0 +1,45 @@
+name: Experiment 13 operational reliability
+on:
+  pull_request:
+    paths:
+      - 'eval/experiment13_*.py'
+      - 'tests/test_experiment09_operational.py'
+      - 'tests/test_experiment09_concurrent.py'
+      - 'tests/test_experiment09_access.py'
+      - 'tests/test_experiment09_recovery.py'
+      - 'document_intelligence/**'
+      - 'requirements-document-intelligence.txt'
+      - '.github/workflows/experiment13.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  operational:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-document-intelligence.txt
+      - run: python -m unittest discover -s tests -p 'test_experiment09_operational.py' -v
+      - run: python -m unittest discover -s tests -p 'test_experiment09_concurrent.py' -v
+      - run: python -m unittest discover -s tests -p 'test_experiment09_access.py' -v
+      - run: python -m unittest discover -s tests -p 'test_experiment09_recovery.py' -v
+      - run: |
+          python -m eval.experiment13_operational > "${RUNNER_TEMP}/experiment13-operational.json"
+          cat "${RUNNER_TEMP}/experiment13-operational.json"
+          status=0
+          python -m eval.experiment13_concurrent > "${RUNNER_TEMP}/experiment13-concurrent.json" || status=$?
+          cat "${RUNNER_TEMP}/experiment13-concurrent.json"
+          python -m pip freeze > "${RUNNER_TEMP}/experiment13-environment.txt"
+          git rev-parse HEAD > "${RUNNER_TEMP}/experiment13-commit.txt"
+          cd "${RUNNER_TEMP}"
+          sha256sum experiment13-concurrent.json experiment13-operational.json experiment13-environment.txt experiment13-commit.txt > experiment13-sha256.txt
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: experiment13-operational
+          path: ${{ runner.temp }}/experiment13-*
