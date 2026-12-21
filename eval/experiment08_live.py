@@ -83,6 +83,7 @@ def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=
                             spans=resolve_spans(body["claims" if answer or proposer is not None else "evidence"],lookup)
                         except (KeyError,ValueError,TypeError):
                             state,spans="SECURITY_REJECTION",[]
+                            rejection_reasons["source_span_rejected"]=rejection_reasons.get("source_span_rejected",0)+1
                     elif status=="insufficient_evidence":
                         state="INSUFFICIENT_EVIDENCE"
                     elif status=="contradictory_evidence":
@@ -99,7 +100,7 @@ def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=
     report["evaluation_kind"]="answer" if answer or proposer is not None else "retrieval_only"
     if report["evaluation_kind"]=="retrieval_only":
         report["legacy_candidate_metrics"]=report["metrics"]
-        report["metrics"]={"system_error":report["legacy_candidate_metrics"]["system_error"],"security_rejection":report["legacy_candidate_metrics"]["security_rejection"]}
+        report["metrics"]={"total":report["legacy_candidate_metrics"]["total"],"system_error":report["legacy_candidate_metrics"]["system_error"],"security_rejection":report["legacy_candidate_metrics"]["security_rejection"]}
     return report
 
 def main():
