@@ -7,8 +7,11 @@ import time
 from pathlib import Path
 from fastapi.testclient import TestClient
 from document_intelligence.api import create_app
+from document_intelligence.ingest import chunk_sections, extract_text
+from document_intelligence.retrieval import MAX_VECTOR_PASSAGES
 from document_intelligence.settings import Settings
 from eval.experiment08_scenarios import scenarios
+from eval.experiment08_pipeline import inspect_manifest
 from eval.experiment08_runner import evaluate
 
 def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=None, data=None, top_k=3, ranker=None, selection_k=3, proposer=None, adaptive_budget=False, semantic_nli=None, conflict_classification=False, quarantine=False, completeness_guard=False, sentence_isolation=False):
@@ -19,6 +22,13 @@ def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=
     if proposer is None and (conflict_classification or semantic_nli is not None): raise ValueError('Conflict classification and semantic veto require selection')
     if adaptive_budget and ranker is None: raise ValueError('Adaptive budget requires a ranker')
     data=scenarios() if data is None else data
+    # Raise corpus budgets only as far as the data needs, and report them.
+    document_count=len(data["documents"])
+    passage_count=sum(1 for d in data["documents"] for _ in chunk_sections(extract_text(d["text"])))
+    if mode!="lexical" and passage_count>MAX_VECTOR_PASSAGES:
+        raise ValueError(f"{mode} retrieval supports at most {MAX_VECTOR_PASSAGES} passages; this corpus has {passage_count}")
+    max_documents=max(Settings.max_documents,document_count)
+    max_passages=max(Settings.max_passages,passage_count)
     responses, timings, retrieval_hits = {}, [], []
     category_hits={}
     rejection_reasons={}
@@ -28,6 +38,7 @@ def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=
     token=secrets.token_urlsafe(32)
     with tempfile.TemporaryDirectory() as directory:
         config=Settings(Path(directory),{"benchmark":token},embedding_backend=backend,
+            max_documents=max_documents,max_passages=max_passages,
             embedding_model_path=model_path,generation_backend="ollama" if model else "none",generation_model=model)
         with TestClient(create_app(config),headers={"Authorization":"Bearer "+token}) as client:
             lookup={}
@@ -97,7 +108,7 @@ def run(*, mode="lexical", answer=False, backend="none", model_path=None, model=
                 responses[q["question_id"]]=dict(state=state,evidence=spans)
                 timings.append((time.perf_counter()-start)*1000)
     report=evaluate(data,responses)
-    report.update(sentence_isolation=sentence_isolation,completeness_guard=completeness_guard,quarantine=quarantine,quarantined_passages=quarantined_passages,conflict_classification=conflict_classification,rejection_reasons=rejection_reasons,semantic_veto=semantic_nli is not None,adaptive_budget=adaptive_budget,negative_deliberate_nonanswers=sum(not q["answerable"] and responses[q["question_id"]]["state"] in ("INSUFFICIENT_EVIDENCE","CONTRADICTORY_EVIDENCE") for q in data["questions"]),evidence_id_selection=proposer is not None,category_recall={k:{"hits":sum(v),"total":len(v)} for k,v in category_hits.items()},reranked=ranker is not None,selection_k=selection_k if ranker is not None and not adaptive_budget else None,top_k=top_k,mode=mode,answer_endpoint=answer,embedding_backend=backend,model=model,
+    report.update(corpus=dict(documents=document_count,passages=passage_count,max_documents=max_documents,max_passages=max_passages),sentence_isolation=sentence_isolation,completeness_guard=completeness_guard,quarantine=quarantine,quarantined_passages=quarantined_passages,conflict_classification=conflict_classification,rejection_reasons=rejection_reasons,semantic_veto=semantic_nli is not None,adaptive_budget=adaptive_budget,negative_deliberate_nonanswers=sum(not q["answerable"] and responses[q["question_id"]]["state"] in ("INSUFFICIENT_EVIDENCE","CONTRADICTORY_EVIDENCE") for q in data["questions"]),evidence_id_selection=proposer is not None,category_recall={k:{"hits":sum(v),"total":len(v)} for k,v in category_hits.items()},reranked=ranker is not None,selection_k=selection_k if ranker is not None and not adaptive_budget else None,top_k=top_k,mode=mode,answer_endpoint=answer,embedding_backend=backend,model=model,
                   mean_latency_ms=sum(timings)/len(timings),responses=responses,
                   gold_retrieval_hits=sum(retrieval_hits),gold_retrieval_total=len(retrieval_hits),
                   gold_retrieval_rate=sum(retrieval_hits)/len(retrieval_hits) if retrieval_hits else None)
@@ -114,11 +125,29 @@ def main():
     p.add_argument("--model-path",type=Path)
     p.add_argument("--model")
     p.add_argument("--answer",action="store_true")
-    p.add_argument("--expanded",action="store_true")
+    source=p.add_mutually_exclusive_group()
+    source.add_argument("--expanded",action="store_true")
+    source.add_argument("--manifest",type=Path,help="evaluate this manifest file instead of a built-in corpus")
+    p.add_argument("--selector",choices=["deterministic"],help="select answer sentences from retrieved evidence")
+    p.add_argument("--summary-only",action="store_true",help="omit per-question responses, which contain test material")
     p.add_argument("--top-k",type=int,choices=range(1,11),default=3)
     args=p.parse_args()
-    from eval.experiment11_corpus import generate
-    report=run(mode=args.mode,answer=args.answer,backend=args.backend,model_path=args.model_path,model=args.model,data=generate() if args.expanded else None,top_k=args.top_k)
+    data=proposer=None
+    if args.expanded:
+        from eval.experiment11_corpus import generate
+        data=generate()
+    if args.selector:
+        from eval.experiment12_deterministic import propose as proposer
+    try:
+        if args.manifest:
+            data=json.loads(args.manifest.read_text(encoding="utf-8"))
+            errors=inspect_manifest(data)["errors"]
+            if errors: raise ValueError("invalid manifest: "+"; ".join(errors))
+        report=run(mode=args.mode,answer=args.answer,backend=args.backend,model_path=args.model_path,model=args.model,data=data,top_k=args.top_k,proposer=proposer)
+    except (OSError,ValueError) as error:
+        p.error(str(error))
+    report["selector"]=args.selector
+    if args.summary_only: del report["responses"]
     print(json.dumps(report,indent=2))
     return 1 if report["metrics"]["system_error"] else 0
 
