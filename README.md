@@ -53,26 +53,41 @@ with its settings fixed before any questions exist.
 
 ## Run it locally
 
-Requires Python 3.12 and SQLite with FTS5.
+Requires Git and Python 3.12. These commands are for macOS and Linux; the setup
+guide has [Windows commands](docs/document-intelligence.md#windows).
+
+**Install once:**
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements/app.txt
-export DOCINT_API_KEYS="$(python -c 'import json,secrets; print(json.dumps({"local-user": secrets.token_urlsafe(32)}))')"
-export DOCINT_DATA_DIR=.docint-data
-echo "$DOCINT_API_KEYS"   # copy the token for local-user
-uvicorn document_intelligence.api:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log
+git clone https://github.com/brandonwaltersai/rag-capstone-qa.git
+cd rag-capstone-qa
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements/app.txt
 ```
 
-Open `http://127.0.0.1:8000/` and connect with the token. See the
-[setup guide](docs/document-intelligence.md) for the API and known limitations.
+**Start it**, from inside the `rag-capstone-qa` folder:
+
+```bash
+TOKEN="$(.venv/bin/python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+export DOCINT_API_KEYS="{\"local-user\": \"$TOKEN\"}"
+export DOCINT_DATA_DIR=.docint-data
+echo "Your token: $TOKEN"
+.venv/bin/python -m uvicorn document_intelligence.api:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+Open `http://127.0.0.1:8000/`, paste the token and select **Connect**. Press
+Ctrl+C in the terminal to stop. Each start creates a new token; your documents
+are kept.
+
+If something goes wrong, see [common setup problems](docs/document-intelligence.md#common-setup-problems).
+The [setup guide](docs/document-intelligence.md) also covers the API and known
+limitations.
 
 To run the tests:
 
 ```bash
-pip install -r requirements/dev.txt
-python -m unittest discover -s tests -p 'test_*.py'
+.venv/bin/python -m pip install -r requirements/dev.txt
+.venv/bin/python -m unittest discover -s tests -p 'test_*.py'
 ```
 
 ## Status

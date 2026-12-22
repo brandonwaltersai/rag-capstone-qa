@@ -29,22 +29,27 @@ of relevance, claim entailment, or factual correctness.
 
 ## Local launch
 
-Requires Python 3.12 and SQLite with FTS5. Install dependencies in an isolated
-environment, generate a local development token, and start the application on
-loopback only.
+Requires Python 3.12 and SQLite with FTS5, which the python.org installers
+include. Run these from the repository root. The application listens on this
+computer only. Install once:
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements/app.txt
-export DOCINT_API_KEYS="$(python -c 'import json,secrets; print(json.dumps({"local-user": secrets.token_urlsafe(32)}))')"
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements/app.txt
+```
+
+Start it, creating a new local token each time:
+
+```bash
+TOKEN="$(.venv/bin/python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+export DOCINT_API_KEYS="{\"local-user\": \"$TOKEN\"}"
 export DOCINT_DATA_DIR=.docint-data
-uvicorn document_intelligence.api:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log
+echo "Your token: $TOKEN"
+.venv/bin/python -m uvicorn document_intelligence.api:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
 Open `http://127.0.0.1:8000/` for the [web workspace](document-intelligence-workspace.md),
-or open `http://127.0.0.1:8000/docs` and use the Authorize button with the token
-from the JSON object. Do not commit tokens or document data. In another
+or open `http://127.0.0.1:8000/docs` and use the Authorize button with the token. Do not commit tokens or document data. In another
 terminal, securely supply the same development token (shown below as
 `$TOKEN`).
 
@@ -63,6 +68,41 @@ To upload a locally held file, use the interactive API docs or:
 curl -s -H "Authorization: Bearer $TOKEN" -F 'file=@synthetic-manual.txt' \
   http://127.0.0.1:8000/v1/documents/upload
 ```
+
+### Windows
+
+In PowerShell, from the repository root. Install once:
+
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements/app.txt
+```
+
+Start it:
+
+```powershell
+$token = .venv\Scripts\python -c "import secrets; print(secrets.token_urlsafe(32))"
+$env:DOCINT_API_KEYS = '{"local-user": "' + $token + '"}'
+$env:DOCINT_DATA_DIR = ".docint-data"
+echo "Your token: $token"
+.venv\Scripts\python -m uvicorn document_intelligence.api:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+The Windows commands have not been tested yet.
+
+### Common setup problems
+
+| Message | What to do |
+|---|---|
+| `command not found: python3.12` | Install [Python 3.12.10](https://www.python.org/downloads/release/python-31210/), the last 3.12 release with installers. On a Mac, if the message stays, use `/usr/local/bin/python3.12` |
+| `address already in use` | Another program, or another copy of this one, is using the port. Change `--port 8000` to `--port 8010` and open `http://127.0.0.1:8010/` |
+| `no such file or directory: .venv/bin/python` | You are in the wrong folder, or the install step did not finish. Go to the repository root and install again |
+| `No module named uvicorn` | Run the `pip install` command again |
+| `no such file or directory`, followed by a whole command with `\` before each space | The text was changed on its way into the terminal, for example by dragging it. Use copy and paste instead |
+| The page rejects the token | Use the token from the most recent start, without quotes or spaces |
+
+Run `git clone` only once. Running it again inside the project folder creates a
+copy within a copy.
 
 ### Updating dependencies
 
