@@ -10,13 +10,19 @@ from fastapi.testclient import TestClient
 from document_intelligence.api import create_app
 from document_intelligence.generation import quote_units
 from document_intelligence.ingest import (
-    MAX_QUOTE_CHARS, Section, chunk_sections, extract_file, extract_text,
+    MAX_QUOTE_CHARS,
+    Section,
+    chunk_sections,
+    extract_file,
+    extract_text,
 )
 from document_intelligence.settings import Settings
 from document_intelligence.store import DocumentStore
 
-WARNING = ("It is false that contractors may enter the high voltage room without an "
-           "escort from the engineering department.")
+WARNING = (
+    "It is false that contractors may enter the high voltage room without an "
+    "escort from the engineering department."
+)
 
 
 def quotable(sections):
@@ -34,10 +40,15 @@ class WholeSentenceTests(unittest.TestCase):
     def test_random_documents_keep_every_quotable_sentence(self):
         source = random.Random(5)
         for _ in range(300):
-            text = " ".join(" ".join("x" * source.randint(1, 12) for _ in range(source.randint(1, 260)))
-                            + source.choice(".!?") for _ in range(source.randint(1, 12)))
+            text = " ".join(
+                " ".join("x" * source.randint(1, 12) for _ in range(source.randint(1, 260)))
+                + source.choice(".!?")
+                for _ in range(source.randint(1, 12))
+            )
             chunks = list(chunk_sections([Section("text", text)]))
-            self.assertEqual({u for c in chunks for u in quote_units(c.text)}, set(quote_units(text)))
+            self.assertEqual(
+                {u for c in chunks for u in quote_units(c.text)}, set(quote_units(text))
+            )
             self.assertLessEqual(set(text.split()), {w for c in chunks for w in c.text.split()})
 
     def test_pieces_of_an_overlong_sentence_are_searchable_but_not_quotable(self):
@@ -49,8 +60,10 @@ class WholeSentenceTests(unittest.TestCase):
                 self.assertEqual(quote_units(chunk.text), ())
 
     def test_wrapped_lines_are_one_sentence(self):
-        wrapped = ("Site rules\nIt is false that contractors may enter the high\nvoltage room without an "
-                   "escort from the\nengineering department.\n- Wear gloves\n- Carry a badge\n\nVisitors sign in.")
+        wrapped = (
+            "Site rules\nIt is false that contractors may enter the high\nvoltage room without an "
+            "escort from the\nengineering department.\n- Wear gloves\n- Carry a badge\n\nVisitors sign in."
+        )
         expected = {"Site rules", WARNING, "- Wear gloves", "- Carry a badge", "Visitors sign in."}
         for ending in ("\n", "\r\n"):
             text = wrapped.replace("\n", ending)
@@ -63,10 +76,17 @@ class FailureLogTests(unittest.TestCase):
     def test_unexpected_errors_log_their_type_without_content(self):
         with TemporaryDirectory() as directory:
             app = create_app(Settings(Path(directory), {"alice": "a" * 40}))
-            with (TestClient(app) as client, patch.object(DocumentStore, "list", side_effect=OSError("PRIVATE")),
-                  self.assertLogs("docint.errors", level="ERROR") as logs):
-                response = client.get("/v1/documents", headers={"Authorization": "Bearer " + "a" * 40})
-        self.assertEqual((response.status_code, response.json()), (500, {"detail": "Internal service error"}))
+            with (
+                TestClient(app) as client,
+                patch.object(DocumentStore, "list", side_effect=OSError("PRIVATE")),
+                self.assertLogs("docint.errors", level="ERROR") as logs,
+            ):
+                response = client.get(
+                    "/v1/documents", headers={"Authorization": "Bearer " + "a" * 40}
+                )
+        self.assertEqual(
+            (response.status_code, response.json()), (500, {"detail": "Internal service error"})
+        )
         entry = json.loads(logs.records[0].getMessage())
         self.assertEqual((entry["error"], entry["route"]), ("OSError", "documents"))
         self.assertEqual(entry["request_id"], response.headers["x-request-id"])

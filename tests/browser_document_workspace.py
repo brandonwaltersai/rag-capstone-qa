@@ -1,4 +1,5 @@
 """Real Chromium smoke tests with a local Uvicorn server and a model-response double."""
+
 import json
 import os
 from pathlib import Path
@@ -16,36 +17,46 @@ from document_intelligence.generation import quote_units
 from document_intelligence.retrieval import HashingEncoder
 from document_intelligence.settings import Settings
 
-ALICE, BOB = "a"*40, "b"*40
+ALICE, BOB = "a" * 40, "b" * 40
 
 
 class ModelDouble:
     def propose(self, question, evidence):
-        text = "Fabricated statement." if "reject" in question else quote_units(evidence[0]["text"])[0]
-        return json.dumps({"status":"answer", "claims":[{"citation_id":evidence[0]["citation_id"], "text":text}]})
+        text = (
+            "Fabricated statement." if "reject" in question else quote_units(evidence[0]["text"])[0]
+        )
+        return json.dumps(
+            {
+                "status": "answer",
+                "claims": [{"citation_id": evidence[0]["citation_id"], "text": text}],
+            }
+        )
 
 
 class BrowserTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = TemporaryDirectory()
-        settings = Settings(Path(cls.tmp.name), {"alice":ALICE,"bob":BOB})
+        settings = Settings(Path(cls.tmp.name), {"alice": ALICE, "bob": BOB})
         cls.sock = socket.socket()
-        cls.sock.bind(("127.0.0.1",0))
+        cls.sock.bind(("127.0.0.1", 0))
         cls.sock.listen(128)
         cls.url = "http://127.0.0.1:" + str(cls.sock.getsockname()[1])
-        config = uvicorn.Config(create_app(settings, provider=HashingEncoder(), generator=ModelDouble()),
-                                log_level="error", access_log=False)
+        config = uvicorn.Config(
+            create_app(settings, provider=HashingEncoder(), generator=ModelDouble()),
+            log_level="error",
+            access_log=False,
+        )
         cls.server = uvicorn.Server(config)
-        cls.thread = Thread(target=cls.server.run, kwargs={"sockets":[cls.sock]}, daemon=True)
+        cls.thread = Thread(target=cls.server.run, kwargs={"sockets": [cls.sock]}, daemon=True)
         cls.thread.start()
-        deadline = monotonic()+10
-        while not cls.server.started and monotonic()<deadline:
-            sleep(.05)
+        deadline = monotonic() + 10
+        while not cls.server.started and monotonic() < deadline:
+            sleep(0.05)
         if not cls.server.started:
             raise RuntimeError("Local application did not start")
         cls.pw = sync_playwright().start()
-        launch = {"headless":True}
+        launch = {"headless": True}
         if os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"):
             launch["executable_path"] = os.environ["PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"]
         cls.browser = cls.pw.chromium.launch(**launch)
@@ -60,7 +71,7 @@ class BrowserTests(unittest.TestCase):
         cls.tmp.cleanup()
 
     def setUp(self):
-        self.context = self.browser.new_context(viewport={"width":1440,"height":960})
+        self.context = self.browser.new_context(viewport={"width": 1440, "height": 960})
         self.page = self.context.new_page()
         self.requests, self.errors = [], []
         self.page.on("request", lambda req: self.requests.append(req.url))
@@ -69,7 +80,7 @@ class BrowserTests(unittest.TestCase):
 
     def tearDown(self):
         self.assertFalse(self.errors, self.errors)
-        self.assertTrue(all(url.startswith(self.url+"/") for url in self.requests), self.requests)
+        self.assertTrue(all(url.startswith(self.url + "/") for url in self.requests), self.requests)
         self.context.close()
 
     def screenshot(self, name):
@@ -85,7 +96,7 @@ class BrowserTests(unittest.TestCase):
         expect(self.page.locator("#connection-status")).to_have_text("Connected")
 
     def select_view(self, name):
-        self.page.locator('[data-view="'+name+'"]').click()
+        self.page.locator('[data-view="' + name + '"]').click()
 
     def ask(self, question, mode="query", retrieval="lexical"):
         self.page.locator("#answer-mode").select_option(mode)
@@ -114,14 +125,22 @@ class BrowserTests(unittest.TestCase):
         expect(p.locator("#evidence-list img")).to_have_count(0)
         self.select_view("documents")
         p.on("dialog", lambda dialog: dialog.accept())
-        p.get_by_role("button", name="Delete "+malicious_title, exact=True).click()
+        p.get_by_role("button", name="Delete " + malicious_title, exact=True).click()
         expect(p.locator("#document-rows")).not_to_contain_text(malicious_title)
         title = "Bicycle workshop manual"
         p.locator("#doc-title").fill(title)
-        p.locator("#doc-text").fill("The bicycle workshop closes at six. Please return borrowed tools.")
+        p.locator("#doc-text").fill(
+            "The bicycle workshop closes at six. Please return borrowed tools."
+        )
         p.locator("#text-button").click()
         expect(p.locator("#document-rows")).to_contain_text(title)
-        p.locator("#file-input").set_input_files({"name":"sample.md","mimeType":"text/markdown","buffer":b"The observatory telescope closes at ten."})
+        p.locator("#file-input").set_input_files(
+            {
+                "name": "sample.md",
+                "mimeType": "text/markdown",
+                "buffer": b"The observatory telescope closes at ten.",
+            }
+        )
         p.locator("#upload-button").click()
         expect(p.locator("#document-rows")).to_contain_text("sample.md")
         self.screenshot("desktop-documents")
@@ -132,7 +151,9 @@ class BrowserTests(unittest.TestCase):
         expect(p.locator("#evidence-list img")).to_have_count(0)
         self.ask("bicycle workshop", mode="answer")
         expect(p.locator(".message.response").last).to_contain_text("Exact source units verified")
-        expect(p.locator(".message.response").last).to_contain_text("The bicycle workshop closes at six.")
+        expect(p.locator(".message.response").last).to_contain_text(
+            "The bicycle workshop closes at six."
+        )
         self.screenshot("desktop-research")
         self.ask("bicycle reject", mode="answer")
         expect(p.locator(".message.response").last).to_contain_text("Proposal rejected")
@@ -146,14 +167,16 @@ class BrowserTests(unittest.TestCase):
         expect(p.locator("#answer-eval-status")).to_contain_text("No measured answer accuracy")
         self.screenshot("desktop-evaluation")
         self.select_view("documents")
-        p.get_by_role("button", name="Delete "+title, exact=True).click()
+        p.get_by_role("button", name="Delete " + title, exact=True).click()
         expect(p.locator("#document-rows")).not_to_contain_text(title)
         self.select_view("query")
         expect(p.locator("#empty-research")).to_be_visible()
         p.locator("#disconnect").click()
         expect(p.locator("#connect-panel")).to_be_visible()
         expect(p.locator("#workspace")).not_to_be_visible()
-        self.assertEqual(p.evaluate("Object.keys(localStorage).length + Object.keys(sessionStorage).length"), 0)
+        self.assertEqual(
+            p.evaluate("Object.keys(localStorage).length + Object.keys(sessionStorage).length"), 0
+        )
         self.connect(BOB)
         self.select_view("documents")
         expect(p.locator("#document-empty")).to_be_visible()
@@ -176,7 +199,7 @@ class BrowserTests(unittest.TestCase):
         self.assertLessEqual(widths["width"], 390, widths)
 
     def test_responsive_layout(self):
-        self.page.set_viewport_size({"width":390,"height":844})
+        self.page.set_viewport_size({"width": 390, "height": 844})
         self.connect(BOB)
         expect(self.page.locator("#query-form")).to_be_visible()
         self.screenshot("mobile-research")
@@ -204,7 +227,19 @@ class BrowserTests(unittest.TestCase):
         self.connect(BOB)
         for route in pending:
             try:
-                route.fulfill(json={"status":"evidence_found","evidence":[{"title":"STALE SECRET","text":"STALE SECRET","location":"text","citation_id":"x"}]})
+                route.fulfill(
+                    json={
+                        "status": "evidence_found",
+                        "evidence": [
+                            {
+                                "title": "STALE SECRET",
+                                "text": "STALE SECRET",
+                                "location": "text",
+                                "citation_id": "x",
+                            }
+                        ],
+                    }
+                )
             except Exception:
                 pass  # Browser may already have canceled the aborted request.
         expect(self.page.locator("#empty-research")).to_be_visible()

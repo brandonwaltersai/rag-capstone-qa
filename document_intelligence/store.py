@@ -1,4 +1,5 @@
 """Per-principal SQLite stores: no shared index or cross-principal ranking."""
+
 from contextlib import contextmanager
 from datetime import datetime, timezone
 import hashlib
@@ -8,7 +9,12 @@ import sqlite3
 import unicodedata
 from uuid import uuid4
 from .ingest import Section, chunk_sections
-from .retrieval import MAX_VECTOR_PASSAGES, RetrievalUnavailable, vector_rank, reciprocal_rank_fusion
+from .retrieval import (
+    MAX_VECTOR_PASSAGES,
+    RetrievalUnavailable,
+    vector_rank,
+    reciprocal_rank_fusion,
+)
 
 ACCENTS = "\u0300-\u036f"
 
@@ -19,9 +25,17 @@ def _words(text):
 
 def _fold_accents(word):
     """Drop single accents, as FTS5's unicode61 tokenizer does by default."""
-    return re.sub(rf"[{ACCENTS}]", "", "".join(
-        parts[0] if len(parts := unicodedata.normalize("NFD", char)) == 2 and re.match(rf"[{ACCENTS}]", parts[1]) else char
-        for char in word))
+    return re.sub(
+        rf"[{ACCENTS}]",
+        "",
+        "".join(
+            parts[0]
+            if len(parts := unicodedata.normalize("NFD", char)) == 2
+            and re.match(rf"[{ACCENTS}]", parts[1])
+            else char
+            for char in word
+        ),
+    )
 
 
 class QuotaExceeded(ValueError):
@@ -59,24 +73,43 @@ class DocumentStore:
     def add(self, title: str, source: str, sections: list[Section]):
         doc_id = uuid4().hex
         chunks = list(chunk_sections(sections))
-        doc = {"id": doc_id, "title": title, "source": source,
-               "created_at": datetime.now(timezone.utc).isoformat(), "chunk_count": len(chunks)}
+        doc = {
+            "id": doc_id,
+            "title": title,
+            "source": source,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "chunk_count": len(chunks),
+        }
         with self.connection() as conn:
             # BEGIN IMMEDIATE serializes the check and insert across concurrent
             # writers; quota decisions cannot race with a second insert.
             conn.execute("BEGIN IMMEDIATE")
-            count, passages = conn.execute("SELECT count(*),COALESCE(sum(chunk_count),0) FROM docs").fetchone()
+            count, passages = conn.execute(
+                "SELECT count(*),COALESCE(sum(chunk_count),0) FROM docs"
+            ).fetchone()
             if count + 1 > self.max_documents or passages + len(chunks) > self.max_passages:
                 raise QuotaExceeded("Document or indexed-passage budget exceeded")
-            conn.execute("INSERT INTO docs VALUES (:id,:title,:source,:created_at,:chunk_count)", doc)
-            conn.executemany("INSERT INTO passages VALUES (?,?,?,?)",
-                ((doc_id, f"{doc_id}:{i}", chunk.location, chunk.text) for i, chunk in enumerate(chunks, 1)))
+            conn.execute(
+                "INSERT INTO docs VALUES (:id,:title,:source,:created_at,:chunk_count)", doc
+            )
+            conn.executemany(
+                "INSERT INTO passages VALUES (?,?,?,?)",
+                (
+                    (doc_id, f"{doc_id}:{i}", chunk.location, chunk.text)
+                    for i, chunk in enumerate(chunks, 1)
+                ),
+            )
         return doc
 
     def list(self, limit: int, offset: int):
         with self.connection() as conn:
-            return [dict(row) for row in conn.execute(
-                "SELECT * FROM docs ORDER BY created_at DESC,id LIMIT ? OFFSET ?", (limit, offset))]
+            return [
+                dict(row)
+                for row in conn.execute(
+                    "SELECT * FROM docs ORDER BY created_at DESC,id LIMIT ? OFFSET ?",
+                    (limit, offset),
+                )
+            ]
 
     def delete(self, doc_id: str):
         with self.connection() as conn:
@@ -102,10 +135,12 @@ class DocumentStore:
         if not tokens:
             return []
         expression = " OR ".join('"' + token + '"' for token in tokens)
-        rows = conn.execute("""SELECT p.doc_id, d.title, p.citation_id, p.location, p.text
+        rows = conn.execute(
+            """SELECT p.doc_id, d.title, p.citation_id, p.location, p.text
             FROM passages AS p JOIN docs AS d ON d.id=p.doc_id
             WHERE passages MATCH ? ORDER BY bm25(passages), d.title, p.citation_id LIMIT ?""",
-            (expression, limit))
+            (expression, limit),
+        )
         return [dict(row) for row in rows]
 
     def search(self, query: str, top_k: int, mode="lexical", provider=None, min_similarity=0.35):
@@ -118,13 +153,21 @@ class DocumentStore:
                 return self._lexical(conn, query, top_k)
             # Both candidate lists use one read snapshot of this principal's own store.
             conn.execute("BEGIN")
-            passages = [dict(row) for row in conn.execute("""
+            passages = [
+                dict(row)
+                for row in conn.execute(
+                    """
                 SELECT p.doc_id, d.title, p.citation_id, p.location, p.text
                 FROM passages AS p JOIN docs AS d ON d.id=p.doc_id
                 ORDER BY d.title, p.citation_id LIMIT ?
-                """, (MAX_VECTOR_PASSAGES + 1,))]
+                """,
+                    (MAX_VECTOR_PASSAGES + 1,),
+                )
+            ]
             if len(passages) > MAX_VECTOR_PASSAGES:
                 raise RetrievalUnavailable("Vector passage limit exceeded")
             lexical = self._lexical(conn, query, MAX_VECTOR_PASSAGES) if mode == "hybrid" else []
         vector = vector_rank(query, passages, provider, min_similarity)
-        return vector[:top_k] if mode == "vector" else reciprocal_rank_fusion(lexical, vector, top_k)
+        return (
+            vector[:top_k] if mode == "vector" else reciprocal_rank_fusion(lexical, vector, top_k)
+        )

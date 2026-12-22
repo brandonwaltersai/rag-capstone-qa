@@ -1,4 +1,5 @@
 """Offline regression tests; these do not simulate real model quality."""
+
 import hashlib
 import json
 from pathlib import Path
@@ -17,11 +18,15 @@ class ManifestTests(unittest.TestCase):
             weights = b"synthetic test weights"
             config = b"{}"
             spec = {
-                "repo": "test/local", "revision": "a" * 40, "weight_bytes": len(weights),
+                "repo": "test/local",
+                "revision": "a" * 40,
+                "weight_bytes": len(weights),
                 "weight_sha256": hashlib.sha256(weights).hexdigest(),
                 "files": ("model.safetensors", "config.json"),
-                "files_sha256": {"model.safetensors": hashlib.sha256(weights).hexdigest(),
-                                 "config.json": hashlib.sha256(config).hexdigest()}
+                "files_sha256": {
+                    "model.safetensors": hashlib.sha256(weights).hexdigest(),
+                    "config.json": hashlib.sha256(config).hexdigest(),
+                },
             }
             (root / "model.safetensors").write_bytes(weights)
             (root / "config.json").write_bytes(config)
@@ -49,23 +54,32 @@ class CitationStyleTests(unittest.TestCase):
     def test_short_citations_are_benchmark_only_and_not_gold_labels(self):
         class Probe:
             name = "test-double"
+
             def __init__(self):
                 self.calls = []
+
             def propose(self, question, evidence):
                 self.calls.append(evidence)
                 return json.dumps({"status": "abstain", "claims": []})
+
         fixture = Path("eval/document_intelligence")
         for style in ("stable-short", "runtime"):
             provider = Probe()
-            report = answer_benchmark.run(fixture / "fixtures.json", fixture / "answer_labels.json",
-                                          provider, citation_style=style)
+            report = answer_benchmark.run(
+                fixture / "fixtures.json",
+                fixture / "answer_labels.json",
+                provider,
+                citation_style=style,
+            )
             self.assertEqual(report["citation_style"], style)
             self.assertTrue(provider.calls)
             for evidence in provider.calls:
                 self.assertTrue(all(set(p) == {"citation_id", "text"} for p in evidence))
                 if style == "stable-short":
-                    self.assertEqual([p["citation_id"] for p in evidence],
-                                     [f"E{i}" for i in range(1, len(evidence)+1)])
+                    self.assertEqual(
+                        [p["citation_id"] for p in evidence],
+                        [f"E{i}" for i in range(1, len(evidence) + 1)],
+                    )
                 else:
                     self.assertTrue(all(":" in p["citation_id"] for p in evidence))
             self.assertEqual(report["metrics"]["provider_error_count"], 0)

@@ -3,6 +3,7 @@
 These are local reference controls, not a reverse proxy, distributed rate
 limiter, or production audit system.
 """
+
 import asyncio
 from collections import Counter
 import json
@@ -18,11 +19,18 @@ from .settings import MAX_REQUEST_BYTES
 
 LOGGER = logging.getLogger("docint.operations")
 KNOWN_PATHS = {
-    "/": "workspace", "/health": "health", "/ready": "ready",
-    "/docs": "docs", "/openapi.json": "docs",
-    "/v1/capabilities": "capabilities", "/v1/evaluation": "evaluation",
-    "/v1/operations": "operations", "/v1/documents": "documents",
-    "/v1/documents/upload": "upload", "/v1/query": "query", "/v1/answer": "answer",
+    "/": "workspace",
+    "/health": "health",
+    "/ready": "ready",
+    "/docs": "docs",
+    "/openapi.json": "docs",
+    "/v1/capabilities": "capabilities",
+    "/v1/evaluation": "evaluation",
+    "/v1/operations": "operations",
+    "/v1/documents": "documents",
+    "/v1/documents/upload": "upload",
+    "/v1/query": "query",
+    "/v1/answer": "answer",
 }
 
 
@@ -52,7 +60,10 @@ class OperationalState:
         with self._lock:
             if self._active >= self.settings.max_inflight:
                 return False
-            if principal is not None and self._principal_active[principal] >= self.settings.max_principal_inflight:
+            if (
+                principal is not None
+                and self._principal_active[principal] >= self.settings.max_principal_inflight
+            ):
                 return False
             self._active += 1
             if principal is not None:
@@ -78,10 +89,15 @@ class OperationalState:
         with self._lock:
             counts = dict(self._requests[principal])
             completed = sum(counts.values())
-            return {"scope": "current_principal_process_lifetime",
-                    "completed_requests": completed, "status_classes": counts,
-                    "route_counts": dict(self._routes[principal]),
-                    "mean_duration_ms": round(self._duration[principal] / completed, 3) if completed else None}
+            return {
+                "scope": "current_principal_process_lifetime",
+                "completed_requests": completed,
+                "status_classes": counts,
+                "route_counts": dict(self._routes[principal]),
+                "mean_duration_ms": round(self._duration[principal] / completed, 3)
+                if completed
+                else None,
+            }
 
 
 def _header_values(scope, name):
@@ -122,14 +138,21 @@ class OperationalMiddleware:
             if message["type"] == "http.response.start":
                 status = message["status"]
                 response_started = True
-                headers = [(k, v) for k, v in message.get("headers", [])
-                           if k.lower() not in {b"cache-control", b"x-request-id"}]
-                headers.extend([(b"cache-control", b"no-store"), (b"x-request-id", request_id.encode("ascii"))])
+                headers = [
+                    (k, v)
+                    for k, v in message.get("headers", [])
+                    if k.lower() not in {b"cache-control", b"x-request-id"}
+                ]
+                headers.extend(
+                    [(b"cache-control", b"no-store"), (b"x-request-id", request_id.encode("ascii"))]
+                )
                 message = {**message, "headers": headers}
             await send(message)
 
         async def reject(code, detail, headers=None):
-            await JSONResponse({"detail": detail}, status_code=code, headers=headers)(scope, receive, send_wrapped)
+            await JSONResponse({"detail": detail}, status_code=code, headers=headers)(
+                scope, receive, send_wrapped
+            )
 
         try:
             # Fail closed before parsing potentially expensive JSON or multipart bodies.
@@ -150,8 +173,12 @@ class OperationalMiddleware:
                 if not values:
                     await reject(411, "Content-Length required")
                     return
-                if (len(values) != 1 or not 1 <= len(values[0]) <= 12 or not values[0].isdigit()
-                        or _header_values(scope, b"transfer-encoding")):
+                if (
+                    len(values) != 1
+                    or not 1 <= len(values[0]) <= 12
+                    or not values[0].isdigit()
+                    or _header_values(scope, b"transfer-encoding")
+                ):
                     await reject(400, "Invalid request framing")
                     return
                 length = int(values[0])
@@ -217,6 +244,16 @@ class OperationalMiddleware:
             if self.settings.audit_log:
                 # Request IDs and bounded route categories only; host operator logs are
                 # optional, aggregate traffic metadata, not forensic audit evidence.
-                LOGGER.warning("%s", json.dumps({"event":"request_completed", "request_id":request_id,
-                                                  "route":label, "status":status,
-                                                  "duration_ms":round(duration, 3)}, separators=(",", ":")))
+                LOGGER.warning(
+                    "%s",
+                    json.dumps(
+                        {
+                            "event": "request_completed",
+                            "request_id": request_id,
+                            "route": label,
+                            "status": status,
+                            "duration_ms": round(duration, 3),
+                        },
+                        separators=(",", ":"),
+                    ),
+                )

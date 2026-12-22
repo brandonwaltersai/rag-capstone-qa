@@ -3,6 +3,7 @@
 No restore-over-existing-data command is provided. The copied database
 contains plaintext documents; keep the backup directory private.
 """
+
 import argparse
 from contextlib import closing
 from hashlib import sha256
@@ -51,8 +52,12 @@ def backup(data_dir: Path, principal: str, output_dir: Path):
             os.fsync(file.fileno())
         # Publish atomically without overwriting an existing snapshot.
         os.link(temporary, destination)
-        return {"backup_file": filename, "sha256": digest.hexdigest(),
-                "bytes": destination.stat().st_size, "integrity_check": "ok"}
+        return {
+            "backup_file": filename,
+            "sha256": digest.hexdigest(),
+            "bytes": destination.stat().st_size,
+            "integrity_check": "ok",
+        }
     finally:
         temporary.unlink(missing_ok=True)
 
@@ -66,7 +71,9 @@ def main():
     try:
         result = backup(args.data_dir, args.principal, args.output_dir)
     except (OSError, ValueError, sqlite3.Error):
-        parser.exit(1, "Backup failed; verify the source, private directory and destination availability.\n")
+        parser.exit(
+            1, "Backup failed; verify the source, private directory and destination availability.\n"
+        )
     print(json.dumps(result))
 
 

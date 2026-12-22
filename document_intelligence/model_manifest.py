@@ -1,4 +1,5 @@
 """Pinned public model identities for the CPU-only synthetic experiment."""
+
 from hashlib import file_digest
 from pathlib import Path
 
@@ -20,9 +21,18 @@ MODELS = {
             "tokenizer_config.json": "acb92769e8195aabd29b7b2137a9e6d6e25c476a4f15aa4355c233426c61576b",
             "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3",
         },
-        "files": ("model.safetensors", "config.json", "config_sentence_transformers.json",
-                  "modules.json", "sentence_bert_config.json", "1_Pooling/config.json",
-                  "tokenizer_config.json", "tokenizer.json", "special_tokens_map.json", "vocab.txt"),
+        "files": (
+            "model.safetensors",
+            "config.json",
+            "config_sentence_transformers.json",
+            "modules.json",
+            "sentence_bert_config.json",
+            "1_Pooling/config.json",
+            "tokenizer_config.json",
+            "tokenizer.json",
+            "special_tokens_map.json",
+            "vocab.txt",
+        ),
     },
     "generation": {
         "repo": "HuggingFaceTB/SmolLM2-360M-Instruct",
@@ -39,28 +49,41 @@ MODELS = {
             "tokenizer_config.json": "4ec77d44f62efeb38d7e044a1db318f6a939438425312dfa333b8382dbad98df",
             "vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79",
         },
-        "files": ("model.safetensors", "config.json", "generation_config.json",
-                  "tokenizer.json", "tokenizer_config.json", "special_tokens_map.json",
-                  "merges.txt", "vocab.json"),
+        "files": (
+            "model.safetensors",
+            "config.json",
+            "generation_config.json",
+            "tokenizer.json",
+            "tokenizer_config.json",
+            "special_tokens_map.json",
+            "merges.txt",
+            "vocab.json",
+        ),
     },
-    "generation_qwen": {'repo': 'Qwen/Qwen2.5-0.5B-Instruct',
-     'revision': '7ae557604adf67be50417f59c2c2f167def9a775',
-     'weight_sha256': 'fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe',
-     'weight_bytes': 988097824,
-     'files': ['model.safetensors',
-               'config.json',
-               'generation_config.json',
-               'merges.txt',
-               'tokenizer.json',
-               'tokenizer_config.json',
-               'vocab.json'],
-     'files_sha256': {'model.safetensors': 'fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe',
-                      'config.json': '18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45',
-                      'generation_config.json': 'e558847a8b4402616f1273797b015104dc266fe4b520056fca88823ba8f8ebe6',
-                      'merges.txt': '599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3',
-                      'tokenizer.json': 'c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539',
-                      'tokenizer_config.json': '5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583',
-                      'vocab.json': 'ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910'}},
+    "generation_qwen": {
+        "repo": "Qwen/Qwen2.5-0.5B-Instruct",
+        "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+        "weight_sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+        "weight_bytes": 988097824,
+        "files": [
+            "model.safetensors",
+            "config.json",
+            "generation_config.json",
+            "merges.txt",
+            "tokenizer.json",
+            "tokenizer_config.json",
+            "vocab.json",
+        ],
+        "files_sha256": {
+            "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+            "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+            "generation_config.json": "e558847a8b4402616f1273797b015104dc266fe4b520056fca88823ba8f8ebe6",
+            "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+            "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+            "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+            "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+        },
+    },
 }
 
 
@@ -79,9 +102,17 @@ def verify_model(directory: Path, kind: str) -> dict:
         raise ValueError(f"Unexpected or missing {kind} model files")
     hashes = {filename: file_hash(directory / filename) for filename in sorted(expected)}
     weight = directory / "model.safetensors"
-    if hashes["model.safetensors"] != spec["weight_sha256"] or weight.stat().st_size != spec["weight_bytes"]:
+    if (
+        hashes["model.safetensors"] != spec["weight_sha256"]
+        or weight.stat().st_size != spec["weight_bytes"]
+    ):
         raise ValueError(f"{kind} weights differ from pinned SHA-256/size")
     if hashes != spec["files_sha256"]:
         raise ValueError(f"{kind} configuration/tokenizer differs from pinned hashes")
-    return {"repo": spec["repo"], "revision": spec["revision"], "license": "Apache-2.0",
-            "files_sha256": hashes, "weight_bytes": spec["weight_bytes"]}
+    return {
+        "repo": spec["repo"],
+        "revision": spec["revision"],
+        "license": "Apache-2.0",
+        "files_sha256": hashes,
+        "weight_bytes": spec["weight_bytes"],
+    }

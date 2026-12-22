@@ -1,0 +1,14 @@
+# Formatting and lint rules for supported code.
+target-version = "py312"
+line-length = 100
+# Preserved research and the original capstone keep the form they were run in.
+extend-exclude = ["eval", "src"]
+
+[lint]
+# Errors, unused code, import order, likely bugs and outdated syntax.
+select = ["E", "F", "W", "I", "B", "UP"]
+# The formatter handles line length; long strings are left alone.
+ignore = ["E501"]
+
+[lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]

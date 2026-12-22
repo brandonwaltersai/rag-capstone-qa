@@ -1,4 +1,5 @@
 """Bounded extractors and source-preserving chunking for local trusted files."""
+
 from dataclasses import dataclass
 from io import BytesIO
 from pathlib import PurePath
@@ -18,10 +19,12 @@ _MIN_WRAPPED_LINE = 40
 class InvalidDocument(ValueError):
     """Unsupported, malformed or oversized input."""
 
+
 @dataclass(frozen=True)
 class Section:
     location: str
     text: str
+
 
 def join_wrapped_lines(text: str) -> str:
     """Replace line breaks inside a sentence with a space.
@@ -34,9 +37,13 @@ def join_wrapped_lines(text: str) -> str:
     previous = lines[0].strip()
     for line in lines[1:]:
         current = line.strip()
-        wrapped = (previous and current and previous[-1] not in ".!?:"
-                   and not _LIST_ITEM.match(line)
-                   and (current[0].islower() or len(previous) >= _MIN_WRAPPED_LINE))
+        wrapped = (
+            previous
+            and current
+            and previous[-1] not in ".!?:"
+            and not _LIST_ITEM.match(line)
+            and (current[0].islower() or len(previous) >= _MIN_WRAPPED_LINE)
+        )
         joined.append((" " if wrapped else "\n") + line)
         previous = current
     return "".join(joined)
@@ -59,8 +66,10 @@ def _validate(sections: list[Section]) -> list[Section]:
         raise InvalidDocument("No extractable text; scanned PDFs require OCR")
     return clean
 
+
 def extract_text(text: str) -> list[Section]:
     return _validate([Section("text", text)])
+
 
 def extract_file(filename: str, data: bytes) -> list[Section]:
     if not data or len(data) > MAX_UPLOAD_BYTES:
@@ -73,6 +82,7 @@ def extract_file(filename: str, data: bytes) -> list[Section]:
             if not data.startswith(b"%PDF-"):
                 raise InvalidDocument("File does not have a valid PDF signature")
             from pypdf import PdfReader
+
             reader = PdfReader(BytesIO(data))
             if reader.is_encrypted:
                 raise InvalidDocument("Encrypted PDFs are not supported")
@@ -96,6 +106,7 @@ def extract_file(filename: str, data: bytes) -> list[Section]:
                 if "word/document.xml" not in archive.namelist():
                     raise InvalidDocument("File is not a Word document")
             from docx import Document
+
             doc = Document(BytesIO(data))
             sections = [Section(f"paragraph {i}", p.text) for i, p in enumerate(doc.paragraphs, 1)]
             # Paragraph body only in this milestone; tables and images are excluded.
@@ -108,6 +119,7 @@ def extract_file(filename: str, data: bytes) -> list[Section]:
     except Exception:
         # Parser details and input content must not be returned to callers.
         raise InvalidDocument("Document could not be parsed") from None
+
 
 def sentence_spans(text: str) -> list[tuple[int, int]]:
     """Start and end of each sentence or line, without surrounding whitespace."""
@@ -147,10 +159,13 @@ def chunk_sections(sections: list[Section], max_chars=MAX_QUOTE_CHARS, overlap=1
         pending: list[tuple[int, int]] = []
         for start, end in sentence_spans(text):
             if pending and end - pending[0][0] > max_chars:
-                yield Section(section.location, text[pending[0][0]:pending[-1][1]])
+                yield Section(section.location, text[pending[0][0] : pending[-1][1]])
                 # Repeat trailing sentences for context when they fit.
-                pending = [span for span in pending
-                           if pending[-1][1] - span[0] <= overlap and end - span[0] <= max_chars]
+                pending = [
+                    span
+                    for span in pending
+                    if pending[-1][1] - span[0] <= overlap and end - span[0] <= max_chars
+                ]
             if end - start > max_chars:
                 for piece in _split_long_sentence(text[start:end], max(max_chars, MAX_QUOTE_CHARS)):
                     yield Section(section.location, piece)
@@ -158,4 +173,4 @@ def chunk_sections(sections: list[Section], max_chars=MAX_QUOTE_CHARS, overlap=1
             else:
                 pending.append((start, end))
         if pending:
-            yield Section(section.location, text[pending[0][0]:pending[-1][1]])
+            yield Section(section.location, text[pending[0][0] : pending[-1][1]])
