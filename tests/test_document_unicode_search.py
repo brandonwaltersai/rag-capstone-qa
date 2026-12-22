@@ -1,3 +1,4 @@
+import unicodedata
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -28,6 +29,14 @@ class UnicodeSearchTests(unittest.TestCase):
 
     def test_composed_and_decomposed_accents_match(self):
         self.assertTrue(self.found("Send the r\u00e9sum\u00e9s today.", "re\u0301sume\u0301s"))
+
+    def test_composed_and_decomposed_text_match_in_both_directions(self):
+        for word in ("\ud55c\uad6d\uc5b4", "r\u00e9sum\u00e9s", "ti\u1ebfng"):
+            for stored in ("NFC", "NFD"):
+                for typed in ("NFC", "NFD"):
+                    with self.subTest(word=word, stored=stored, typed=typed):
+                        text = f"{stored} {typed} {unicodedata.normalize(stored, word)}"
+                        self.assertTrue(self.found(text, unicodedata.normalize(typed, word)))
 
     def test_both_spellings_in_one_query_are_searched(self):
         self.store.add("a", "text", [Section("text", "Straße")])
