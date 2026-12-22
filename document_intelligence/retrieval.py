@@ -9,6 +9,8 @@ from threading import Lock
 from typing import Protocol
 import re
 
+from .diagnostics import log_failure
+
 MAX_VECTOR_PASSAGES = 256
 MAX_EMBEDDING_DIM = 4096
 RRF_OFFSET = 60
@@ -113,7 +115,8 @@ def vector_rank(query: str, passages: list[dict], provider: EmbeddingProvider,
         return [p for _, p in sorted(
             scored, key=lambda item: (-item[0], item[1]["title"], item[1]["citation_id"])
         )]
-    except Exception:
+    except Exception as error:
+        log_failure("embedding", error)
         # Do not return provider diagnostics or document content to callers.
         raise RetrievalUnavailable("Embedding provider failed") from None
 

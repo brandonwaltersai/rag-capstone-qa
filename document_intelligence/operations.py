@@ -13,6 +13,7 @@ from uuid import uuid4
 
 from starlette.responses import JSONResponse
 
+from .diagnostics import log_failure
 from .settings import MAX_REQUEST_BYTES
 
 LOGGER = logging.getLogger("docint.operations")
@@ -202,8 +203,9 @@ class OperationalMiddleware:
                 next_receive = replay
 
             await self.app(scope, next_receive, send_wrapped)
-        except Exception:
+        except Exception as error:
             # Never echo exception content, raw paths, request headers or model output.
+            log_failure("request", error, request_id=request_id, route=label)
             if response_started:
                 raise RuntimeError("Response interrupted") from None
             await reject(500, "Internal service error")

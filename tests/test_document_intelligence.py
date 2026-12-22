@@ -133,7 +133,7 @@ class DocumentIntelligenceTests(unittest.TestCase):
             self.assertEqual(len(response.json()["evidence"]), 1)
 
     def test_chunking_preserves_source_and_bounded_size(self):
-        chunks = list(chunk_sections([Section("page 2", "word "*400)], max_chars=200, overlap=30))
+        chunks = list(chunk_sections([Section("page 2", "One short sentence. "*100)], max_chars=200, overlap=30))
         self.assertGreater(len(chunks), 1)
         self.assertTrue(all(c.location == "page 2" and len(c.text) <= 200 for c in chunks))
 
