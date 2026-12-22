@@ -6,16 +6,8 @@ required. The original API and historical capstone remain unchanged.
 
 ## Launch on a trusted local host
 
-From the repository root:
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements/app.txt
-export DOCINT_API_KEYS="$(python -c 'import json,secrets; print(json.dumps({"local-user": secrets.token_urlsafe(32)}))')"
-export DOCINT_DATA_DIR=.docint-data
-uvicorn document_intelligence.api:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log
-```
+Install and start the application with the
+[setup guide](document-intelligence.md#local-launch).
 
 Open http://127.0.0.1:8000/ in your browser and enter the configured local
 user's bearer token. Obtain that token from the environment you configured;
