@@ -90,6 +90,7 @@ class DocumentStore:
             ).fetchone()
             if count + 1 > self.max_documents or passages + len(chunks) > self.max_passages:
                 raise QuotaExceeded("Document or indexed-passage budget exceeded")
+            duplicate_of = self._title_of_copy(conn, [chunk.text for chunk in chunks])
             conn.execute(
                 "INSERT INTO docs VALUES (:id,:title,:source,:created_at,:chunk_count)", doc
             )
@@ -100,7 +101,19 @@ class DocumentStore:
                     for i, chunk in enumerate(chunks, 1)
                 ),
             )
-        return doc
+        return {**doc, "duplicate_of": duplicate_of}
+
+    @staticmethod
+    def _title_of_copy(conn, texts):
+        """Title of a stored document with exactly these passages, if there is one."""
+        stored = {}
+        for row in conn.execute(
+            """SELECT d.id, d.title, p.text FROM passages AS p JOIN docs AS d ON d.id=p.doc_id
+            WHERE d.chunk_count=? ORDER BY p.rowid""",
+            (len(texts),),
+        ):
+            stored.setdefault((row["id"], row["title"]), []).append(row["text"])
+        return next((title for (_, title), copy in stored.items() if copy == texts), None)
 
     def list(self, limit: int, offset: int):
         with self.connection() as conn:
