@@ -3,12 +3,17 @@
 An ID proves membership of the retrieved source snapshot, not relevance or
 entailment. This adapter is opt-in and is not wired into the runtime API.
 """
+
 import json
 import re
 
 from .generation import (
-    MAX_CLAIMS, MAX_PROPOSAL_CHARS, GenerationUnavailable, InvalidProposal,
-    quote_units, _unique_keys,
+    MAX_CLAIMS,
+    MAX_PROPOSAL_CHARS,
+    GenerationUnavailable,
+    InvalidProposal,
+    _unique_keys,
+    quote_units,
 )
 
 MAX_SOURCE_UNITS = 32
@@ -37,7 +42,7 @@ def enumerate_units(evidence):
             seen.add(key)
             if len(units) >= MAX_SOURCE_UNITS:
                 raise GenerationUnavailable("Source-unit budget exceeded")
-            units[f"U{len(units)+1:02}"] = {"citation_id": key[0], "text": text}
+            units[f"U{len(units) + 1:02}"] = {"citation_id": key[0], "text": text}
     if not units:
         raise GenerationUnavailable("No usable source units")
     return units
@@ -64,8 +69,7 @@ def selection_to_quote_proposal(raw, units):
         raise InvalidProposal("Unknown or duplicate selection ID")
     # Remap only from trusted request snapshot. The caller then passes this
     # proposal through the original strict verify_proposal gate.
-    return json.dumps({"status": "answer", "claims": [units[i] for i in ids]},
-                      ensure_ascii=False)
+    return json.dumps({"status": "answer", "claims": [units[i] for i in ids]}, ensure_ascii=False)
 
 
 class UnitSelectionProvider:
@@ -79,9 +83,10 @@ class UnitSelectionProvider:
 
     def propose(self, question, evidence):
         units = enumerate_units(evidence)
-        raw = self.selector.propose(question, [
-            {"unit_id": alias, "text": source["text"]} for alias, source in units.items()
-        ])
+        raw = self.selector.propose(
+            question,
+            [{"unit_id": alias, "text": source["text"]} for alias, source in units.items()],
+        )
         try:
             proposal = selection_to_quote_proposal(raw, units)
         except InvalidProposal:
@@ -96,18 +101,22 @@ class UnitSelectionProvider:
         return proposal
 
     def statistics(self):
-        return {"invalid_selection_contracts": self.invalid_contract,
-                "valid_answer_proposals": self.valid_answers,
-                "valid_abstention_proposals": self.valid_abstentions}
+        return {
+            "invalid_selection_contracts": self.invalid_contract,
+            "valid_answer_proposals": self.valid_answers,
+            "valid_abstention_proposals": self.valid_abstentions,
+        }
 
 
 class LexicalUnitBaseline:
     """No-model control: top sentence by unique token overlap; zero => abstain."""
+
     name = "lexical-top-one-unit"
 
     def propose(self, question, evidence):
         def tokens(text):
             return set(re.findall(r"[^\W_]+", text.casefold()))
+
         query = tokens(question)
         # max() preserves first candidate in a tie, which is retrieval order.
         best = max(evidence, key=lambda unit: len(query & tokens(unit["text"])))

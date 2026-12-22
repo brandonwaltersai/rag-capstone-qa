@@ -90,6 +90,14 @@ To run the tests:
 .venv/bin/python -m unittest discover -s tests -p 'test_*.py'
 ```
 
+Before committing, format and check the code. The same checks run on every pull
+request:
+
+```bash
+.venv/bin/ruff format .
+.venv/bin/ruff check .
+```
+
 ## Status
 
 | Part | Status |

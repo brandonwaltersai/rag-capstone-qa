@@ -2,12 +2,13 @@
 
 No vectors or source text are cached across requests or principals.
 """
+
+import re
 from hashlib import blake2b
 from math import isfinite, sqrt
 from pathlib import Path
 from threading import Lock
 from typing import Protocol
-import re
 
 from .diagnostics import log_failure
 
@@ -28,6 +29,7 @@ class EmbeddingProvider(Protocol):
 
 class HashingEncoder:
     """Deterministic char-trigram baseline, NOT a learned semantic encoder."""
+
     name = "hashing-char3-2048-v1"
     dimension = 2048
 
@@ -38,7 +40,7 @@ class HashingEncoder:
             for token in re.findall(r"[^\W_]+", text.casefold()):
                 token = "^" + token + "$"
                 for i in range(len(token) - 2):
-                    digest = blake2b(token[i:i+3].encode(), digest_size=8).digest()
+                    digest = blake2b(token[i : i + 3].encode(), digest_size=8).digest()
                     bucket = int.from_bytes(digest, "big") % self.dimension
                     vector[bucket] += 1.0
             vectors.append(vector)
@@ -47,6 +49,7 @@ class HashingEncoder:
 
 class LocalSentenceEncoder:
     """Load an operator-supplied Sentence Transformers directory, CPU only."""
+
     name = "local-sentence-transformers"
 
     def __init__(self, model_path: Path):
@@ -54,6 +57,7 @@ class LocalSentenceEncoder:
         if not path.is_dir():
             raise ValueError("Embedding model must be an existing local directory")
         from sentence_transformers import SentenceTransformer
+
         self._model = SentenceTransformer(
             str(path), device="cpu", local_files_only=True, trust_remote_code=False
         )
@@ -62,8 +66,11 @@ class LocalSentenceEncoder:
     def encode(self, texts: list[str]) -> list[list[float]]:
         with self._lock:
             return self._model.encode(
-                texts, batch_size=16, convert_to_numpy=True,
-                show_progress_bar=False, normalize_embeddings=True
+                texts,
+                batch_size=16,
+                convert_to_numpy=True,
+                show_progress_bar=False,
+                normalize_embeddings=True,
             ).tolist()
 
 
@@ -87,15 +94,16 @@ def _normalized_vectors(raw, expected: int):
     for vector in raw:
         if len(vector) != dimension or not all(isfinite(x) for x in vector):
             raise ValueError("Invalid embedding")
-        norm = sqrt(sum(x*x for x in vector))
+        norm = sqrt(sum(x * x for x in vector))
         if not isfinite(norm):
             raise ValueError("Invalid vector norm")
         normalized.append([x / norm for x in vector] if norm else None)
     return normalized
 
 
-def vector_rank(query: str, passages: list[dict], provider: EmbeddingProvider,
-                min_similarity: float) -> list[dict]:
+def vector_rank(
+    query: str, passages: list[dict], provider: EmbeddingProvider, min_similarity: float
+) -> list[dict]:
     if not passages:
         return []
     if len(passages) > MAX_VECTOR_PASSAGES:
@@ -107,14 +115,17 @@ def vector_rank(query: str, passages: list[dict], provider: EmbeddingProvider,
         if vectors[0] is None:
             return []
         scored = []
-        for passage, vector in zip(passages, vectors[1:]):
+        for passage, vector in zip(passages, vectors[1:], strict=True):
             if vector is not None:
-                score = sum(a*b for a, b in zip(vectors[0], vector))
+                score = sum(a * b for a, b in zip(vectors[0], vector, strict=True))
                 if score >= min_similarity:
                     scored.append((score, passage))
-        return [p for _, p in sorted(
-            scored, key=lambda item: (-item[0], item[1]["title"], item[1]["citation_id"])
-        )]
+        return [
+            p
+            for _, p in sorted(
+                scored, key=lambda item: (-item[0], item[1]["title"], item[1]["citation_id"])
+            )
+        ]
     except Exception as error:
         log_failure("embedding", error)
         # Do not return provider diagnostics or document content to callers.

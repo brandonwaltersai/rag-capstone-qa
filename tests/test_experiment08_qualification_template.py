@@ -9,9 +9,9 @@ from pathlib import Path
 from eval.experiment08_live import run
 from eval.experiment08_manifest import digest
 from eval.experiment08_runner import evaluate
+from eval.experiment08_scenarios import scenarios as generate
 from eval.experiment11_qualification import preflight
 from eval.qualification_template import COLUMNS, build, compare
-from eval.experiment08_scenarios import scenarios as generate
 
 TEMPLATE = Path("eval/document_intelligence/qualification-template")
 
@@ -42,15 +42,21 @@ class QualificationTemplateTests(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertEqual(len({q["category"] for q in manifest["questions"]}), 7)
         self.assertEqual(run(data=manifest)["metrics"]["system_error"], 0)
-        gold = {q["question_id"]: dict(state=q["expected_response_state"],
-                                       evidence=(q["acceptable_gold_evidence_sets"] or [[]])[0])
-                for q in manifest["questions"]}
+        gold = {
+            q["question_id"]: dict(
+                state=q["expected_response_state"],
+                evidence=(q["acceptable_gold_evidence_sets"] or [[]])[0],
+            )
+            for q in manifest["questions"]
+        }
         metrics = evaluate(manifest, gold)["metrics"]
         self.assertEqual((metrics["exact"], metrics["correct_abstention"]), (3, 4))
 
     def test_blank_template_has_headers_only(self):
         for name, columns in COLUMNS.items():
-            self.assertEqual((TEMPLATE / "blank" / f"{name}.csv").read_text().strip(), ",".join(columns))
+            self.assertEqual(
+                (TEMPLATE / "blank" / f"{name}.csv").read_text().strip(), ",".join(columns)
+            )
         self.assertTrue(build(TEMPLATE / "blank")[1])
 
     def test_partial_sentence_is_rejected(self):
@@ -58,7 +64,9 @@ class QualificationTemplateTests(unittest.TestCase):
         self.assertProblem("not one complete sentence")
 
     def test_ambiguous_sentence_location_is_rejected(self):
-        self.edit("documents", lambda rows: rows[0].update(text=rows[0]["text"] + " " + rows[0]["text"]))
+        self.edit(
+            "documents", lambda rows: rows[0].update(text=rows[0]["text"] + " " + rows[0]["text"])
+        )
         self.assertProblem("appears more than once")
 
     def test_category_evidence_rules(self):
@@ -75,7 +83,12 @@ class QualificationTemplateTests(unittest.TestCase):
 
     def test_compare_reports_disagreements_and_rejects_different_questions(self):
         self.edit("questions", lambda rows: rows[3].update(category="misleading"))
-        self.edit("evidence", lambda rows: rows[0].update(sentence="Lane swimming ends at 09:00 so that lessons can begin."))
+        self.edit(
+            "evidence",
+            lambda rows: rows[0].update(
+                sentence="Lane swimming ends at 09:00 so that lessons can begin."
+            ),
+        )
         report = compare(TEMPLATE / "example", self.copy)
         self.assertEqual(report["answerable"], dict(agreed=7, total=7, disagreements=[]))
         self.assertEqual(report["category"]["disagreements"], ["ex-missing"])
@@ -88,7 +101,9 @@ class QualificationTemplateTests(unittest.TestCase):
         manifest = generate()
         manifest["status"] = "curly \u2019 quote"
         with unittest.mock.patch("eval.experiment11_qualification.validate", return_value=[]):
-            self.assertEqual(preflight(manifest)["manifest_sha256"], digest(json.dumps(manifest, sort_keys=True)))
+            self.assertEqual(
+                preflight(manifest)["manifest_sha256"], digest(json.dumps(manifest, sort_keys=True))
+            )
 
 
 if __name__ == "__main__":

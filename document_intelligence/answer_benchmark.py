@@ -3,17 +3,24 @@
 Only this evaluator sees the gold labels; the model receives question and
 retrieved evidence. No live model result is produced by the unit tests.
 """
+
 import argparse
-from hashlib import sha256
 import json
-from pathlib import Path
 import platform
+from hashlib import sha256
+from pathlib import Path
 from statistics import mean
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
 from .benchmark import validate_fixture
-from .generation import OllamaProvider, GenerationUnavailable, answer_question, quote_units, MAX_CLAIMS
+from .generation import (
+    MAX_CLAIMS,
+    GenerationUnavailable,
+    OllamaProvider,
+    answer_question,
+    quote_units,
+)
 from .ingest import extract_text
 from .retrieval import HashingEncoder, LocalSentenceEncoder, RetrievalUnavailable
 from .store import DocumentStore
@@ -36,26 +43,50 @@ def score_answer(result: dict, gold: list[dict], evidence: list[dict]) -> dict:
         and claim["text"] in quote_units(lookup[claim["citation_id"]]["text"])
         for claim in returned
     )
-    counts = {"returned_claims": len(returned), "valid_citations": valid_citations,
-              "verified_source_units": source_units, "answered": result["status"] == "answer"}
+    counts = {
+        "returned_claims": len(returned),
+        "valid_citations": valid_citations,
+        "verified_source_units": source_units,
+        "answered": result["status"] == "answer",
+    }
     if expected:
         gold_retrieved = {(p["title"], unit) for p in evidence for unit in quote_units(p["text"])}
         hits = len(expected & actual)
-        counts.update({"gold_evidence_retrieved": expected <= gold_retrieved,
-                       "exact_answer_match": result["status"] == "answer" and actual == expected
-                       and source_units == len(returned) and len(returned) == len(expected),
-                       "gold_unit_recall": hits / len(expected),
-                       "gold_unit_precision": hits / len(returned) if returned else 0.0})
+        counts.update(
+            {
+                "gold_evidence_retrieved": expected <= gold_retrieved,
+                "exact_answer_match": result["status"] == "answer"
+                and actual == expected
+                and source_units == len(returned)
+                and len(returned) == len(expected),
+                "gold_unit_recall": hits / len(expected),
+                "gold_unit_precision": hits / len(returned) if returned else 0.0,
+            }
+        )
     else:
         # Provider errors are not counted as successful abstentions.
-        counts.update({"negative_answer": result["status"] == "answer",
-                       "correct_abstention": result["status"] == "insufficient_evidence"})
+        counts.update(
+            {
+                "negative_answer": result["status"] == "answer",
+                "correct_abstention": result["status"] == "insufficient_evidence",
+            }
+        )
     return counts
 
 
-def run(fixture_path: Path, label_path: Path, generator, *, mode="lexical",
-        encoder=None, k=3, threshold=0.35, model_id=None, embedding_model_id=None,
-        citation_style="runtime"):
+def run(
+    fixture_path: Path,
+    label_path: Path,
+    generator,
+    *,
+    mode="lexical",
+    encoder=None,
+    k=3,
+    threshold=0.35,
+    model_id=None,
+    embedding_model_id=None,
+    citation_style="runtime",
+):
     if mode not in {"lexical", "vector", "hybrid"} or not 1 <= k <= 10 or not 0 < threshold <= 1:
         raise ValueError("Invalid retrieval configuration")
     if citation_style not in {"runtime", "stable-short"}:
@@ -75,9 +106,12 @@ def run(fixture_path: Path, label_path: Path, generator, *, mode="lexical",
     documents = {doc["id"]: quote_units(doc["text"]) for doc in fixture["documents"]}
     for question in fixture["questions"]:
         gold = question_labels[question["id"]]
-        if (len(gold) > MAX_CLAIMS or len(_gold_set(gold)) != len(gold)
-                or {item["doc"] for item in gold} != set(question["relevant"])
-                or any(item["text"] not in documents[item["doc"]] for item in gold)):
+        if (
+            len(gold) > MAX_CLAIMS
+            or len(_gold_set(gold)) != len(gold)
+            or {item["doc"] for item in gold} != set(question["relevant"])
+            or any(item["text"] not in documents[item["doc"]] for item in gold)
+        ):
             raise ValueError("Invalid answer labels")
     cases = []
     with TemporaryDirectory() as directory:
@@ -99,24 +133,36 @@ def run(fixture_path: Path, label_path: Path, generator, *, mode="lexical",
                 result = answer_question(question["query"], evidence, generator)
             except (GenerationUnavailable, RetrievalUnavailable) as exc:
                 result = {"status": "provider_error", "reason": type(exc).__name__, "claims": []}
-            cases.append({"id": question["id"], "gold": expected,
-                          "retrieved": [p["title"] for p in evidence],
-                          "returned": [{"doc": c["title"], "text": c["text"]} for c in result["claims"]],
-                          "status": result["status"], "reason": result["reason"],
-                          "latency_ms": round((perf_counter() - started) * 1000, 3),
-                          **score_answer(result, expected, evidence)})
+            cases.append(
+                {
+                    "id": question["id"],
+                    "gold": expected,
+                    "retrieved": [p["title"] for p in evidence],
+                    "returned": [{"doc": c["title"], "text": c["text"]} for c in result["claims"]],
+                    "status": result["status"],
+                    "reason": result["reason"],
+                    "latency_ms": round((perf_counter() - started) * 1000, 3),
+                    **score_answer(result, expected, evidence),
+                }
+            )
     positives = [c for c in cases if c["gold"]]
     negatives = [c for c in cases if not c["gold"]]
     total_claims = sum(c["returned_claims"] for c in cases)
     return {
-        "fixture_version": fixture["version"], "fixture_sha256": fixture_digest,
-        "answer_label_version": labels["version"], "answer_label_sha256": sha256(label_raw).hexdigest(),
-        "python": platform.python_version(), "generator": generator.name,
-        "operator_supplied_generator_id": model_id, "retrieval_mode": mode,
+        "fixture_version": fixture["version"],
+        "fixture_sha256": fixture_digest,
+        "answer_label_version": labels["version"],
+        "answer_label_sha256": sha256(label_raw).hexdigest(),
+        "python": platform.python_version(),
+        "generator": generator.name,
+        "operator_supplied_generator_id": model_id,
+        "retrieval_mode": mode,
         "citation_style": citation_style,
         "encoder": encoder.name if encoder else None,
         "operator_supplied_embedding_model_id": embedding_model_id,
-        "k": k, "min_similarity": threshold, "positive_count": len(positives),
+        "k": k,
+        "min_similarity": threshold,
+        "positive_count": len(positives),
         "negative_count": len(negatives),
         "metrics": {
             "positive_answer_rate": mean(c["answered"] for c in positives),
@@ -126,11 +172,17 @@ def run(fixture_path: Path, label_path: Path, generator, *, mode="lexical",
             "gold_unit_precision": mean(c["gold_unit_precision"] for c in positives),
             "negative_answer_rate": mean(c["negative_answer"] for c in negatives),
             "negative_correct_abstention_rate": mean(c["correct_abstention"] for c in negatives),
-            "verification_rejection_count": sum(c["status"] == "verification_failed" for c in cases),
+            "verification_rejection_count": sum(
+                c["status"] == "verification_failed" for c in cases
+            ),
             "provider_error_count": sum(c["status"] == "provider_error" for c in cases),
             "returned_claim_count": total_claims,
-            "citation_id_validity": sum(c["valid_citations"] for c in cases) / total_claims if total_claims else None,
-            "exact_source_unit_rate": sum(c["verified_source_units"] for c in cases) / total_claims if total_claims else None,
+            "citation_id_validity": sum(c["valid_citations"] for c in cases) / total_claims
+            if total_claims
+            else None,
+            "exact_source_unit_rate": sum(c["verified_source_units"] for c in cases) / total_claims
+            if total_claims
+            else None,
             "mean_latency_ms": round(mean(c["latency_ms"] for c in cases), 3),
         },
         "cases": cases,
@@ -139,14 +191,22 @@ def run(fixture_path: Path, label_path: Path, generator, *, mode="lexical",
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--fixture", type=Path, default=Path("eval/document_intelligence/fixtures.json"))
-    parser.add_argument("--labels", type=Path, default=Path("eval/document_intelligence/answer_labels.json"))
+    parser.add_argument(
+        "--fixture", type=Path, default=Path("eval/document_intelligence/fixtures.json")
+    )
+    parser.add_argument(
+        "--labels", type=Path, default=Path("eval/document_intelligence/answer_labels.json")
+    )
     parser.add_argument("--model", required=True, help="Preinstalled local Ollama model")
-    parser.add_argument("--model-id", required=True, help="Operator-supplied immutable model identity")
+    parser.add_argument(
+        "--model-id", required=True, help="Operator-supplied immutable model identity"
+    )
     parser.add_argument("--port", type=int, default=11434)
     parser.add_argument("--timeout", type=float, default=60)
     parser.add_argument("--mode", choices=("lexical", "vector", "hybrid"), default="lexical")
-    parser.add_argument("--embedding-backend", choices=("none", "hashing", "sentence-transformers"), default="none")
+    parser.add_argument(
+        "--embedding-backend", choices=("none", "hashing", "sentence-transformers"), default="none"
+    )
     parser.add_argument("--embedding-model-path", type=Path)
     parser.add_argument("--embedding-model-id")
     parser.add_argument("--k", type=int, default=3)
@@ -162,9 +222,17 @@ def main():
             parser.error("Model path/ID only apply to learned embeddings")
         encoder = HashingEncoder() if args.embedding_backend == "hashing" else None
     generator = OllamaProvider(args.model, args.port, args.timeout)
-    report = run(args.fixture, args.labels, generator, mode=args.mode, encoder=encoder,
-                 k=args.k, threshold=args.threshold, model_id=args.model_id,
-                 embedding_model_id=args.embedding_model_id)
+    report = run(
+        args.fixture,
+        args.labels,
+        generator,
+        mode=args.mode,
+        encoder=encoder,
+        k=args.k,
+        threshold=args.threshold,
+        model_id=args.model_id,
+        embedding_model_id=args.embedding_model_id,
+    )
     args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(f"Saved report: {args.output}")
     # An all-error run must not look like a successful benchmark.

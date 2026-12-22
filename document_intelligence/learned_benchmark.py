@@ -3,18 +3,19 @@
 This is an evaluation-only Transformers adapter; it is not a new production
 API backend. No external inference, tools, model downloads or private data.
 """
+
 import argparse
-from hashlib import sha256
-from importlib.metadata import version
 import json
 import os
-from pathlib import Path
 import platform
 import resource
+from hashlib import sha256
+from importlib.metadata import version
+from pathlib import Path
 from time import perf_counter
 
-from . import benchmark, answer_benchmark
-from .generation import SYSTEM_PROMPT, GenerationUnavailable, MAX_MODEL_CONTEXT_CHARS
+from . import answer_benchmark, benchmark
+from .generation import MAX_MODEL_CONTEXT_CHARS, SYSTEM_PROMPT, GenerationUnavailable
 from .model_manifest import verify_model
 from .retrieval import HashingEncoder, LocalSentenceEncoder
 
@@ -30,6 +31,7 @@ MAX_NEW_TOKENS = 256
 
 class LocalTransformersProposal:
     """Ask a verified local causal model using the same strict quote prompt."""
+
     name = "transformers-cpu-greedy-experiment"
 
     def __init__(self, model_path, *, system_prompt=SYSTEM_PROMPT, max_new_tokens=MAX_NEW_TOKENS):
@@ -37,23 +39,35 @@ class LocalTransformersProposal:
             raise ValueError("Invalid generation token budget")
         self.system_prompt = system_prompt
         import torch
-        from transformers import AutoTokenizer, AutoModelForCausalLM, GenerationConfig
+        from transformers import AutoModelForCausalLM, AutoTokenizer, GenerationConfig
+
         self.torch = torch
         self.tokenizer = AutoTokenizer.from_pretrained(
             str(model_path), local_files_only=True, trust_remote_code=False
         )
-        self.model = AutoModelForCausalLM.from_pretrained(
-            str(model_path), local_files_only=True, trust_remote_code=False,
-            use_safetensors=True, torch_dtype=torch.float32
-        ).to("cpu").eval()
+        self.model = (
+            AutoModelForCausalLM.from_pretrained(
+                str(model_path),
+                local_files_only=True,
+                trust_remote_code=False,
+                use_safetensors=True,
+                torch_dtype=torch.float32,
+            )
+            .to("cpu")
+            .eval()
+        )
         eos = self.model.generation_config.eos_token_id
         self.eos_ids = {eos} if isinstance(eos, int) else set(eos or [])
         if not self.eos_ids:
             raise ValueError("Missing model EOS token")
         self.config = GenerationConfig(
-            do_sample=False, max_new_tokens=max_new_tokens,
-            pad_token_id=self.tokenizer.pad_token_id if self.tokenizer.pad_token_id is not None else min(self.eos_ids),
-            eos_token_id=eos, use_cache=True
+            do_sample=False,
+            max_new_tokens=max_new_tokens,
+            pad_token_id=self.tokenizer.pad_token_id
+            if self.tokenizer.pad_token_id is not None
+            else min(self.eos_ids),
+            eos_token_id=eos,
+            use_cache=True,
         )
         self.calls = 0
         self.truncated = 0
@@ -63,11 +77,16 @@ class LocalTransformersProposal:
         context = json.dumps({"question": question, "sources": evidence}, ensure_ascii=False)
         if len(context) > MAX_MODEL_CONTEXT_CHARS:
             raise GenerationUnavailable("Context too large")
-        messages = [{"role": "system", "content": self.system_prompt},
-                    {"role": "user", "content": context}]
+        messages = [
+            {"role": "system", "content": self.system_prompt},
+            {"role": "user", "content": context},
+        ]
         inputs = self.tokenizer.apply_chat_template(
-            messages, tokenize=True, add_generation_prompt=True,
-            return_tensors="pt", return_dict=True
+            messages,
+            tokenize=True,
+            add_generation_prompt=True,
+            return_tensors="pt",
+            return_dict=True,
         )
         input_length = inputs["input_ids"].shape[-1]
         if input_length > MAX_INPUT_TOKENS:
@@ -85,8 +104,11 @@ class LocalTransformersProposal:
         return self.tokenizer.decode(ids, skip_special_tokens=True)
 
     def statistics(self):
-        return {"calls": self.calls, "incomplete_proposals": self.truncated,
-                "generated_tokens": self.generated_tokens}
+        return {
+            "calls": self.calls,
+            "incomplete_proposals": self.truncated,
+            "generated_tokens": self.generated_tokens,
+        }
 
 
 def save(path, payload):
@@ -105,9 +127,16 @@ def main():
     if sha256(LABELS.read_bytes()).hexdigest() != LABELS_SHA256:
         raise ValueError("Frozen answer labels changed")
     # Set offline settings BEFORE loading package clients.
-    os.environ.update({"HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1",
-                       "HF_HUB_DISABLE_TELEMETRY": "1", "TOKENIZERS_PARALLELISM": "false"})
+    os.environ.update(
+        {
+            "HF_HUB_OFFLINE": "1",
+            "TRANSFORMERS_OFFLINE": "1",
+            "HF_HUB_DISABLE_TELEMETRY": "1",
+            "TOKENIZERS_PARALLELISM": "false",
+        }
+    )
     import torch
+
     torch.set_num_threads(args.threads)
     torch.set_num_interop_threads(1)
     torch.manual_seed(0)
@@ -117,20 +146,44 @@ def main():
     start = perf_counter()
     encoder = LocalSentenceEncoder(args.model_dir / "embedding")
     embedding_load_ms = (perf_counter() - start) * 1000
-    runtime = {"python": platform.python_version(), "platform": platform.platform(),
-               "architecture": platform.machine(), "threads": args.threads,
-               "package_versions": {p: version(p) for p in
-                    ("torch", "transformers", "sentence-transformers", "huggingface-hub", "safetensors", "numpy")},
-               "embedding_load_ms": round(embedding_load_ms, 3)}
+    runtime = {
+        "python": platform.python_version(),
+        "platform": platform.platform(),
+        "architecture": platform.machine(),
+        "threads": args.threads,
+        "package_versions": {
+            p: version(p)
+            for p in (
+                "torch",
+                "transformers",
+                "sentence-transformers",
+                "huggingface-hub",
+                "safetensors",
+                "numpy",
+            )
+        },
+        "embedding_load_ms": round(embedding_load_ms, 3),
+    }
     if args.phase in {"all", "retrieval"}:
         baseline = benchmark.run(FIXTURE, HashingEncoder(), K, THRESHOLD)
         learned = benchmark.run(FIXTURE, encoder, K, THRESHOLD, embedding_id)
-        retrieval = {"embedding": embedding_info, "runtime": runtime, "baseline": baseline,
-                     "learned": learned, "peak_rss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss}
+        retrieval = {
+            "embedding": embedding_info,
+            "runtime": runtime,
+            "baseline": baseline,
+            "learned": learned,
+            "peak_rss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+        }
         save(args.output_dir / "learned-retrieval.json", retrieval)
         for label, report in (("hashing", baseline), ("learned", learned)):
             for mode, metrics in report["results"].items():
-                print("RETRIEVAL", label, mode, json.dumps({k: v for k, v in metrics.items() if k != "cases"}), flush=True)
+                print(
+                    "RETRIEVAL",
+                    label,
+                    mode,
+                    json.dumps({k: v for k, v in metrics.items() if k != "cases"}),
+                    flush=True,
+                )
     if args.phase in {"all", "answer"}:
         generation_info = verify_model(args.model_dir / "generation", "generation")
         generation_id = generation_info["repo"] + "@" + generation_info["revision"]
@@ -140,19 +193,30 @@ def main():
         for mode in ("lexical", "hybrid"):
             before = generator.statistics()
             report = answer_benchmark.run(
-                FIXTURE, LABELS, generator, mode=mode, encoder=encoder if mode == "hybrid" else None,
-                k=K, threshold=THRESHOLD, model_id=generation_id,
+                FIXTURE,
+                LABELS,
+                generator,
+                mode=mode,
+                encoder=encoder if mode == "hybrid" else None,
+                k=K,
+                threshold=THRESHOLD,
+                model_id=generation_id,
                 embedding_model_id=embedding_id if mode == "hybrid" else None,
-                citation_style="stable-short"
+                citation_style="stable-short",
             )
             stats = {k: v - before[k] for k, v in generator.statistics().items()}
-            output = {"generation": generation_info, "embedding": embedding_info if mode == "hybrid" else None,
-                      "runtime": runtime, "max_input_tokens": MAX_INPUT_TOKENS,
-                      "max_new_tokens": MAX_NEW_TOKENS, "decoding": "greedy-float32",
-                      "prompt_sha256": sha256(SYSTEM_PROMPT.encode()).hexdigest(),
-                      "generation_statistics": stats,
-                      "peak_rss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
-                      "evaluation": report}
+            output = {
+                "generation": generation_info,
+                "embedding": embedding_info if mode == "hybrid" else None,
+                "runtime": runtime,
+                "max_input_tokens": MAX_INPUT_TOKENS,
+                "max_new_tokens": MAX_NEW_TOKENS,
+                "decoding": "greedy-float32",
+                "prompt_sha256": sha256(SYSTEM_PROMPT.encode()).hexdigest(),
+                "generation_statistics": stats,
+                "peak_rss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+                "evaluation": report,
+            }
             save(args.output_dir / f"learned-answer-{mode}.json", output)
             print("ANSWER", mode, json.dumps(report["metrics"]), json.dumps(stats), flush=True)
             if report["metrics"]["provider_error_count"]:

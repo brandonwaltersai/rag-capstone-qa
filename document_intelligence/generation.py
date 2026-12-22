@@ -3,6 +3,7 @@
 The model proposes quotes, never executable actions. The gate returns only
 server-verified source text and provenance, not arbitrary model-written prose.
 """
+
 import json
 import re
 from typing import Protocol
@@ -58,8 +59,9 @@ def quote_units(text: str) -> tuple[str, ...]:
     This is not a linguistic parser: abbreviations end a unit early, so
     matching a unit proves provenance, not entailment.
     """
-    return tuple(text[start:end] for start, end in sentence_spans(text)
-                 if end - start <= MAX_QUOTE_CHARS)
+    return tuple(
+        text[start:end] for start, end in sentence_spans(text) if end - start <= MAX_QUOTE_CHARS
+    )
 
 
 def verify_proposal(proposal: str, evidence: list[dict]) -> list[dict]:
@@ -93,17 +95,26 @@ def verify_proposal(proposal: str, evidence: list[dict]) -> list[dict]:
         if key in seen:
             raise InvalidProposal("Duplicate claim")
         seen.add(key)
-        verified.append({"citation_id": citation, "text": text,
-                         "doc_id": source["doc_id"], "title": source["title"],
-                         "location": source["location"]})
+        verified.append(
+            {
+                "citation_id": citation,
+                "text": text,
+                "doc_id": source["doc_id"],
+                "title": source["title"],
+                "location": source["location"],
+            }
+        )
     return verified
 
 
 def _result(status: str, reason: str, count: int, claims=None):
     claims = claims or []
     return {
-        "status": status, "reason": reason, "mode": "model-assisted-extractive",
-        "generated": False, "retrieved_count": count,
+        "status": status,
+        "reason": reason,
+        "mode": "model-assisted-extractive",
+        "generated": False,
+        "retrieved_count": count,
         "answer": "\n".join(claim["text"] for claim in claims) if claims else None,
         "claims": claims,
         "verification": "exact-source-unit" if claims else None,
@@ -136,11 +147,15 @@ class OllamaProvider:
     A running, trusted Ollama service and preinstalled model are prerequisites.
     The client never downloads models and does not invoke tools.
     """
+
     name = "ollama-loopback"
 
-    def __init__(self, model: str, port: int = 11434, timeout_seconds: float = 60,
-                 *, transport=None):
-        if not isinstance(model, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:/-]{0,199}", model):
+    def __init__(
+        self, model: str, port: int = 11434, timeout_seconds: float = 60, *, transport=None
+    ):
+        if not isinstance(model, str) or not re.fullmatch(
+            r"[A-Za-z0-9][A-Za-z0-9_.:/-]{0,199}", model
+        ):
             raise ValueError("Invalid local model identifier")
         if not 1 <= port <= 65535 or not 1 <= timeout_seconds <= 120:
             raise ValueError("Invalid local provider settings")
@@ -155,14 +170,24 @@ class OllamaProvider:
         context = json.dumps({"question": question, "sources": evidence}, ensure_ascii=False)
         if len(context) > MAX_MODEL_CONTEXT_CHARS:
             raise GenerationUnavailable("Local model context limit exceeded")
-        body = {"model": self.model, "stream": False, "format": "json",
-                "messages": [{"role": "system", "content": SYSTEM_PROMPT},
-                             {"role": "user", "content": context}],
-                "options": {"temperature": 0, "num_predict": 768}}
+        body = {
+            "model": self.model,
+            "stream": False,
+            "format": "json",
+            "messages": [
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": context},
+            ],
+            "options": {"temperature": 0, "num_predict": 768},
+        }
         try:
-            with httpx.Client(timeout=self.timeout_seconds, follow_redirects=False,
-                              trust_env=False, transport=self.transport,
-                              headers={"Accept-Encoding": "identity"}) as client:
+            with httpx.Client(
+                timeout=self.timeout_seconds,
+                follow_redirects=False,
+                trust_env=False,
+                transport=self.transport,
+                headers={"Accept-Encoding": "identity"},
+            ) as client:
                 with client.stream("POST", self.url, json=body) as response:
                     response.raise_for_status()
                     raw = bytearray()
@@ -172,9 +197,13 @@ class OllamaProvider:
                             raise GenerationUnavailable("Local response exceeds limit")
             data = json.loads(raw, object_pairs_hook=_unique_keys)
             content = data["message"]["content"]
-            if (data.get("done") is not True or data.get("done_reason") != "stop"
-                    or data["message"].get("role") != "assistant" or data["message"].get("tool_calls")
-                    or not isinstance(content, str)):
+            if (
+                data.get("done") is not True
+                or data.get("done_reason") != "stop"
+                or data["message"].get("role") != "assistant"
+                or data["message"].get("tool_calls")
+                or not isinstance(content, str)
+            ):
                 raise GenerationUnavailable("Incomplete or malformed local response")
             return content
         except Exception as error:

@@ -1,18 +1,27 @@
 """Local API factory: authenticated document ingestion and cited extractive retrieval."""
+
 from pathlib import PurePath
 from typing import Annotated, Literal
+
 from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field, field_validator
-from .settings import Settings, MAX_TEXT_CHARS, MAX_UPLOAD_BYTES
-from .ingest import extract_text, extract_file, InvalidDocument
-from .store import DocumentStore, QuotaExceeded
-from .retrieval import EmbeddingProvider, RetrievalUnavailable, make_provider
-from .generation import GenerationProvider, GenerationUnavailable, make_generation_provider, answer_question
-from .web import workspace_page, workspace_asset, benchmark_summary
+
+from .generation import (
+    GenerationProvider,
+    GenerationUnavailable,
+    answer_question,
+    make_generation_provider,
+)
+from .ingest import InvalidDocument, extract_file, extract_text
 from .operations import OperationalMiddleware, OperationalState
+from .retrieval import EmbeddingProvider, RetrievalUnavailable, make_provider
+from .settings import MAX_TEXT_CHARS, MAX_UPLOAD_BYTES, Settings
+from .store import DocumentStore, QuotaExceeded
+from .web import benchmark_summary, workspace_asset, workspace_page
+
 
 class TextDocument(BaseModel):
     title: str = Field(min_length=1, max_length=200)
@@ -26,6 +35,7 @@ class TextDocument(BaseModel):
             raise ValueError("Title must be printable and nonempty")
         return value
 
+
 class SearchRequest(BaseModel):
     question: str = Field(min_length=1, max_length=1_000)
     top_k: int = Field(default=5, ge=1, le=10)
@@ -38,16 +48,29 @@ class SearchRequest(BaseModel):
             raise ValueError("Question must not be blank")
         return value.strip()
 
-def create_app(settings: Settings | None = None, *, provider: EmbeddingProvider | None = None,
-               generator: GenerationProvider | None = None) -> FastAPI:
+
+def create_app(
+    settings: Settings | None = None,
+    *,
+    provider: EmbeddingProvider | None = None,
+    generator: GenerationProvider | None = None,
+) -> FastAPI:
     config = settings or Settings.from_env()
     if provider is None:
         provider = make_provider(config.embedding_backend, config.embedding_model_path)
     if generator is None:
-        generator = make_generation_provider(config.generation_backend, config.generation_model,
-                                             config.generation_port, config.generation_timeout)
-    app = FastAPI(title="Document Intelligence — Local Reference", version="0.5.0",
-                  docs_url="/docs", redoc_url=None)
+        generator = make_generation_provider(
+            config.generation_backend,
+            config.generation_model,
+            config.generation_port,
+            config.generation_timeout,
+        )
+    app = FastAPI(
+        title="Document Intelligence — Local Reference",
+        version="0.5.0",
+        docs_url="/docs",
+        redoc_url=None,
+    )
     bearer = HTTPBearer(auto_error=False)
     operational = OperationalState(config)
     app.add_middleware(OperationalMiddleware, settings=config, state=operational)
@@ -57,10 +80,14 @@ def create_app(settings: Settings | None = None, *, provider: EmbeddingProvider 
         # Default validation output may echo document text; return a generic error.
         return JSONResponse(status_code=422, content={"detail": "Invalid request fields"})
 
-    def authenticated(request: Request, credentials: HTTPAuthorizationCredentials | None = Depends(bearer)):
+    def authenticated(
+        request: Request, credentials: HTTPAuthorizationCredentials | None = Depends(bearer)
+    ):
         principal = getattr(request.state, "docint_principal", None) if credentials else None
         if principal is None:
-            raise HTTPException(401, "Authentication required", headers={"WWW-Authenticate": "Bearer"})
+            raise HTTPException(
+                401, "Authentication required", headers={"WWW-Authenticate": "Bearer"}
+            )
         return principal
 
     def get_store(principal: str = Depends(authenticated)):
@@ -76,10 +103,19 @@ def create_app(settings: Settings | None = None, *, provider: EmbeddingProvider 
 
     @app.get("/v1/capabilities")
     def capabilities(principal: str = Depends(authenticated)):
-        return {"retrieval_modes": ["lexical", "vector", "hybrid"] if provider is not None else ["lexical"],
-                "model_answer_configured": generator is not None,
-                "limits": {"upload_bytes": MAX_UPLOAD_BYTES, "top_k": 10, "text_chars": MAX_TEXT_CHARS,
-                           "documents": config.max_documents, "indexed_passages": config.max_passages}}
+        return {
+            "retrieval_modes": ["lexical", "vector", "hybrid"]
+            if provider is not None
+            else ["lexical"],
+            "model_answer_configured": generator is not None,
+            "limits": {
+                "upload_bytes": MAX_UPLOAD_BYTES,
+                "top_k": 10,
+                "text_chars": MAX_TEXT_CHARS,
+                "documents": config.max_documents,
+                "indexed_passages": config.max_passages,
+            },
+        }
 
     @app.get("/v1/evaluation")
     def evaluation(principal: str = Depends(authenticated)):
@@ -127,8 +163,11 @@ def create_app(settings: Settings | None = None, *, provider: EmbeddingProvider 
             raise HTTPException(422, str(exc)) from exc
 
     @app.get("/v1/documents")
-    def list_docs(limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0),
-                  store: DocumentStore = Depends(get_store)):
+    def list_docs(
+        limit: int = Query(50, ge=1, le=100),
+        offset: int = Query(0, ge=0),
+        store: DocumentStore = Depends(get_store),
+    ):
         return {"documents": store.list(limit, offset)}
 
     @app.delete("/v1/documents/{doc_id}", status_code=204)
@@ -139,22 +178,37 @@ def create_app(settings: Settings | None = None, *, provider: EmbeddingProvider 
     @app.post("/v1/query")
     def query(request: SearchRequest, store: DocumentStore = Depends(get_store)):
         try:
-            evidence = store.search(request.question, request.top_k, request.retrieval_mode,
-                                    provider, config.min_similarity)
+            evidence = store.search(
+                request.question,
+                request.top_k,
+                request.retrieval_mode,
+                provider,
+                config.min_similarity,
+            )
         except RetrievalUnavailable:
             raise HTTPException(503, "Requested retrieval mode unavailable") from None
         # Only quote indexed text. No remote inference; no semantic entailment claim.
-        return {"status": "evidence_found" if evidence else "insufficient_evidence",
-                "mode": "extractive", "retrieval_mode": request.retrieval_mode, "evidence": evidence,
-                "answer": None, "generated": False}
+        return {
+            "status": "evidence_found" if evidence else "insufficient_evidence",
+            "mode": "extractive",
+            "retrieval_mode": request.retrieval_mode,
+            "evidence": evidence,
+            "answer": None,
+            "generated": False,
+        }
 
     @app.post("/v1/answer")
     def answer(request: SearchRequest, store: DocumentStore = Depends(get_store)):
         if generator is None:
             raise HTTPException(503, "Local generation unavailable")
         try:
-            evidence = store.search(request.question, request.top_k, request.retrieval_mode,
-                                    provider, config.min_similarity)
+            evidence = store.search(
+                request.question,
+                request.top_k,
+                request.retrieval_mode,
+                provider,
+                config.min_similarity,
+            )
         except RetrievalUnavailable:
             raise HTTPException(503, "Requested retrieval mode unavailable") from None
         try:

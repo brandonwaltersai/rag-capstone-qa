@@ -12,6 +12,7 @@ Fetch both with:
 
 ```python
 from src.data_prep import fetch_raw_csvs
+
 kb_csv, utt_csv = fetch_raw_csvs()
 ```
 
