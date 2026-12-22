@@ -2,7 +2,9 @@ import secrets
 import tempfile
 import unittest
 from pathlib import Path
+
 from fastapi.testclient import TestClient
+
 from document_intelligence.api import create_app
 from document_intelligence.settings import Settings
 

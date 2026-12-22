@@ -1,11 +1,12 @@
 """Bounded extractors and source-preserving chunking for local trusted files."""
 
+import re
 from dataclasses import dataclass
 from io import BytesIO
 from pathlib import PurePath
-import re
-from zipfile import ZipFile, BadZipFile
-from .settings import MAX_UPLOAD_BYTES, MAX_TEXT_CHARS, MAX_PDF_PAGES
+from zipfile import BadZipFile, ZipFile
+
+from .settings import MAX_PDF_PAGES, MAX_TEXT_CHARS, MAX_UPLOAD_BYTES
 
 # Longest sentence that may be quoted. Pieces of longer sentences are kept above
 # this length so that they can be searched but never pass as whole sentences.

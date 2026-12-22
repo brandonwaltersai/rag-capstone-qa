@@ -1,10 +1,10 @@
 """Run a synthetic, relevance-labeled retrieval benchmark without generation."""
 
 import argparse
-from hashlib import sha256
 import json
-from pathlib import Path
 import platform
+from hashlib import sha256
+from pathlib import Path
 from statistics import mean
 from tempfile import TemporaryDirectory
 from time import perf_counter

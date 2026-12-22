@@ -1,7 +1,8 @@
 import unittest
-from eval.source_assurance import resolve_spans
-from eval.experiment08_manifest import digest
+
 from eval.experiment08_live import run
+from eval.experiment08_manifest import digest
+from eval.source_assurance import resolve_spans
 
 
 class SourceAssuranceTests(unittest.TestCase):

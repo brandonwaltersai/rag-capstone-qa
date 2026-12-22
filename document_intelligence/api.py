@@ -2,23 +2,25 @@
 
 from pathlib import PurePath
 from typing import Annotated, Literal
+
 from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field, field_validator
-from .settings import Settings, MAX_TEXT_CHARS, MAX_UPLOAD_BYTES
-from .ingest import extract_text, extract_file, InvalidDocument
-from .store import DocumentStore, QuotaExceeded
-from .retrieval import EmbeddingProvider, RetrievalUnavailable, make_provider
+
 from .generation import (
     GenerationProvider,
     GenerationUnavailable,
-    make_generation_provider,
     answer_question,
+    make_generation_provider,
 )
-from .web import workspace_page, workspace_asset, benchmark_summary
+from .ingest import InvalidDocument, extract_file, extract_text
 from .operations import OperationalMiddleware, OperationalState
+from .retrieval import EmbeddingProvider, RetrievalUnavailable, make_provider
+from .settings import MAX_TEXT_CHARS, MAX_UPLOAD_BYTES, Settings
+from .store import DocumentStore, QuotaExceeded
+from .web import benchmark_summary, workspace_asset, workspace_page
 
 
 class TextDocument(BaseModel):

@@ -1,5 +1,6 @@
 import unittest
-from eval.experiment12_completeness import run, guard
+
+from eval.experiment12_completeness import guard, run
 
 
 class CompletenessTests(unittest.TestCase):

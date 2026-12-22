@@ -1,7 +1,8 @@
 import unittest
-from eval.experiment12_isolation import isolate
+
 from eval.experiment12_completeness import guard
 from eval.experiment12_conflict import classify
+from eval.experiment12_isolation import isolate
 
 
 class SecurityBoundaryTests(unittest.TestCase):

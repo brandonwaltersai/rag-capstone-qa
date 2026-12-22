@@ -1,7 +1,8 @@
 import unittest
+
 from eval.experiment08_live import run
-from eval.experiment12_generalization import generate
 from eval.experiment12_deterministic import propose
+from eval.experiment12_generalization import generate
 
 
 class QuarantineTests(unittest.TestCase):

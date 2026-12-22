@@ -1,21 +1,21 @@
 """Preregistered experiment on disjoint, synthetic development and held-out corpora."""
 
 import argparse
-from hashlib import sha256
-from importlib.metadata import version
 import json
 import os
-from pathlib import Path
 import platform
 import resource
+from hashlib import sha256
+from importlib.metadata import version
+from pathlib import Path
 from time import perf_counter
 
 from . import answer_benchmark
 from .generation import SYSTEM_PROMPT
-from .learned_benchmark import LocalTransformersProposal, MAX_INPUT_TOKENS, MAX_NEW_TOKENS
+from .learned_benchmark import MAX_INPUT_TOKENS, MAX_NEW_TOKENS, LocalTransformersProposal
 from .model_manifest import verify_model
 from .retrieval import LocalSentenceEncoder
-from .unit_selection import UNIT_PROMPT, UnitSelectionProvider, LexicalUnitBaseline
+from .unit_selection import UNIT_PROMPT, LexicalUnitBaseline, UnitSelectionProvider
 
 ROOT = Path("eval/document_intelligence/unit-selection")
 SPLITS = {

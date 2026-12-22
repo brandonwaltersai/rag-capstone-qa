@@ -1,14 +1,16 @@
+import unittest
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import unittest
 from zipfile import ZipFile
-from fastapi.testclient import TestClient
+
 from docx import Document
+from fastapi.testclient import TestClient
 from pypdf import PdfWriter
+
 from document_intelligence.api import create_app
-from document_intelligence.settings import Settings, MAX_UPLOAD_BYTES
 from document_intelligence.ingest import Section, chunk_sections
+from document_intelligence.settings import MAX_UPLOAD_BYTES, Settings
 
 ALICE = {"Authorization": "Bearer " + "a" * 40}
 BOB = {"Authorization": "Bearer " + "b" * 40}
@@ -102,7 +104,7 @@ class DocumentIntelligenceTests(unittest.TestCase):
         self.assertEqual(self.search("heliostat")["evidence"][0]["location"], "paragraph 1")
 
     def test_pdf_text_with_page_citation(self):
-        from pypdf.generic import DictionaryObject, NameObject, DecodedStreamObject
+        from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
         writer = PdfWriter()
         page = writer.add_blank_page(300, 300)

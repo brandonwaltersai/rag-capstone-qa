@@ -2,15 +2,15 @@
 
 import json
 import os
-from pathlib import Path
 import socket
+import unittest
+from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
 from time import monotonic, sleep
-import unittest
 
-from playwright.sync_api import sync_playwright, expect
 import uvicorn
+from playwright.sync_api import expect, sync_playwright
 
 from document_intelligence.api import create_app
 from document_intelligence.generation import quote_units

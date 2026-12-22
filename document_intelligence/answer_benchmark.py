@@ -5,21 +5,21 @@ retrieved evidence. No live model result is produced by the unit tests.
 """
 
 import argparse
-from hashlib import sha256
 import json
-from pathlib import Path
 import platform
+from hashlib import sha256
+from pathlib import Path
 from statistics import mean
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
 from .benchmark import validate_fixture
 from .generation import (
-    OllamaProvider,
+    MAX_CLAIMS,
     GenerationUnavailable,
+    OllamaProvider,
     answer_question,
     quote_units,
-    MAX_CLAIMS,
 )
 from .ingest import extract_text
 from .retrieval import HashingEncoder, LocalSentenceEncoder, RetrievalUnavailable

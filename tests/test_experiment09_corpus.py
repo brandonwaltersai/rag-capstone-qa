@@ -1,7 +1,8 @@
 import unittest
 from collections import Counter
-from eval.experiment11_corpus import generate
+
 from eval.experiment08_manifest import validate
+from eval.experiment11_corpus import generate
 
 
 class CorpusTests(unittest.TestCase):

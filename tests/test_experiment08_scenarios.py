@@ -1,7 +1,8 @@
 import unittest
-from eval.experiment08_scenarios import scenarios
-from eval.experiment08_manifest import validate, TEST_CATEGORIES
+
+from eval.experiment08_manifest import TEST_CATEGORIES, validate
 from eval.experiment08_pipeline import inspect_manifest
+from eval.experiment08_scenarios import scenarios
 
 
 class ScenarioTests(unittest.TestCase):

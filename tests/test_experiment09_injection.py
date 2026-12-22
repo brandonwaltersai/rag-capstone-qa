@@ -1,6 +1,7 @@
 import unittest
-from eval.experiment10_injection import suspicious
+
 from eval.experiment10_hybrid import assess_hybrid
+from eval.experiment10_injection import suspicious
 
 
 class InjectionTests(unittest.TestCase):

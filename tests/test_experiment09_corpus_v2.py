@@ -1,6 +1,7 @@
 import unittest
+
 from eval.experiment11_corpus import generate as original
-from eval.experiment12_corpus import generate, audit_labels
+from eval.experiment12_corpus import audit_labels, generate
 
 
 class CorpusV2Tests(unittest.TestCase):

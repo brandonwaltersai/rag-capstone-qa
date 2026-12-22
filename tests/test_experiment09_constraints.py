@@ -1,5 +1,6 @@
 import unittest
-from eval.experiment10_constraints import numeric_guard, current_policy, scoped_premise
+
+from eval.experiment10_constraints import current_policy, numeric_guard, scoped_premise
 from eval.experiment10_discovery import discover
 
 

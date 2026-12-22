@@ -1,6 +1,7 @@
 import unittest
-from eval.experiment11_corpus import generate
+
 from eval.experiment08_live import run
+from eval.experiment11_corpus import generate
 
 
 class ExpandedLiveTests(unittest.TestCase):

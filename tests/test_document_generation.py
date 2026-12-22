@@ -1,23 +1,23 @@
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
-import unittest
 from unittest.mock import Mock
 
-from fastapi.testclient import TestClient
 import httpx
+from fastapi.testclient import TestClient
 
-from document_intelligence.api import create_app
 from document_intelligence.answer_benchmark import run, score_answer
+from document_intelligence.api import create_app
 from document_intelligence.generation import (
+    MAX_MODEL_RESPONSE_BYTES,
     GenerationUnavailable,
     InvalidProposal,
     OllamaProvider,
     answer_question,
     verify_proposal,
-    MAX_MODEL_RESPONSE_BYTES,
 )
 from document_intelligence.settings import Settings
 

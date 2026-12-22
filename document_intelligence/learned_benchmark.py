@@ -5,17 +5,17 @@ API backend. No external inference, tools, model downloads or private data.
 """
 
 import argparse
-from hashlib import sha256
-from importlib.metadata import version
 import json
 import os
-from pathlib import Path
 import platform
 import resource
+from hashlib import sha256
+from importlib.metadata import version
+from pathlib import Path
 from time import perf_counter
 
-from . import benchmark, answer_benchmark
-from .generation import SYSTEM_PROMPT, GenerationUnavailable, MAX_MODEL_CONTEXT_CHARS
+from . import answer_benchmark, benchmark
+from .generation import MAX_MODEL_CONTEXT_CHARS, SYSTEM_PROMPT, GenerationUnavailable
 from .model_manifest import verify_model
 from .retrieval import HashingEncoder, LocalSentenceEncoder
 
@@ -39,7 +39,7 @@ class LocalTransformersProposal:
             raise ValueError("Invalid generation token budget")
         self.system_prompt = system_prompt
         import torch
-        from transformers import AutoTokenizer, AutoModelForCausalLM, GenerationConfig
+        from transformers import AutoModelForCausalLM, AutoTokenizer, GenerationConfig
 
         self.torch = torch
         self.tokenizer = AutoTokenizer.from_pretrained(

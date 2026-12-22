@@ -1,3 +1,4 @@
 -r app.in
 jsonschema>=4.26.0,<5
 playwright>=1.51,<2
+ruff>=0.17,<0.18

@@ -5,9 +5,9 @@ limiter, or production audit system.
 """
 
 import asyncio
-from collections import Counter
 import json
 import logging
+from collections import Counter
 from threading import Lock
 from time import monotonic
 from uuid import uuid4

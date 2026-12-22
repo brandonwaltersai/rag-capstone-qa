@@ -1,5 +1,6 @@
 import unittest
-from eval.scoring import select_cases, score_case, summarize
+
+from eval.scoring import score_case, select_cases, summarize
 
 
 class ScoringTests(unittest.TestCase):

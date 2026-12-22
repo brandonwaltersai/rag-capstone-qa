@@ -5,11 +5,12 @@ The weight digests and revision are pinned in source.
 """
 
 import argparse
+import json
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import json
-from urllib.request import urlopen, Request
+from urllib.request import Request, urlopen
+
 from document_intelligence.model_manifest import MODELS, verify_model
 
 
@@ -69,7 +70,7 @@ def main():
     )
     with ThreadPoolExecutor(max_workers=2) as pool:
         results = list(pool.map(lambda k: fetch(k, args.model_dir), kinds))
-    print(json.dumps(dict(zip(kinds, results)), indent=2))
+    print(json.dumps(dict(zip(kinds, results, strict=True)), indent=2))
 
 
 if __name__ == "__main__":

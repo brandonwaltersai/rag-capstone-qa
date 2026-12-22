@@ -1,19 +1,20 @@
 """Per-principal SQLite stores: no shared index or cross-principal ranking."""
 
-from contextlib import contextmanager
-from datetime import datetime, timezone
 import hashlib
-from pathlib import Path
 import re
 import sqlite3
 import unicodedata
+from contextlib import contextmanager
+from datetime import UTC, datetime
+from pathlib import Path
 from uuid import uuid4
+
 from .ingest import Section, chunk_sections
 from .retrieval import (
     MAX_VECTOR_PASSAGES,
     RetrievalUnavailable,
-    vector_rank,
     reciprocal_rank_fusion,
+    vector_rank,
 )
 
 ACCENTS = "\u0300-\u036f"
@@ -77,7 +78,7 @@ class DocumentStore:
             "id": doc_id,
             "title": title,
             "source": source,
-            "created_at": datetime.now(timezone.utc).isoformat(),
+            "created_at": datetime.now(UTC).isoformat(),
             "chunk_count": len(chunks),
         }
         with self.connection() as conn:

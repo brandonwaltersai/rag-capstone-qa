@@ -5,14 +5,14 @@ contains plaintext documents; keep the backup directory private.
 """
 
 import argparse
-from contextlib import closing
-from hashlib import sha256
 import json
 import os
-from pathlib import Path
 import re
 import sqlite3
 import stat
+from contextlib import closing
+from hashlib import sha256
+from pathlib import Path
 from tempfile import mkstemp
 
 

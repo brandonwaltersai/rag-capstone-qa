@@ -3,9 +3,9 @@
 import argparse
 import http.client
 import json
-from pathlib import Path
 import re
 import time
+from pathlib import Path
 
 
 def request(port, path, *, token=None, method="GET", body=None):

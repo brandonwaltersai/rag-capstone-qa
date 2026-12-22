@@ -9,9 +9,9 @@ from pathlib import Path
 from eval.experiment08_live import run
 from eval.experiment08_manifest import digest
 from eval.experiment08_runner import evaluate
+from eval.experiment08_scenarios import scenarios as generate
 from eval.experiment11_qualification import preflight
 from eval.qualification_template import COLUMNS, build, compare
-from eval.experiment08_scenarios import scenarios as generate
 
 TEMPLATE = Path("eval/document_intelligence/qualification-template")
 

@@ -1,6 +1,7 @@
 import unittest
-from eval.experiment12_isolation import isolate
+
 from eval.experiment12_e2e import evaluate
+from eval.experiment12_isolation import isolate
 
 
 class IsolationTests(unittest.TestCase):

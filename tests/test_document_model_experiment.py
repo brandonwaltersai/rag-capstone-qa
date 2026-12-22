@@ -2,9 +2,9 @@
 
 import hashlib
 import json
+import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import unittest
 from unittest.mock import patch
 
 from document_intelligence import answer_benchmark

@@ -1,7 +1,8 @@
 import unittest
-from eval.experiment12_isolation import isolate
-from eval.experiment12_e2e import evaluate
+
 from eval.experiment12_conflict import classify
+from eval.experiment12_e2e import evaluate
+from eval.experiment12_isolation import isolate
 
 
 class HardeningTests(unittest.TestCase):

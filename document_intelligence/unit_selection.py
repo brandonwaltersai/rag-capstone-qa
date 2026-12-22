@@ -12,8 +12,8 @@ from .generation import (
     MAX_PROPOSAL_CHARS,
     GenerationUnavailable,
     InvalidProposal,
-    quote_units,
     _unique_keys,
+    quote_units,
 )
 
 MAX_SOURCE_UNITS = 32

@@ -1,4 +1,5 @@
 import unittest
+
 from eval.experiment13_concurrent import run
 
 
@@ -20,9 +21,10 @@ class ConcurrentTests(unittest.TestCase):
         self.assertEqual(r["principal_limit"], 8)
 
     def test_admission_budget(self):
+        from pathlib import Path
+
         from document_intelligence.operations import OperationalState
         from document_intelligence.settings import Settings
-        from pathlib import Path
 
         state = OperationalState(Settings(Path("."), {"alpha": "a" * 32, "beta": "b" * 32}))
         for _ in range(4):

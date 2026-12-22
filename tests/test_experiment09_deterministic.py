@@ -1,4 +1,6 @@
-import unittest, json
+import json
+import unittest
+
 from eval.experiment12_deterministic import propose
 
 

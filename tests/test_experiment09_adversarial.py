@@ -1,7 +1,8 @@
 import unittest
+
+from eval.experiment09_provenance import verify
 from eval.experiment10_constraints import numeric_guard
 from eval.experiment10_discovery import discover
-from eval.experiment09_provenance import verify
 
 
 class AdversarialTests(unittest.TestCase):

@@ -1,18 +1,16 @@
 """Contract and fixture tests; fake selectors do not establish model accuracy."""
 
-import json
 import unittest
 from unittest.mock import patch
 
-from document_intelligence.generation import answer_question, GenerationUnavailable, InvalidProposal
+from document_intelligence.generation import GenerationUnavailable, InvalidProposal, answer_question
+from document_intelligence.unit_benchmark import acceptance, verify_splits
 from document_intelligence.unit_selection import (
+    LexicalUnitBaseline,
+    UnitSelectionProvider,
     enumerate_units,
     selection_to_quote_proposal,
-    UnitSelectionProvider,
-    LexicalUnitBaseline,
 )
-from document_intelligence.unit_benchmark import verify_splits, acceptance
-
 
 EVIDENCE = [
     {

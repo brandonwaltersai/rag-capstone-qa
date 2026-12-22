@@ -1,12 +1,12 @@
 """Configuration is provided at runtime; keys and documents are never bundled."""
 
-from dataclasses import dataclass, field
 import json
 import math
 import os
-from pathlib import Path
 import re
 import secrets
+from dataclasses import dataclass, field
+from pathlib import Path
 
 MAX_UPLOAD_BYTES = 2 * 1024 * 1024
 MAX_REQUEST_BYTES = MAX_UPLOAD_BYTES + 64 * 1024

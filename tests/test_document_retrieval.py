@@ -1,8 +1,8 @@
+import sys
+import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
-import sys
-import unittest
 from unittest.mock import Mock, patch
 
 from fastapi.testclient import TestClient
@@ -11,9 +11,9 @@ from document_intelligence.api import create_app
 from document_intelligence.benchmark import run, score_case
 from document_intelligence.ingest import Section
 from document_intelligence.retrieval import (
+    MAX_VECTOR_PASSAGES,
     HashingEncoder,
     LocalSentenceEncoder,
-    MAX_VECTOR_PASSAGES,
     RetrievalUnavailable,
     reciprocal_rank_fusion,
     vector_rank,

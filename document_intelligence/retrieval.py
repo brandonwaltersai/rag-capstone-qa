@@ -3,12 +3,12 @@
 No vectors or source text are cached across requests or principals.
 """
 
+import re
 from hashlib import blake2b
 from math import isfinite, sqrt
 from pathlib import Path
 from threading import Lock
 from typing import Protocol
-import re
 
 from .diagnostics import log_failure
 
@@ -115,9 +115,9 @@ def vector_rank(
         if vectors[0] is None:
             return []
         scored = []
-        for passage, vector in zip(passages, vectors[1:]):
+        for passage, vector in zip(passages, vectors[1:], strict=True):
             if vector is not None:
-                score = sum(a * b for a, b in zip(vectors[0], vector))
+                score = sum(a * b for a, b in zip(vectors[0], vector, strict=True))
                 if score >= min_similarity:
                     scored.append((score, passage))
         return [

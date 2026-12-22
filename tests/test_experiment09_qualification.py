@@ -1,6 +1,7 @@
 import unittest
-from eval.experiment11_qualification import preflight
+
 from eval.experiment08_generate import generate
+from eval.experiment11_qualification import preflight
 
 
 class QualificationTests(unittest.TestCase):

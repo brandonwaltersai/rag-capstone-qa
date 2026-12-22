@@ -1,11 +1,11 @@
 import asyncio
-from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
+import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import unittest
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
@@ -15,7 +15,7 @@ from document_intelligence.api import create_app
 from document_intelligence.backup import backup
 from document_intelligence.ingest import Section
 from document_intelligence.operations import OperationalMiddleware, OperationalState
-from document_intelligence.settings import Settings, MAX_REQUEST_BYTES
+from document_intelligence.settings import MAX_REQUEST_BYTES, Settings
 from document_intelligence.store import DocumentStore, QuotaExceeded
 
 ALICE = {"Authorization": "Bearer " + "a" * 40}

@@ -1,6 +1,7 @@
 import unittest
-from eval.experiment08_pipeline import inspect_manifest
+
 from eval.experiment08_generate import generate
+from eval.experiment08_pipeline import inspect_manifest
 
 
 class PipelineTests(unittest.TestCase):
