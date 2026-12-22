@@ -45,6 +45,10 @@ filename, bearer token, client IP, document ID or raw URL is included.
 These durations are whole-request measurements, not model-only inference
 latency, and are not an SLA.
 
+Unexpected errors and local model failures are always logged to `docint.errors`
+with the error type, source file and line. Error messages are left out because
+they can contain document text.
+
 Optional `DOCINT_AUDIT_LOG=1` emits a sanitized request-completion JSON line
 for the host operator (request ID, allowlisted route category, status and
 duration). Disabled by default. This is operational metadata, not a

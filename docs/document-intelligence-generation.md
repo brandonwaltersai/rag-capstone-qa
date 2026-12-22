@@ -40,6 +40,14 @@ constructs all output text and provenance from verified matches; one invalid
 claim rejects the entire proposal. A model cannot invent a paraphrase simply
 by attaching a valid citation.
 
+Documents are divided between sentences, never inside one, so a matching unit
+is not the tail of a longer sentence. A line break inside a sentence, as in PDF
+text, is stored as a space. A sentence over 900 characters can be searched but
+not quoted. Known gaps: a sentence that continues on the next PDF page, or
+after an abbreviation such as "Dr.", is still treated as two, and so is a short
+line followed by a capital letter. Documents added before this change keep
+their old divisions until they are deleted and added again.
+
 **Important:** exact source matching verifies provenance, not semantic
 relevance, entailment, contextual completeness, or factual accuracy. A model
 can select an irrelevant but valid sentence; punctuation/line splitting can

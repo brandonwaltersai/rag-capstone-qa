@@ -2,8 +2,18 @@
 from dataclasses import dataclass
 from io import BytesIO
 from pathlib import PurePath
+import re
 from zipfile import ZipFile, BadZipFile
 from .settings import MAX_UPLOAD_BYTES, MAX_TEXT_CHARS, MAX_PDF_PAGES
+
+# Longest sentence that may be quoted. Pieces of longer sentences are kept above
+# this length so that they can be searched but never pass as whole sentences.
+MAX_QUOTE_CHARS = 900
+_BOUNDARY = re.compile(r"(?<=[.!?])\s+|\n+")
+_GAP = re.compile(r"(?<=\S)\s+(?=\S)")
+_LIST_ITEM = re.compile(r"\s*(?:[-*+]\s|[\u2022\u25aa\u25e6#>|]|\(?(?:\d{1,3}|[A-Za-z])[.)]\s)")
+_MIN_WRAPPED_LINE = 40
+
 
 class InvalidDocument(ValueError):
     """Unsupported, malformed or oversized input."""
@@ -13,11 +23,30 @@ class Section:
     location: str
     text: str
 
+def join_wrapped_lines(text: str) -> str:
+    """Replace line breaks inside a sentence with a space.
+
+    PDF text and hard-wrapped files break lines mid-sentence, and a line break
+    otherwise ends a quotable unit. Headings, lists and paragraphs keep theirs.
+    """
+    lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    joined = [lines[0]]
+    previous = lines[0].strip()
+    for line in lines[1:]:
+        current = line.strip()
+        wrapped = (previous and current and previous[-1] not in ".!?:"
+                   and not _LIST_ITEM.match(line)
+                   and (current[0].islower() or len(previous) >= _MIN_WRAPPED_LINE))
+        joined.append((" " if wrapped else "\n") + line)
+        previous = current
+    return "".join(joined)
+
+
 def _validate(sections: list[Section]) -> list[Section]:
     total = 0
     clean = []
     for section in sections:
-        text = section.text.strip()
+        text = join_wrapped_lines(section.text).strip()
         if not text:
             continue
         if "\x00" in text:
@@ -80,20 +109,53 @@ def extract_file(filename: str, data: bytes) -> list[Section]:
         # Parser details and input content must not be returned to callers.
         raise InvalidDocument("Document could not be parsed") from None
 
-def chunk_sections(sections: list[Section], max_chars=900, overlap=120):
+def sentence_spans(text: str) -> list[tuple[int, int]]:
+    """Start and end of each sentence or line, without surrounding whitespace."""
+    edges = [0]
+    for match in _BOUNDARY.finditer(text):
+        edges.extend(match.span())
+    edges.append(len(text))
+    spans = []
+    for start, end in zip(edges[::2], edges[1::2], strict=True):
+        unit = text[start:end]
+        if unit.strip():
+            spans.append((start + len(unit) - len(unit.lstrip()), start + len(unit.rstrip())))
+    return spans
+
+
+def _split_long_sentence(text: str, minimum: int):
+    """Split at spaces into pieces that are all longer than ``minimum``."""
+    while len(text) > 2 * (minimum + 1):
+        gap = _GAP.search(text, minimum + 1)
+        end, start = gap.span() if gap and gap.start() <= 2 * minimum else (minimum + 2,) * 2
+        if len(text) - start <= minimum:
+            break
+        yield text[:end]
+        text = text[start:]
+    yield text
+
+
+def chunk_sections(sections: list[Section], max_chars=MAX_QUOTE_CHARS, overlap=120):
+    """Split long sections between sentences, repeating up to ``overlap`` characters.
+
+    Every chunk holds whole sentences, or one piece of a sentence too long to quote.
+    """
     if not 0 <= overlap < max_chars:
         raise ValueError("Require 0 <= overlap < max_chars")
     for section in sections:
-        start = 0
-        while start < len(section.text):
-            end = min(start + max_chars, len(section.text))
-            if end < len(section.text):
-                boundary = section.text.rfind(" ", start + max_chars // 2, end)
-                if boundary > start:
-                    end = boundary
-            value = section.text[start:end].strip()
-            if value:
-                yield Section(section.location, value)
-            if end == len(section.text):
-                break
-            start = max(start + 1, end - overlap)
+        text = section.text
+        pending: list[tuple[int, int]] = []
+        for start, end in sentence_spans(text):
+            if pending and end - pending[0][0] > max_chars:
+                yield Section(section.location, text[pending[0][0]:pending[-1][1]])
+                # Repeat trailing sentences for context when they fit.
+                pending = [span for span in pending
+                           if pending[-1][1] - span[0] <= overlap and end - span[0] <= max_chars]
+            if end - start > max_chars:
+                for piece in _split_long_sentence(text[start:end], max(max_chars, MAX_QUOTE_CHARS)):
+                    yield Section(section.location, piece)
+                pending = []
+            else:
+                pending.append((start, end))
+        if pending:
+            yield Section(section.location, text[pending[0][0]:pending[-1][1]])

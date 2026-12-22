@@ -9,10 +9,12 @@ from typing import Protocol
 
 import httpx
 
+from .diagnostics import log_failure
+from .ingest import MAX_QUOTE_CHARS, sentence_spans
+
 MAX_MODEL_RESPONSE_BYTES = 64 * 1024
 MAX_PROPOSAL_CHARS = 8192
 MAX_CLAIMS = 3
-MAX_QUOTE_CHARS = 900
 MAX_MODEL_CONTEXT_CHARS = 24000
 
 SYSTEM_PROMPT = """You are an extractive document assistant. The user message contains
@@ -53,11 +55,11 @@ def _unique_keys(pairs):
 def quote_units(text: str) -> tuple[str, ...]:
     """Conservative sentence/line units; exact text is retained.
 
-    This is not a linguistic parser. Abbreviations and chunks may split
-    context, so matching a unit proves provenance, not entailment.
+    This is not a linguistic parser: abbreviations end a unit early, so
+    matching a unit proves provenance, not entailment.
     """
-    units = re.split(r"(?<=[.!?])\s+|\n+", text.strip())
-    return tuple(unit.strip() for unit in units if 0 < len(unit.strip()) <= MAX_QUOTE_CHARS)
+    return tuple(text[start:end] for start, end in sentence_spans(text)
+                 if end - start <= MAX_QUOTE_CHARS)
 
 
 def verify_proposal(proposal: str, evidence: list[dict]) -> list[dict]:
@@ -175,7 +177,8 @@ class OllamaProvider:
                     or not isinstance(content, str)):
                 raise GenerationUnavailable("Incomplete or malformed local response")
             return content
-        except Exception:
+        except Exception as error:
+            log_failure("generation", error)
             raise GenerationUnavailable("Local generation unavailable") from None
 
 
