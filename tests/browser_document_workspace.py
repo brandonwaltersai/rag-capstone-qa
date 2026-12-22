@@ -17,7 +17,7 @@ from document_intelligence.generation import quote_units
 from document_intelligence.retrieval import HashingEncoder
 from document_intelligence.settings import Settings
 
-ALICE, BOB = "a" * 40, "b" * 40
+ALICE, BOB, CAROL = "a" * 40, "b" * 40, "c" * 40
 
 
 class ModelDouble:
@@ -37,7 +37,7 @@ class BrowserTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = TemporaryDirectory()
-        settings = Settings(Path(cls.tmp.name), {"alice": ALICE, "bob": BOB})
+        settings = Settings(Path(cls.tmp.name), {"alice": ALICE, "bob": BOB, "carol": CAROL})
         cls.sock = socket.socket()
         cls.sock.bind(("127.0.0.1", 0))
         cls.sock.listen(128)
@@ -187,6 +187,41 @@ class BrowserTests(unittest.TestCase):
         p.reload()
         expect(p.locator("#connect-panel")).to_be_visible()
         expect(p.locator("#api-token")).to_have_value("")
+
+    def add_text(self, title, text):
+        self.select_view("documents")
+        self.page.locator("#doc-title").fill(title)
+        self.page.locator("#doc-text").fill(text)
+        self.page.locator("#text-button").click()
+        expect(self.page.locator("#document-rows")).to_contain_text(title)
+
+    def test_results_and_upload_messages(self):
+        p = self.page
+        self.connect(CAROL)
+        text = "The <b>rotor</b> service interval is six months. ROTÓR checks are logged."
+        self.add_text("Manual", text)
+        expect(p.locator("#notice")).to_have_text("Text added and indexed.")
+        self.add_text("Manual copy", text)
+        expect(p.locator("#notice")).to_contain_text("same text as “Manual”")
+        self.screenshot("duplicate-warning")
+        p.locator("#file-input").set_input_files(
+            {"name": "table.xlsx", "mimeType": "application/octet-stream", "buffer": b"data"}
+        )
+        p.locator("#upload-button").click()
+        expect(p.locator("#notice")).to_contain_text("use a TXT, MD, PDF or DOCX file")
+        self.select_view("query")
+        self.ask("What is the rotor interval?")
+        result = p.locator(".message.response").last
+        expect(result).to_contain_text("Possible matches")
+        quote = p.locator("#evidence-list blockquote").first
+        expect(quote).to_have_text(text)
+        expect(quote.locator("mark")).to_have_text(["rotor", "interval", "ROTÓR"])
+        expect(quote.locator("b")).to_have_count(0)
+        self.screenshot("highlighted-result")
+        self.ask("What is the capital of France?")
+        expect(p.locator(".message.response").last).to_contain_text("share only common words")
+        expect(p.locator("#evidence-list mark")).to_have_count(0)
+        self.screenshot("common-words-only")
 
     def assert_mobile_width(self):
         widths = self.page.evaluate("""() => ({

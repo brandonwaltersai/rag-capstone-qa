@@ -12,9 +12,10 @@ const pageTitles = { query: "Research", documents: "Documents", evaluation: "Eva
 const modeNames = { lexical: "Lexical", vector: "Vector", hybrid: "Hybrid" };
 
 class ApiError extends Error {
-  constructor(status) {
+  constructor(status, detail) {
     super("Request failed");
     this.status = status;
+    this.detail = detail;
   }
 }
 function node(tag, text, className) {
@@ -46,6 +47,20 @@ function errorText(error) {
   }
   return "Could not contact the local API. Check that your local service is running.";
 }
+function addErrorText(error) {
+  // The local API's 422 details are fixed sentences that never quote the document.
+  if (error instanceof ApiError && error.status === 422 && typeof error.detail === "string") {
+    return "This document was not added. " + error.detail + ".";
+  }
+  return errorText(error);
+}
+function addedNotice(added, text) {
+  if (added.duplicate_of) {
+    notice(text + " It has the same text as “" + added.duplicate_of + "”, which was already in your library. Delete one copy to avoid repeated results.", "warning");
+  } else {
+    notice(text);
+  }
+}
 function same(session) { return current === session && !session.controller.signal.aborted; }
 async function api(session, path, options = {}) {
   if (!same(session)) throw new DOMException("Disconnected", "AbortError");
@@ -59,7 +74,9 @@ async function api(session, path, options = {}) {
   if (!same(session)) throw new DOMException("Disconnected", "AbortError");
   if (!response.ok) {
     if (response.status === 401) disconnect("Authentication failed. Please reconnect.", "error");
-    throw new ApiError(response.status);
+    const detail = response.status === 422 ? (await response.json().catch(() => null))?.detail : null;
+    if (!same(session)) throw new DOMException("Disconnected", "AbortError");
+    throw new ApiError(response.status, detail);
   }
   return response.status === 204 ? null : await response.json();
 }
@@ -190,7 +207,29 @@ nav.forEach(button => button.addEventListener("click", () => showView(button.dat
 $("go-documents").addEventListener("click", () => showView("documents"));
 $("clear-history").addEventListener("click", () => clearHistory());
 
-function selectEvidence(response, sources, status) {
+// Used only to decide what to highlight. The search itself is unchanged.
+const COMMON_WORDS = new Set(("a about after all also am an and any are as at be been before being but by can could d did do does doing " +
+  "for from get had has have having he her him his how i if in into is it its ll m may me might more most must my no not of on or our " +
+  "out over re s shall she should so some such t than that the their them then there these they this those to under up us ve was we were " +
+  "what when where which while who whom whose why will with would you your").split(" "));
+const WORD = /[\p{L}\p{N}][\p{L}\p{N}\p{M}]*/gu;
+function foldWord(word) { return word.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase(); }
+function questionWords(question) {
+  return new Set((question.match(WORD) || []).map(foldWord).filter(word => !COMMON_WORDS.has(word)));
+}
+function hasWord(text, words) { return (text.match(WORD) || []).some(word => words.has(foldWord(word))); }
+function highlighted(text, words) {
+  const quote = node("blockquote");
+  let end = 0;
+  for (const match of text.matchAll(WORD)) {
+    if (!words.has(foldWord(match[0]))) continue;
+    quote.append(text.slice(end, match.index), node("mark", match[0]));
+    end = match.index + match[0].length;
+  }
+  quote.append(text.slice(end));
+  return quote;
+}
+function selectEvidence(response, sources, status, words) {
   document.querySelectorAll(".message.response.selected").forEach(item => item.classList.remove("selected"));
   response.classList.add("selected");
   $("evidence-count").textContent = sources.length + (sources.length === 1 ? " cited source unit" : " cited source units");
@@ -202,16 +241,17 @@ function selectEvidence(response, sources, status) {
     const card = node("article", null, "source-card");
     card.append(node("div", "SOURCE " + (i + 1), "source-label"),
       node("h3", source.title), node("p", source.location, "source-meta"),
-      node("blockquote", source.text), node("div", source.citation_id, "source-id"));
+      highlighted(source.text, words), node("div", source.citation_id, "source-id"));
     $("evidence-list").append(card);
   });
 }
 function appendResult(data, request) {
   const sources = Array.isArray(data.evidence) ? data.evidence : (Array.isArray(data.claims) ? data.claims : []);
+  const words = questionWords(request.question);
   const section = node("article", null, "message response");
   const header = node("div", null, "response-heading");
   header.append(node("div", request.mode === "answer" ? "Model-assisted answer" : "Source search", "message-label"));
-  let state = "Sources found", message = sources.length + " matching passage(s) retrieved. Review the source evidence.";
+  let state = "Possible matches", message = sources.length + (sources.length === 1 ? " passage" : " passages") + " found. Read the highlighted words in context to check whether they answer your question.";
   let cls = "";
   if (data.status === "answer") {
     state = "Exact source units verified"; message = data.answer; 
@@ -219,15 +259,19 @@ function appendResult(data, request) {
     state = "Proposal rejected"; message = "The local model's proposal did not pass source verification. No answer was returned."; cls = " failed";
   } else if (data.status === "insufficient_evidence") {
     state = "Insufficient evidence"; message = data.reason === "model_abstained" ? "The local model abstained. No answer was returned." : "No matching passages were found. Try a different question or index more source material."; cls = " warning";
+  } else if (request.retrieval === "lexical" && !sources.some(source => hasWord(source.text, words))) {
+    message = "These passages share only common words with your question, so they probably do not answer it."; cls = " warning";
+  } else if (request.retrieval !== "lexical") {
+    message = sources.length + (sources.length === 1 ? " passage" : " passages") + " found. Read them to check whether they answer your question.";
   }
   header.append(node("span", state, "result-state" + cls));
   section.append(header, node("p", message), node("div", modeNames[request.retrieval] + " retrieval · Top " + request.k, "small muted"));
   const inspect = node("button", "View source evidence (" + sources.length + ")", "secondary small-button");
   inspect.type = "button";
-  inspect.addEventListener("click", () => selectEvidence(section, sources, data.status));
+  inspect.addEventListener("click", () => selectEvidence(section, sources, data.status, words));
   section.append(inspect);
   $("conversation").append(section);
-  selectEvidence(section, sources, data.status);
+  selectEvidence(section, sources, data.status, words);
   $("conversation").scrollTop = $("conversation").scrollHeight;
 }
 $("query-form").addEventListener("submit", async (event) => {
@@ -236,7 +280,7 @@ $("query-form").addEventListener("submit", async (event) => {
   if (!session?.ready || $("ask").disabled) return;
   const question = $("question").value.trim();
   if (!question) return;
-  const request = { mode: $("answer-mode").value, retrieval: $("retrieval").value, k: Number($("top-k").value) };
+  const request = { question, mode: $("answer-mode").value, retrieval: $("retrieval").value, k: Number($("top-k").value) };
   const version = ++session.queryVersion;
   $("empty-research").hidden = true;
   $("conversation").append(node("article", question, "message user"));
@@ -329,12 +373,12 @@ $("upload-form").addEventListener("submit", async (event) => {
   $("upload-button").disabled = true;
   const body = new FormData(); body.append("file", file);
   try {
-    await api(session, "/v1/documents/upload", {method:"POST", body});
+    const added = await api(session, "/v1/documents/upload", {method:"POST", body});
     if (!same(session)) return;
     $("file-input").value = ""; $("file-name").textContent = "No file selected";
-    notice("Document uploaded and indexed."); page = 0;
+    addedNotice(added, "Document uploaded and indexed."); page = 0;
     await loadDocuments(session);
-  } catch (error) { if (same(session)) notice(errorText(error), "error"); }
+  } catch (error) { if (same(session)) notice(addErrorText(error), "error"); }
   finally { if (same(session)) $("upload-button").disabled = false; }
 });
 $("text-form").addEventListener("submit", async (event) => {
@@ -345,12 +389,12 @@ $("text-form").addEventListener("submit", async (event) => {
   if (!title || !text.trim()) { notice("Enter a title and nonblank source text.", "error"); return; }
   $("text-button").disabled = true;
   try {
-    await api(session, "/v1/documents", {method:"POST", body:JSON.stringify({title,text})});
+    const added = await api(session, "/v1/documents", {method:"POST", body:JSON.stringify({title,text})});
     if (!same(session)) return;
     $("doc-title").value = ""; $("doc-text").value = "";
-    notice("Text added and indexed."); page = 0;
+    addedNotice(added, "Text added and indexed."); page = 0;
     await loadDocuments(session);
-  } catch (error) { if (same(session)) notice(errorText(error), "error"); }
+  } catch (error) { if (same(session)) notice(addErrorText(error), "error"); }
   finally { if (same(session)) $("text-button").disabled = false; }
 });
 

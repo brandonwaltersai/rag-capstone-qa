@@ -24,8 +24,13 @@ It relies on the configured local principal and its own document store.
   extraction, explicit abstention/rejection, source inspector with citation
   identifiers, titles, locations and literal source text. Each question is
   independent; this is not multi-turn model-memory or abstractive generation.
+  Source search labels results *Possible matches*, highlights the question's
+  words in each passage, and says when only common English words matched. That
+  check affects the display only, not which passages are found.
 - **Documents**: paste source text, upload TXT/MD/text PDF/DOCX, paginate
   indexed document metadata, remove indexed documents with confirmation.
+  Adding a document whose indexed text matches an existing one still succeeds,
+  with a warning that names the existing copy.
   Deletion also clears in-page research history to avoid stale excerpts.
 - **Evaluation**: a frozen summary of the reproducible 12-document,
   18-question synthetic retrieval benchmark (k=3). The dashboard displays

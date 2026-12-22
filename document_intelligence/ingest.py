@@ -112,7 +112,7 @@ def extract_file(filename: str, data: bytes) -> list[Section]:
             sections = [Section(f"paragraph {i}", p.text) for i, p in enumerate(doc.paragraphs, 1)]
             # Paragraph body only in this milestone; tables and images are excluded.
             return _validate(sections)
-        raise InvalidDocument("Supported formats: UTF-8 TXT, MD, PDF and DOCX")
+        raise InvalidDocument("Unsupported file type; use a TXT, MD, PDF or DOCX file")
     except InvalidDocument:
         raise
     except (UnicodeError, BadZipFile):
