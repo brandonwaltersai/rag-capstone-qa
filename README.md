@@ -1,7 +1,7 @@
 # Document Intelligence Platform
 
 Ask questions about your own documents and get back exact quotes with their
-source, or "insufficient evidence" when nothing relevant is found. It runs
+source, or "insufficient evidence" when nothing matches. It runs
 locally, keeps each user's documents separate, and never returns text a model
 wrote itself.
 
@@ -32,7 +32,8 @@ flowchart LR
   infrastructure required.
 
 An exact quote proves where text came from. It does not prove that the text
-answers the question, which is what most of the evaluation work is about.
+answers the question, which is what most of the evaluation work is about. The
+default search matches shared words, so even "the" can produce a result.
 
 ## What the evaluation found
 
@@ -83,6 +84,13 @@ If something goes wrong, see [common setup problems](docs/document-intelligence.
 The [setup guide](docs/document-intelligence.md) also covers the API and known
 limitations.
 
+To see retrieval and access controls working, run the
+[walkthrough](docs/walkthrough.md). It uses temporary users and synthetic text:
+
+```bash
+.venv/bin/python -m scripts.docint_walkthrough
+```
+
 To run the tests:
 
 ```bash
@@ -114,6 +122,7 @@ security review and representative workload tests do not exist yet. See the
 
 | Topic | Document |
 |---|---|
+| Eight-step demonstration of retrieval and access controls | [Walkthrough](docs/walkthrough.md) |
 | Setup, API, isolation boundaries, limitations | [Local MVP guide](docs/document-intelligence.md) |
 | Architecture decision and component ownership | [Consolidation architecture](docs/engineering-consolidation-architecture.md) |
 | Retrieval modes and synthetic benchmark | [Retrieval](docs/document-intelligence-retrieval.md) |
